@@ -49,7 +49,7 @@ export async function mountStudy(){
       ${c.example ? `<p class="st-ex"><b>Example:</b> <span class="chem-name">${esc(c.example.text)}</span> <button type="button" class="st-try" data-card="${esc(c.id)}">Try it</button></p>` : ''}
     </article>`).join('');
     const g = gloss.filter((x) => matches(q, x.term, x.text));
-    $('studyGloss').innerHTML = g.map((x) => `<dt>${esc(x.term)}</dt><dd>${esc(x.text.replace(/^[^:]{1,40}:\s*/, ''))}</dd>`).join('');
+    $('studyGloss').innerHTML = g.map((x) => `<dt data-term="${esc(x.term)}">${esc(x.term)}</dt><dd>${esc(x.text.replace(/^[^:]{1,40}:\s*/, ''))}</dd>`).join('');
     $('studyEmpty').hidden = shown.length + g.length > 0;
     for (const b of win.querySelectorAll('.st-try')) b.onclick = () => {
       const c = cards.find((x) => x.id === b.dataset.card);
@@ -62,5 +62,14 @@ export async function mountStudy(){
   $('studyClose').onclick = () => win.close();
   $('studyPrint').onclick = () => { $('studySearch').value = ''; render(); window.print(); };
   win.addEventListener('click', (e) => { if (e.target === win) win.close(); }); // tap outside closes
-  return { render };
+  // open at one card or glossary term (the Worksheet tab's 📖 chips): the whole sheet, scrolled there and flashed
+  function open({ card, term } = {}){
+    $('studySearch').value = ''; render(); win.showModal();
+    const el = card ? win.querySelector(`.st-card[data-card="${CSS.escape(card)}"]`) : term ? win.querySelector(`#studyGloss dt[data-term="${CSS.escape(term)}"]`) : null;
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.add('st-hit');
+    setTimeout(() => el.classList.remove('st-hit'), 2400);
+  }
+  return { render, open };
 }

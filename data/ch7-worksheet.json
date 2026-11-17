@@ -1,0 +1,409 @@
+{
+  "_about": "Guided Ch 7 worksheet (Worksheet tab, worksheet.js). Problems in order; each has steps. A step: t (title), ask (think-first question, optional), say (explanation lines, shown after 'Show me'), study (Study sheet card ids), terms (glossary terms), do (one action: rx = run Predict on smiles with steps [{reagent, solvent, heat}], optional watch = pathway whose mechanism opens; newman / chair = load and open that view; rank = load dot-joined mols and press a rank button (mode Alk | SN1 | E1); plan = load a.b and press Plan; mol = load in the Molecule tab, e.g. to name it). Every rx/rank/plan action has an expect that tests/worksheet.test.mjs checks against the engine: rx {pw, smiles, rank?}, rank {order (indices, best first; null = not ranked)}, plan {works: [route ids]}. Answers and keys come from docs/ch7-study-guide.md (checked against Peter's key). 'pattern' marks a stand-in molecule when the worksheet's exact structure isn't recorded.",
+  "intro": "Work through each problem one step at a time. Read the question, try it yourself, then press Show me. The buttons run the real app tools (Reactions, mechanism viewer, Newman, Chair) in the Lab beside the guide. 📖 opens the Study sheet at the card you need.",
+  "routine": "Exam routine: substrate class → reagent type → mechanism → which H can leave (does the shape restrict it?) → most stable product.",
+  "problems": [
+    {
+      "id": "Q1", "group": "Q1", "title": "Chivosazole F: stereocentres and E/Z bonds",
+      "task": "Count the stereocentres and the E and Z double bonds in chivosazole F (not counting the oxazole).",
+      "key": "10 stereocentres, 5 E, 4 Z.",
+      "steps": [
+        { "t": "What makes a stereocentre?", "ask": "Which carbons in a big molecule can be stereocentres?",
+          "say": ["A stereocentre is an sp³ carbon with four different groups.", "In a big drawing, look for every wedge or hash, and for any CH that carries an O and two different chains.", "Count each one once; ring carbons count too."], "terms": ["CIP priority"] },
+        { "t": "E or Z for each C=C", "ask": "When can a C=C be E or Z, and how do you decide which?",
+          "say": ["Both ends of the C=C must carry two different groups, or there is no E/Z.", "On each end, find the higher-priority group (CIP: higher atomic number first, then go one atom further).", "Same side = Z (zusammen), opposite sides = E (entgegen)."], "terms": ["E/Z", "CIP priority"] },
+        { "t": "Practise on a small molecule", "ask": "Before you count chivosazole: how many stereocentres and which C=C geometry does this small molecule have?",
+          "say": ["(2R,3E)-Pent-3-en-2-ol has one stereocentre (C2: OH, H, CH₃, and the alkenyl chain) and one E double bond.", "The Molecule tab names it and lists the stereo it found. Compare that with your own count."],
+          "do": { "kind": "mol", "smiles": "C/C=C/[C@@H](C)O", "label": "Load (2R,3E)-pent-3-en-2-ol" } },
+        { "t": "Count chivosazole from the worksheet drawing", "ask": "Count all the stereocentres, then all the E and the Z bonds in the worksheet drawing.",
+          "say": ["Key: 10 stereocentres, 5 E, 4 Z.", "Count from your instructor’s drawing, not from a database: PubChem’s record for chivosazole F encodes all nine C=C as Z, which disagrees with the worksheet.", "Why it matters: chivosazoles bind actin (the cell’s skeleton). Change one C=C and you get a different, often inactive, compound."] }
+      ]
+    },
+    {
+      "id": "Q2", "group": "Q2", "title": "Naming alkenes",
+      "task": "Pick the correct name for each alkene.",
+      "key": "a C, b F, c D, d F.",
+      "steps": [
+        { "t": "Find the main chain", "ask": "Which chain is the parent when the longest chain doesn’t contain the C=C?",
+          "say": ["The main chain must contain the C=C, even if a longer chain exists elsewhere.", "Number so the C=C gets the lowest locant, then give the substituents low numbers."] },
+        { "t": "Add E/Z", "ask": "How do you break a tie when both branches on an alkene carbon start with CH₂?",
+          "say": ["Compare CIP priorities on each alkene carbon.", "2b trap: both branches on C4 start with CH₂. Go one atom further: isobutyl’s next carbon is CH(C,C), which beats CH₂(C).", "So isobutyl and F end up on the same side: Z."], "terms": ["CIP priority", "E/Z"] },
+        { "t": "Ring alkenes and alcohols", "ask": "In a cyclohexenol, which carbon is C1: an alkene carbon or the C–OH?",
+          "say": ["In ring alkenes, C1 and C2 are the alkene carbons.", "But in an ‘-ol’ name the OH outranks the ene, so the C–OH is C1.", "2d: 3-methylcyclohex-2-en-1-ol."],
+          "do": { "kind": "mol", "smiles": "CC1=CC(O)CCC1", "label": "Load 3-methylcyclohex-2-en-1-ol" } },
+        { "t": "Course style vs 2013 style", "ask": "Why might the app’s name look different from the answer choices?",
+          "say": ["The app gives 2013 IUPAC names; the course often uses older style: propan-2-yl = isopropyl, hept-3-ene = 3-heptene.", "The Molecule tab shows a Course style line once OPSIN confirms it.", "Draw each worksheet structure, open Check multiple-choice names under the name and paste the answer choices: each one gets ✔, ≈ (wrong E/Z or R/S), ✗ or ?.", "Load one of the Q2 answers, (3E)-3-ethyl-4-isopropyl-2,6,6-trimethyl-3-heptene, to see both styles."],
+          "do": { "kind": "mol", "smiles": "CC(C)/C(CC)=C(/C(C)C)CC(C)(C)C", "label": "Load the example and name it" } }
+      ]
+    },
+    {
+      "id": "Q3", "group": "Q3", "title": "2-Bromobutane → (E)-but-2-ene: which Newman projection?",
+      "task": "Which Newman projection of 2-bromobutane leads to (E)-but-2-ene by E2?",
+      "key": "Projection 4.",
+      "steps": [
+        { "t": "The E2 shape", "ask": "What must be true about the H and the Br at the moment E2 happens?",
+          "say": ["E2 is one step: the base pulls a β-H while Br leaves.", "The H and the Br must be anti-periplanar: 180° apart in a Newman projection."], "study": ["E2", "geom"], "terms": ["anti-periplanar", "Newman projection"] },
+        { "t": "Which anti shape gives E?", "ask": "Several conformers put an H anti to Br. Which one gives the E alkene?",
+          "say": ["The groups that are anti in the Newman projection end up trans on the alkene.", "For (E)-but-2-ene the two CH₃ groups must also be anti. Find the projection where Br/H are anti and CH₃/CH₃ are anti: that’s 4.", "Turn the back carbon in the Newman view. When an H is anti to Br it turns cyan and the box says which alkene forms."],
+          "do": { "kind": "newman", "smiles": "CC(Br)CC", "label": "Open 2-bromobutane in Newman" } },
+        { "t": "Why E is major", "ask": "Both E and Z can form from some anti conformer. Why is E major?",
+          "say": ["The conformer leading to E keeps the CH₃ groups apart, so it is lower in energy (0.6 kcal/mol).", "The app’s E2 card says this in its note. Watch the E2 mechanism to see the H and Br leave together."],
+          "do": { "kind": "rx", "smiles": "CC(Br)CC", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict with NaOEt and watch E2",
+            "expect": { "pw": "E2", "smiles": "C/C=C/C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q4a", "group": "Q4", "title": "Q4a: 3-ethyl-2-methylhexan-3-ol, H₂SO₄, heat",
+      "task": "Predict the Zaitsev product.", "key": "D: 3-ethyl-2-methylhex-2-ene.",
+      "steps": [
+        { "t": "Classify", "ask": "What class of alcohol is this, and what does acid with heat do to it?",
+          "say": ["3° alcohol + strong acid + heat → E1.", "H⁺ turns OH into OH₂⁺, water leaves and a 3° carbocation forms (the slow step)."], "study": ["E1"], "terms": ["carbocation", "dehydration"] },
+        { "t": "Which H leaves?", "ask": "Three different β carbons can lose an H. Which alkene is most substituted?",
+          "say": ["Losing the H from the isopropyl CH gives a tetrasubstituted C=C.", "Zaitsev: E1 gives the most substituted (most stable) alkene."], "study": ["stab"], "terms": ["Zaitsev's rule"] },
+        { "t": "Check and watch", "say": ["The app gives 3-ethyl-2-methylhex-2-ene as the major E1 product. Step through the mechanism: protonation, water leaving, H⁺ loss."],
+          "do": { "kind": "rx", "smiles": "CCCC(O)(CC)C(C)C", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CCCC(CC)=C(C)C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q4b", "group": "Q4", "title": "Q4b: 3-chloro-4-methylhexane, NaOH",
+      "task": "Predict the Zaitsev product.", "key": "F: (E)-3-methylhex-3-ene.",
+      "steps": [
+        { "t": "Classify", "ask": "2° chloride + a strong base: which mechanism?",
+          "say": ["A strong base on a 2° halide → E2, one step, rate = k[RX][base]."], "study": ["E2"] },
+        { "t": "Zaitsev, then E or Z", "ask": "Which C=C position is Zaitsev, and does geometry decide E or Z?",
+          "say": ["Trisubstituted 3-methylhex-3-ene beats disubstituted hex-2-ene.", "C4 has only one H, so the anti-periplanar shape fixes E or Z: (3R,4R)/(3S,4S) can only give E; (3R,4S)/(3S,4R) only Z.", "With no wedges the key’s answer is E (it keeps the larger groups apart)."], "study": ["geom"], "terms": ["anti-periplanar", "stereospecific"] },
+        { "t": "See it in a Newman projection", "ask": "Turn the back carbon until H and Cl are anti. Where do the ethyl groups end up?",
+          "say": ["In (3R,4R) the only anti H puts the groups so that the E alkene forms."],
+          "do": { "kind": "newman", "smiles": "CC[C@@H](Cl)[C@H](C)CC", "label": "Open (3R,4R) in Newman" } },
+        { "t": "Check and watch", "say": ["The app gives (3E)-3-methylhex-3-ene as major for (3R,4R), with a note about the one anti β-H."],
+          "do": { "kind": "rx", "smiles": "CC[C@@H](Cl)[C@H](C)CC", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict (3R,4R) and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC/C=C(\\C)/CC", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q4c", "group": "Q4", "title": "Q4c: 2,5-dimethyl-1-propylcyclohexan-1-ol, acid",
+      "task": "Predict the Zaitsev product.", "key": "B: 1,4-dimethyl-2-propylcyclohexene.",
+      "steps": [
+        { "t": "Classify", "ask": "Which cation forms?",
+          "say": ["3° alcohol + acid → 3° carbocation → E1."], "study": ["E1"] },
+        { "t": "Which H leaves?", "ask": "Compare the ring H next to the methyl with the H’s on the propyl chain.",
+          "say": ["The ring H next to the methyl gives a tetrasubstituted C=C inside the ring: the Zaitsev product.", "Losing a propyl H gives a trisubstituted exocyclic alkene (two E/Z isomers): minor."], "study": ["stab"], "terms": ["exocyclic"] },
+        { "t": "Check and watch", "do": { "kind": "rx", "smiles": "CCCC1(O)CC(C)CCC1C", "steps": [{ "reagent": "H2SO4", "solvent": "H2O", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CCCC1=C(C)CCC(C)C1", "rank": "major" } },
+          "say": ["Major: 1,4-dimethyl-2-propylcyclohexene. The two exocyclic alkenes are listed as minor, (2E) and (2Z)."] }
+      ]
+    },
+    {
+      "id": "Q5", "group": "Q5", "title": "Optically active 3-chloro-4-cyclohexylheptane + NaOH",
+      "task": "Give the product, the rate law and the mechanism; draw the transition state.",
+      "key": "Product B (E), rate law k[RX][NaOH], E2.",
+      "steps": [
+        { "t": "Mechanism and rate law", "ask": "Strong base, 2° chloride: which mechanism, and which concentrations are in the rate law?",
+          "say": ["E2: one concerted step with both the substrate and the base in it.", "Rate = k[substrate][NaOH] (bimolecular)."], "study": ["E2"], "terms": ["bimolecular", "rate law"] },
+        { "t": "Find the anti H", "ask": "How many H’s does C4 carry, and what does that mean for E/Z?",
+          "say": ["C4 has only one H, so only one anti-periplanar shape can react.", "Put H (C4) and Cl (C3) anti: cyclohexyl and ethyl end up on opposite sides → (E)."],
+          "do": { "kind": "newman", "smiles": "CCC[C@H]([C@H](CC)Cl)C1CCCCC1", "label": "Open (3S,4S) in Newman" }, "study": ["geom"] },
+        { "t": "Check and watch", "say": ["The app gives [(3E)-hept-3-en-4-yl]cyclohexane as major, with a note that only E can form. The (3S,4R) diastereomer would give only Z."],
+          "do": { "kind": "rx", "smiles": "CCC[C@H]([C@H](CC)Cl)C1CCCCC1", "steps": [{ "reagent": "NaOH", "solvent": "H2O", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CCC/C(\\C1CCCCC1)=C\\CC", "rank": "major" } } },
+        { "t": "Draw the transition state", "ask": "What is partly made and partly broken in the E2 transition state?",
+          "say": ["Dotted C–H and C–Cl bonds (breaking), a dotted C=C (forming), δ⁻ on the base’s O and on Cl, all in brackets marked ‡.", "The mechanism viewer’s middle frame shows this shape. Note: options E and F on the worksheet are identical (a typo)."], "terms": ["transition state"] }
+      ]
+    },
+    {
+      "id": "Q6", "group": "Q6", "title": "3,4-Dimethylhexan-3-ol, H₂SO₄, heat",
+      "task": "Product, rate law, mechanism, and the energy profile.",
+      "key": "A: (E)-3,4-dimethylhex-3-ene; rate = k[alcohol]; E1.",
+      "steps": [
+        { "t": "Mechanism", "ask": "3° alcohol + acid + heat: which mechanism, and which step is slow?",
+          "say": ["E1: protonate OH, water leaves (slow) to give a 3° cation, then lose an H⁺."], "study": ["E1"], "terms": ["rate-determining step", "unimolecular"] },
+        { "t": "Rate law", "ask": "Why isn’t H₂SO₄ in the rate law?",
+          "say": ["H₂SO₄ is a catalyst, and the slow step involves only the substrate: rate = k[alcohol]."], "terms": ["catalyst"] },
+        { "t": "Product", "ask": "Which H gives the most substituted alkene, and E or Z?",
+          "say": ["The H next door on C4 gives the tetrasubstituted 3,4-dimethylhex-3-ene.", "E keeps the two ethyls apart, so it is the more stable isomer."], "study": ["stab"] },
+        { "t": "Watch and draw the energy profile", "ask": "How many humps does the energy profile have, and which is tallest?",
+          "say": ["Three humps, with valleys for the protonated alcohol and the carbocation.", "The tallest hump is water leaving: label that Eₐ. The product sits lowest.", "The viewer’s hill traces the same profile as you step."],
+          "do": { "kind": "rx", "smiles": "CCC(C)(O)C(C)CC", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CC/C(C)=C(\\C)CC", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q7", "group": "Q7", "title": "1-(1-Bromoethyl)-1-methylcyclobutane, heat",
+      "task": "Product and mechanism.", "key": "E: 1,2-dimethylcyclopentene; mechanism F (E1 with ring expansion).",
+      "steps": [
+        { "t": "First cation", "ask": "Br leaves on heating. What kind of cation forms, and what is next to it?",
+          "say": ["A 2° cation forms right next to a strained 4-membered ring."], "study": ["E1"], "terms": ["carbocation", "ring strain"] },
+        { "t": "Rearrange", "ask": "Which shift gives a more stable cation and less strain at the same time?",
+          "say": ["A ring bond shifts to C⁺: the ring expands from 4 to 5 and the cation becomes 3°.", "Two wins at once: less ring strain and a more stable cation."], "terms": ["ring expansion", "1,2-shift"] },
+        { "t": "Lose H⁺ and check", "ask": "Which H gives the most substituted alkene?",
+          "say": ["Losing an H gives tetrasubstituted 1,2-dimethylcyclopentene.", "⚠️ The app shows SN1 as major and E1 as competing with EtOH and heat. The question expects E1, because heat with no nucleophile means elimination.", "Watch E1 to see the ring expansion frame."],
+          "do": { "kind": "rx", "smiles": "CC(Br)C1(C)CCC1", "steps": [{ "reagent": "EtOH", "solvent": "EtOH", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CC1=C(C)CCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q8", "group": "Q8", "title": "Which alkene is more stable?",
+      "task": "Pick the more stable alkene in each pair.", "key": "a A, b A, c B, d B, e A, f B.",
+      "steps": [
+        { "t": "The rules", "ask": "List the rules for alkene stability, strongest first.",
+          "say": ["More carbons on the C=C is more stable: tetra > tri > di > mono (hyperconjugation).", "Among disubstituted: trans > 1,1 ≈ cis.", "Ring strain: a C=C in or on a 3- or 4-ring is worse; inside a 5- or 6-ring is fine, sticking out of a small ring (exocyclic) is worse."], "study": ["stab"], "terms": ["hyperconjugation", "exocyclic", "heat of hydrogenation"] },
+        { "t": "a: substitution", "ask": "Count the carbons on each C=C.",
+          "say": ["3-Methylpent-2-ene (tri) beats hex-2-ene (di)."],
+          "do": { "kind": "rank", "mode": "Alk", "smiles": ["CC=CCCC", "CC=C(C)CC"], "label": "Rank pair a", "expect": { "order": [1, 0] } } },
+        { "t": "c: ring position", "ask": "Both are disubstituted. Which C=C sits in a better place?",
+          "say": ["Cyclohexene: a C=C inside a strain-free ring beats one sticking out of a 5-ring."],
+          "do": { "kind": "rank", "mode": "Alk", "smiles": ["C=C1CCCC1", "C1CCC=CC1"], "label": "Rank pair c", "expect": { "order": [1, 0] } } },
+        { "t": "e: E vs Z", "ask": "Both are tetrasubstituted. What decides it?",
+          "say": ["(E)-3,4-Dimethylhex-3-ene: E keeps the two ethyls apart."],
+          "do": { "kind": "rank", "mode": "Alk", "smiles": ["CC/C(C)=C(/C)CC", "CC/C(C)=C(\\C)CC"], "label": "Rank pair e", "expect": { "order": [1, 0] } } },
+        { "t": "f: small-ring strain", "ask": "Which C=C is on a cyclobutane?",
+          "say": ["1-Ethylcyclopentene wins: the C=C on a cyclobutane is strained.", "Do b and d the same way: b ethylidenecyclopentane (tri) > 4-methylcyclohexene (di); d 1-methylcyclopentene (tri) > methylenecyclopentane (1,1-di)."],
+          "do": { "kind": "rank", "mode": "Alk", "smiles": ["CCC=C1CCC1", "CCC1=CCCC1"], "label": "Rank pair f", "expect": { "order": [1, 0] } } }
+      ]
+    },
+    {
+      "id": "Q9a", "group": "Q9", "title": "Q9a: decalin-4a-ol + H₂SO₄",
+      "task": "Major elimination product.", "key": "Δ⁹⁽¹⁰⁾-octalin (tetrasubstituted, at the ring fusion).",
+      "steps": [
+        { "t": "Mechanism", "ask": "The OH is on a ring-fusion carbon. What class, and which mechanism?",
+          "say": ["3° alcohol + acid → 3° cation at the ring fusion → E1."], "study": ["E1"] },
+        { "t": "Product", "ask": "Which H gives a tetrasubstituted C=C?",
+          "say": ["The H on the other ring-fusion carbon: the C=C sits between the two rings (Δ⁹⁽¹⁰⁾-octalin).", "The app finds this product but can’t name fused rings offline; PubChem names it when online."],
+          "do": { "kind": "rx", "smiles": "OC12CCCCC1CCCC2", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "C1CCC2=C(C1)CCCC2", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9b", "group": "Q9", "title": "Q9b: 2-cyclopentylpropan-2-ol + H₃PO₄",
+      "task": "Major elimination product.", "key": "Isopropylidenecyclopentane.",
+      "steps": [
+        { "t": "Mechanism and product", "ask": "Which H gives the most substituted alkene from the 3° cation?",
+          "say": ["3° cation; losing the ring CH’s H gives a tetrasubstituted exocyclic C=C: isopropylidenecyclopentane."], "study": ["E1", "stab"],
+          "do": { "kind": "rx", "smiles": "CC(C)(O)C1CCCC1", "steps": [{ "reagent": "H3PO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CC(C)=C1CCCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9c", "group": "Q9", "title": "Q9c: 2,4-dimethylpentan-3-ol + H₂SO₄",
+      "task": "Major elimination product.", "key": "2,4-Dimethylpent-2-ene.",
+      "steps": [
+        { "t": "Cation and shift", "ask": "A 2° cation forms. Can a hydride shift make it 3°, and does it change the product?",
+          "say": ["A 2° → 3° hydride shift is possible, but both cations lose H⁺ to give the same alkene, 2,4-dimethylpent-2-ene."], "study": ["E1"], "terms": ["1,2-shift"],
+          "do": { "kind": "rx", "smiles": "CC(C)C(O)C(C)C", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CC(C)C=C(C)C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9d", "group": "Q9", "title": "Q9d: 1-bromo-3-methylbutane + NaOEt",
+      "task": "Major elimination product.", "key": "3-Methylbut-1-ene.",
+      "steps": [
+        { "t": "Only one β carbon", "ask": "How many different β carbons have H’s?",
+          "say": ["Only one β carbon, so E2 can give only 3-methylbut-1-ene.", "The app (correctly) says SN2 is the overall major product with NaOEt on a 1° bromide; the question asks only for the elimination product."], "study": ["E2", "SN2"],
+          "do": { "kind": "rx", "smiles": "CC(C)CCBr", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "C=CC(C)C" } } }
+      ]
+    },
+    {
+      "id": "Q9e", "group": "Q9", "title": "Q9e: 2-bromo-3-methylbutane, base",
+      "task": "Major elimination product.", "key": "2-Methylbut-2-ene.",
+      "steps": [
+        { "t": "Zaitsev", "ask": "Which β-H gives the most substituted alkene?",
+          "say": ["E2 Zaitsev: losing the H on the CH(CH₃)₂ carbon gives trisubstituted 2-methylbut-2-ene."], "study": ["E2", "stab"],
+          "do": { "kind": "rx", "smiles": "CC(Br)C(C)C", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC=C(C)C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9f", "group": "Q9", "title": "Q9f: 2-bromo-2-methylbutane, base",
+      "task": "Major elimination product.", "key": "2-Methylbut-2-ene.",
+      "steps": [
+        { "t": "Zaitsev", "ask": "Compare the alkene from the CH₂ with the one from a CH₃.",
+          "say": ["The CH₂ H gives trisubstituted 2-methylbut-2-ene (Zaitsev); a CH₃ H gives the disubstituted 2-methylbut-1-ene.", "With KOtBu instead, the bulky base would favour that Hofmann product."], "study": ["E2", "stab"], "terms": ["Hofmann product"],
+          "do": { "kind": "rx", "smiles": "CCC(C)(C)Br", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH" }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC=C(C)C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9g", "group": "Q9", "title": "Q9g: (bromomethyl)cyclohexane, base",
+      "task": "Major elimination product.", "key": "Methylenecyclohexane.",
+      "steps": [
+        { "t": "Where is the β-H?", "ask": "The Br is on a CH₂ outside the ring. Where is the only β-H?",
+          "say": ["The only β-H is on the ring CH, so E2 gives methylenecyclohexane.", "As in 9d, SN2 is the overall major product with NaOEt; the question asks for elimination."], "study": ["E2"],
+          "do": { "kind": "rx", "smiles": "BrCC1CCCCC1", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "C=C1CCCCC1" } } }
+      ]
+    },
+    {
+      "id": "Q9h", "group": "Q9", "title": "Q9h: 1-bromo-1-methylcyclohexane, base",
+      "task": "Major elimination product.", "key": "1-Methylcyclohexene.",
+      "steps": [
+        { "t": "Ring E2", "ask": "In a ring, E2 needs H and Br both axial. Is that possible here?",
+          "say": ["Yes: in the chair with Br axial, both ring neighbours have axial H’s.", "So Zaitsev wins: trisubstituted 1-methylcyclohexene."], "study": ["E2", "geom"], "terms": ["trans-diaxial"],
+          "do": { "kind": "rx", "smiles": "CC1(Br)CCCCC1", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC1=CCCCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9i", "group": "Q9", "title": "Q9i: cis-1-bromo-2-tert-butylcyclohexane",
+      "task": "Major elimination product.", "key": "1-tert-Butylcyclohexene.",
+      "steps": [
+        { "t": "Lock the chair", "ask": "Where does the tBu group sit, and where does that put the Br in the cis isomer?",
+          "say": ["tBu is huge, so it stays equatorial: the ring is locked.", "In the cis isomer that puts Br axial."], "study": ["geom"], "terms": ["axial", "equatorial"],
+          "do": { "kind": "chair", "smiles": "CC(C)(C)[C@@H](CCCC1)[C@@H]1Br", "label": "Open the chairs" } },
+        { "t": "Which neighbours can react?", "ask": "Look at the two carbons next to C–Br. Which have an axial H?",
+          "say": ["Both neighbours have an axial H anti to the axial Br, so both alkenes can form.", "Zaitsev decides: the more substituted 1-tert-butylcyclohexene is major."], "terms": ["trans-diaxial"],
+          "do": { "kind": "rx", "smiles": "CC(C)(C)[C@@H](CCCC1)[C@@H]1Br", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC(C)(C)C1=CCCCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9j", "group": "Q9", "title": "Q9j: trans-1-bromo-2-tert-butylcyclohexane",
+      "task": "Major elimination product.", "key": "3-tert-Butylcyclohexene (not Zaitsev).",
+      "steps": [
+        { "t": "Lock the chair", "ask": "With tBu equatorial, where is the Br in the trans isomer?",
+          "say": ["Br is equatorial in the good chair, so E2 can’t happen there.", "Press ⟲ Ring flip: in the flipped chair Br is axial (slow, but that’s the chair that reacts)."], "study": ["geom"],
+          "do": { "kind": "chair", "smiles": "CC(C)(C)[C@@H](CCCC1)[C@H]1Br", "label": "Open the chairs" } },
+        { "t": "Which neighbour has an axial H?", "ask": "In the flipped chair, what is axial on C2, and on C6?",
+          "say": ["C2’s axial position holds the tBu, not an H, so C2 can’t lose an H.", "Only C6 has an axial H anti to Br → 3-tert-butylcyclohexene. The shape beats Zaitsev."], "terms": ["trans-diaxial"],
+          "do": { "kind": "rx", "smiles": "CC(C)(C)[C@@H](CCCC1)[C@H]1Br", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "CC(C)(C)[C@@H]1C=CCCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9k", "group": "Q9", "title": "Q9k: 1-Br(hash)-2-Me(wedge)-4-tBu(wedge)-cyclohexane",
+      "task": "Major elimination product.", "key": "5-tert-Butyl-3-methylcyclohexene.",
+      "steps": [
+        { "t": "Lock the chair", "ask": "tBu equatorial: is Br axial or equatorial?",
+          "say": ["tBu locks the ring with Br equatorial. The flipped chair puts Br axial."], "study": ["geom"],
+          "do": { "kind": "chair", "smiles": "C[C@H](C[C@@H](CC1)C(C)(C)C)[C@@H]1Br", "label": "Open the chairs" } },
+        { "t": "Which side?", "ask": "In the chair with Br axial, what is axial on C2?",
+          "say": ["C2’s axial group is the CH₃, not an H, so the C=C forms away from the methyl: 5-tert-butyl-3-methylcyclohexene."], "terms": ["trans-diaxial"],
+          "do": { "kind": "rx", "smiles": "C[C@H](C[C@@H](CC1)C(C)(C)C)[C@@H]1Br", "steps": [{ "reagent": "NaOEt", "solvent": "EtOH", "heat": true }], "watch": "E2", "label": "Predict and watch E2",
+            "expect": { "pw": "E2", "smiles": "C[C@H](C1)C=CC[C@H]1C(C)(C)C", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9l", "group": "Q9", "title": "Q9l: 2,2-dimethylcyclopentanol + H₂SO₄",
+      "task": "Major elimination product.", "key": "1,2-Dimethylcyclopentene.",
+      "steps": [
+        { "t": "Cation and shift", "ask": "A 2° cation forms next to a CMe₂. What shift makes it 3°?",
+          "say": ["A methyl shift moves CH₃ to C⁺; the cation becomes 3°.", "Losing H⁺ then gives tetrasubstituted 1,2-dimethylcyclopentene."], "study": ["E1"], "terms": ["1,2-shift"],
+          "do": { "kind": "rx", "smiles": "CC1(C)CCCC1O", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "CC1=C(C)CCC1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9m", "group": "Q9", "title": "Q9m: spiro[3.5]nonan-5-ol + H₂SO₄",
+      "task": "Major elimination product.", "key": "Bicyclo[4.3.0]non-1(6)-ene.",
+      "steps": [
+        { "t": "Ring expansion", "ask": "The 2° cation sits next to a cyclobutane. What happens?",
+          "say": ["A cyclobutane bond shifts: the 4-ring becomes a 5-ring and the cation becomes 3° at the ring fusion.", "Losing H⁺ gives the tetrasubstituted alkene between the two rings. The app has the product but can’t name it offline."], "study": ["E1"], "terms": ["ring expansion"],
+          "do": { "kind": "rx", "smiles": "OC1CCCCC12CCC2", "steps": [{ "reagent": "H2SO4", "heat": true }], "watch": "E1", "label": "Predict and watch E1",
+            "expect": { "pw": "E1", "smiles": "C1CCC2=C(C1)CCC2", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q9n", "group": "Q9", "title": "Q9n: bicyclic alcohol + KHSO₄, 150 °C",
+      "task": "Major elimination product.", "key": "Wagner–Meerwein rearranged alkene (see the key’s drawing).",
+      "steps": [
+        { "t": "Not covered by the app", "ask": "What happens to a 2° cation in a bridged bicycle?",
+          "say": ["A 2° cation forms, an alkyl bond of the bicycle shifts (Wagner–Meerwein), then H⁺ is lost.", "The app doesn’t cover bridged rings or KHSO₄, so there’s no check here: work from the key’s drawing."], "study": ["E1"], "terms": ["1,2-shift"] }
+      ]
+    },
+    {
+      "id": "Q10a", "group": "Q10", "title": "Q10a: 2,2-dimethylcyclohexanol → 1,2-dimethylcyclohexene",
+      "task": "Pick the reagents.", "key": "D: H₂SO₄, heat.",
+      "steps": [
+        { "t": "What has to happen?", "ask": "Compare start and target: did a methyl move?",
+          "say": ["Yes: the C=C is between the old C–OH carbon and the CMe₂ carbon, with one methyl moved. That needs a carbocation and a methyl shift.", "So: acid and heat (E1)."], "study": ["E1"], "terms": ["1,2-shift"] },
+        { "t": "Check with the planner", "say": ["Plan: first → second tries short routes and lists those whose major product is the target. Acid works; the SOCl₂/base routes don’t move the methyl."],
+          "do": { "kind": "plan", "a": "CC1(C)CCCCC1O", "b": "CC1=C(C)CCCC1", "label": "Plan start → target", "expect": { "works": ["acid"] } } }
+      ]
+    },
+    {
+      "id": "Q10b", "group": "Q10", "title": "Q10b: 2,2-dimethylcyclohexanol → 3,3-dimethylcyclohexene",
+      "task": "Pick the reagents.", "key": "A then B: SOCl₂/pyridine, then KOtBu.",
+      "steps": [
+        { "t": "Avoid the cation", "ask": "Why would acid fail here?",
+          "say": ["Acid makes a cation, which does the methyl shift: the target would be only minor.", "Make a leaving group without a cation (SOCl₂/pyridine), then E2 with a base."], "study": ["E2", "lg"] },
+        { "t": "Check with the planner", "do": { "kind": "plan", "a": "CC1(C)CCCCC1O", "b": "CC1(C)CCCC=C1", "label": "Plan start → target", "expect": { "works": ["socl2-kotbu"] } },
+          "say": ["SOCl₂ then KOtBu works; the planner says acid gives the target only as a minor product."] }
+      ]
+    },
+    {
+      "id": "Q10c", "group": "Q10", "title": "Q10c: 1° alcohol → terminal alkene",
+      "task": "Pick the reagents.", "key": "A then B: SOCl₂, then KOtBu.",
+      "steps": [
+        { "t": "1° means no cation", "ask": "Can a 1° alcohol do E1? And with NaOEt, what wins at a 1° chloride?",
+          "say": ["No 1° cation, so no E1.", "With NaOEt a 1° chloride mostly does SN2 (an ether). KOtBu is bulky, so E2 wins."], "study": ["E2", "SN2"], "terms": ["Hofmann product"] },
+        { "t": "Check with the planner", "do": { "kind": "plan", "a": "CC(C)CCO", "b": "C=CC(C)C", "label": "Plan start → target", "expect": { "works": ["socl2-kotbu"] } },
+          "say": ["SOCl₂ then KOtBu works; SOCl₂ then NaOEt gives the target only as a minor product, and acid stops (1°)."] }
+      ]
+    },
+    {
+      "id": "Q10d", "group": "Q10", "title": "Q10d: SOCl₂ then KOtBu on a locked cyclohexanol",
+      "task": "Pick the reagents.", "key": "A then B: SOCl₂/pyridine, then KOtBu.",
+      "steps": [
+        { "t": "SOCl₂ inverts", "ask": "After SOCl₂/pyridine, is the Cl axial or equatorial?",
+          "say": ["SOCl₂/pyridine inverts the C–O carbon, so Cl ends up axial in the locked chair."], "study": ["lg", "geom"], "terms": ["Walden inversion"] },
+        { "t": "Which side?", "ask": "Which neighbour has an axial H anti to the axial Cl?",
+          "say": ["Only the carbon on the tBu side has an axial H, so only that alkene forms (trans-diaxial)."], "terms": ["trans-diaxial"],
+          "do": { "kind": "rx", "smiles": "C[C@H](CCC[C@H]1C(C)(C)C)[C@H]1O", "steps": [{ "reagent": "SOCl2" }, { "reagent": "KOtBu" }], "label": "Predict SOCl₂ then KOtBu",
+            "expect": { "pw": "E2", "smiles": "C[C@@H]1CCCC(C(C)(C)C)=C1", "rank": "major" } } }
+      ]
+    },
+    {
+      "id": "Q11", "group": "Q11", "title": "E1 rate with different leaving groups",
+      "task": "Rank five substrates (same carbocation, different X) by E1 rate.", "key": "3 I > 5 Br > 2 Cl > 1 F > 4 OH.",
+      "steps": [
+        { "t": "What changes?", "ask": "The carbocation is the same every time. What else is in the slow step?",
+          "say": ["Only the leaving group differs. A better leaving group is a weaker base: I⁻ > Br⁻ > Cl⁻ ≫ F⁻.", "OH⁻ is too strong a base to leave without acid."], "study": ["lg", "E1"], "terms": ["leaving group"] },
+        { "t": "Rank them (pattern)", "say": ["Pattern: the same tert-butyl cation with each leaving group. E1 has the same slow step as SN1, so Rank by SN1 rate gives the E1 order.", "OH shows as no leaving group: last."],
+          "do": { "kind": "rank", "mode": "SN1", "smiles": ["CC(C)(C)F", "CC(C)(C)Cl", "CC(C)(C)I", "CC(C)(C)O", "CC(C)(C)Br"], "label": "Rank the pattern set", "expect": { "order": [2, 4, 1, 0, null] } } }
+      ]
+    },
+    {
+      "id": "Q12", "group": "Q12", "title": "E1 rate with acid",
+      "task": "Rank five alcohols by E1 rate with acid.", "key": "3 > 4 > 5 > 1 > 2.",
+      "steps": [
+        { "t": "The slow step", "ask": "With acid, what does the rate depend on?",
+          "say": ["OH becomes OH₂⁺ and leaves: the rate depends on how stable the first carbocation is."], "study": ["E1"], "terms": ["carbocation", "resonance"] },
+        { "t": "Rank the cations", "ask": "Order: 3° allylic, 3°, 2° that can shift, plain 2°, 1°.",
+          "say": ["3 is 3° and allylic (resonance): best.", "4 is 3°.", "5 and 1 are both 2°, but 5 can hydride-shift to a 3° cation, so it’s faster.", "2 is 1°: no E1."],
+          "do": { "kind": "rank", "mode": "E1", "smiles": ["CCCC(C)O", "CCCCCO", "C=CC(C)(C)O", "CCC(C)(C)O", "CC(C)C(C)O"], "label": "Rank the pattern set", "expect": { "order": [2, 3, 4, 0, null] } } }
+      ]
+    },
+    {
+      "id": "Q13a", "group": "Q13", "title": "Q13a: 2,2-dimethylcyclopentanol → 1,2-dimethylcyclopentene",
+      "task": "Give a synthesis.", "key": "H₂SO₄, heat (methyl shift).",
+      "steps": [
+        { "t": "Plan it", "ask": "Did a methyl move? Then which conditions?",
+          "say": ["Yes: the methyl shift needs a carbocation, so acid and heat."], "study": ["E1"],
+          "do": { "kind": "plan", "a": "CC1(C)CCCC1O", "b": "CC1=C(C)CCC1", "label": "Plan start → target", "expect": { "works": ["acid"] } } }
+      ]
+    },
+    {
+      "id": "Q13b", "group": "Q13", "title": "Q13b: 2-methylhexan-3-ol → 2-methylhex-2-ene without acid",
+      "task": "Give a synthesis that avoids acid.", "key": "TsCl or SOCl₂/pyridine, then base (the key says KOtBu: see the note).",
+      "steps": [
+        { "t": "Leaving group, then which base?", "ask": "The target is the Zaitsev alkene. Bulky or small base?",
+          "say": ["Make a leaving group without a cation (TsCl/pyridine or SOCl₂/pyridine), then E2.", "A small base (NaOEt) gives Zaitsev; a bulky base (KOtBu) gives the Hofmann product, 2-methylhex-3-ene.", "⚠️ The key uses KOtBu. The app predicts Hofmann with KOtBu. Ask your instructor which your course expects."], "study": ["E2"], "terms": ["Zaitsev's rule", "Hofmann product"] },
+        { "t": "Check with the planner", "do": { "kind": "plan", "a": "CCCC(O)C(C)C", "b": "CCCC=C(C)C", "label": "Plan start → target", "expect": { "works": ["socl2-naoet"] } },
+          "say": ["SOCl₂ or TsCl then NaOEt works; with KOtBu the target is only minor."] }
+      ]
+    },
+    {
+      "id": "Q13c", "group": "Q13", "title": "Q13c: all-cis 3-tBu-2-methylcyclohexanol → alkene away from the methyl",
+      "task": "Give a synthesis.", "key": "SOCl₂/pyridine, then KOtBu (or TsCl then NaI, then base).",
+      "steps": [
+        { "t": "Invert, then trans-diaxial", "ask": "After SOCl₂ (inversion), is Cl axial? What is axial on C2?",
+          "say": ["SOCl₂ inverts: Cl goes axial and trans to CH₃.", "In the locked chair, C2’s axial position holds the CH₃, so only C4’s axial H is anti: the C=C forms away from the methyl."], "study": ["geom", "lg"], "terms": ["trans-diaxial", "Walden inversion"],
+          "do": { "kind": "rx", "smiles": "C[C@H]([C@@H](CCC1)C(C)(C)C)[C@H]1O", "steps": [{ "reagent": "SOCl2" }, { "reagent": "KOtBu" }], "label": "Predict SOCl₂ then KOtBu",
+            "expect": { "pw": "E2", "smiles": "C[C@H]1C=CCC[C@H]1C(C)(C)C", "rank": "major" } } },
+        { "t": "Why not TsCl?", "ask": "TsCl keeps the configuration. What changes?",
+          "say": ["With TsCl the OTs can go axial with an axial H on C2 too, so both alkenes become possible.", "That’s why the key uses SOCl₂ (or TsCl then NaI), which invert."], "terms": ["tosylate", "retention"] }
+      ]
+    }
+  ]
+}

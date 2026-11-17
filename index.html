@@ -225,6 +225,33 @@
     .st-gloss dt{break-after:avoid}
   }
   main[data-app="mol"] .rx-only,main[data-app="rx"] .mol-only{display:none !important}
+  /* Ch 7 guided worksheet (worksheet.js): the guide on the left, the Lab (viewer, reactions, mechanism) on the right */
+  main[data-app="mol"] .ws-only,main[data-app="rx"] .ws-only{display:none !important}
+  main[data-app="ws"] .col>section:not(.ws-only):not(.ws-lab){display:none !important}
+  main[data-app="ws"]:not(.ws-rx) #rxWin{display:none !important}
+  #wsWin [hidden]{display:none !important}
+  @media (min-width:901px){main[data-app="ws"] #wsWin{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}}
+  .ws-title{margin:10px 0 2px;font:24px/1.1 var(--crt);color:var(--sel)}
+  .ws-task{margin:0 0 6px}
+  .ws-key{font-size:14px;margin-bottom:6px}
+  .ws-key summary{cursor:pointer;color:var(--muted)}
+  .ws-key p{margin:4px 0 0;font:19px/1.15 var(--crt)}
+  .ws-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 6px;font-weight:600;font-size:14px}
+  .ws-dots{display:flex;gap:4px;flex-wrap:wrap}
+  .ws-dot{min-width:32px;min-height:30px;padding:2px 6px}
+  .ws-dot[aria-current="true"]{box-shadow:var(--sunken);background:#d4d0c8;color:var(--sel)}
+  .ws-step{background:#fff;box-shadow:var(--sunken);padding:8px 10px}
+  .ws-step h4{margin:0 0 6px;font-size:16px}
+  .ws-ask{background:#ffffe1;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:15px}
+  .ws-say ul{margin:0 0 8px;padding-left:20px}
+  .ws-say li{margin:4px 0}
+  #wsDo{margin:2px 0 0;white-space:normal;text-align:left}
+  .ws-nav{align-items:center}
+  .ws-nav .spacer{flex:1}
+  .ws-routine{font-style:italic}
+  #wsBack{display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font-weight:600}
+  body[data-app="ws"].ws-away #wsBack,body[data-app="mol"].ws-return #wsBack{display:block}
+  .st-hit{outline:3px solid var(--sel);outline-offset:2px;background:#ffffe1}
   /* reactions window */
   .rx-lab{font-size:14px;color:var(--muted);margin-top:8px}
   #rxReagentForm{margin-top:8px}
@@ -468,6 +495,7 @@
     <nav class="apptabs" role="tablist" aria-label="Sections">
       <button type="button" class="apptab" role="tab" data-app="mol" aria-selected="true">Molecule</button>
       <button type="button" class="apptab" role="tab" data-app="rx" aria-selected="false">Reactions (SN1/SN2/E1/E2)</button>
+      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Ch 7 Worksheet</button>
       <button type="button" class="studybtn" id="studyBtn" title="Quick cards for SN1/SN2/E1/E2 and Ch 7, plus a glossary">📖 Study sheet</button>
     </nav>
     <div id="net" role="status">You’re offline. Drawing, 3D and the calculated facts still work; naming needs a connection.</div>
@@ -475,6 +503,30 @@
 </header>
 <main data-app="mol">
   <div class="col">
+    <section class="card ws-only" id="wsWin">
+      <div class="card-h"><h2>Ch 7 guided worksheet</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="card-b">
+        <p class="note" id="wsIntro"></p>
+        <div class="chips" id="wsGroups" role="group" aria-label="Question"></div>
+        <div class="chips" id="wsParts" role="group" aria-label="Part" hidden></div>
+        <h3 class="ws-title" id="wsTitle"></h3>
+        <p class="ws-task" id="wsTask"></p>
+        <details class="ws-key" id="wsKeyBox"><summary>Answer key (try it first)</summary><p id="wsKey"></p></details>
+        <div class="ws-steps"><span id="wsStepN"></span><span class="ws-dots" id="wsDots"></span></div>
+        <div class="ws-step">
+          <h4 id="wsStepT"></h4>
+          <div class="ws-ask" id="wsAsk"><b>🤔 Think first:</b> <span id="wsAskText"></span></div>
+          <button type="button" class="primary" id="wsShow">Show me</button>
+          <div class="ws-say" id="wsSay"></div>
+          <button type="button" class="primary" id="wsDo"></button>
+          <div class="note" id="wsStatus" role="status"></div>
+          <div class="chips" id="wsStudy"></div>
+        </div>
+        <div class="row ws-nav"><button type="button" id="wsPrev">← Back</button><span class="spacer"></span><button type="button" id="wsNext">Next →</button></div>
+        <p class="note ws-routine" id="wsRoutine"></p>
+      </div>
+    </section>
+
     <section class="card">
       <div class="card-h"><h2>Build from a name</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="card-b">
@@ -527,7 +579,7 @@
   </div>
 
   <div class="col">
-    <section class="card" id="viewerWin">
+    <section class="card ws-lab" id="viewerWin">
       <div class="card-h"><h2>Viewer</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-view="v3d" aria-selected="true">3D model</button>
@@ -597,7 +649,7 @@
       </div>
     </section>
 
-    <section class="card rx-only" id="rxWin">
+    <section class="card rx-only ws-lab" id="rxWin">
       <div class="card-h"><h2>Reactions: SN1 · SN2 · E1 · E2</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="card-b">
         <div id="rxRank" hidden>
@@ -660,7 +712,7 @@
       </div>
     </section>
 
-    <section class="card rx-only" id="mechWin" hidden>
+    <section class="card rx-only ws-lab" id="mechWin" hidden>
       <div class="card-h"><h2 id="mechTitle">Mechanism</h2><span class="wbtns"><button type="button" id="mechClose" aria-label="Close mechanism">×</button></span></div>
       <div class="card-b"><div id="mechMount"></div></div>
     </section>
@@ -680,6 +732,7 @@
     </section>
   </div>
 </main>
+<button type="button" id="wsBack">↑ Worksheet <span id="wsBackLabel"></span></button>
 
 <script src="./3Dmol-min.js"></script>
 <script type="module">
@@ -687,6 +740,7 @@ import * as OCL from './openchemlib.js';
 import { findChairRings, buildChairs, toXYZ, flipFrames } from './chair.js';
 import { nameMolecule } from './namer.js';
 import { mountReactions } from './reactions-ui.js';
+import { mountWorksheet, toSteps } from './worksheet.js';
 import { mountNewman } from './newman-ui.js';
 import { mountStudy } from './study.js';
 import { checkOptions, courseStyle, compare as compareNames } from './name-check.js';
@@ -1510,12 +1564,33 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:'){
 loadMolecule(OCL.Molecule.fromSmiles('CC(C)CCO'));
 
 // Study sheet (study.js): cards + glossary, opened from the header
-mountStudy().catch((e) => console.error('study sheet', e));
+const studyReady = mountStudy().catch((e) => console.error('study sheet', e));
 
 // Reactions window + mechanism viewer (code lives in reactions-ui.js / mech-view.js)
 watchChemText(document.body);
 window.reactions = mountReactions({ OCL, editor, loadMolecule, set3DExtras, getMol: () => state.mol, naming: { pubchemProps, opsin, compareMols, nameMolecule } })
   .catch((e) => { console.error(e); const m = $('rxMsg'); m.hidden = false; m.className = 'msg bad'; m.textContent = 'The Reactions window couldn’t load: ' + e.message; });
+
+// Ch 7 guided worksheet (worksheet.js): its buttons drive the Lab (viewer, Reactions, mechanism) through these hooks
+window.worksheet = (async () => {
+  const rx = await window.reactions, study = await studyReady;
+  if (!rx) return null;
+  const cat = await fetch('./data/reagents.json').then((r) => r.json());
+  const main = document.querySelector('main');
+  const setApp = (tab) => { if (tab === 'ws') document.body.classList.remove('ws-return'); else document.body.classList.add('ws-return'); rx.setApp(tab); };
+  document.querySelector('.apptab[data-app="ws"]').addEventListener('click', () => document.body.classList.remove('ws-return'));
+  const visible = (id) => { const e = $(id); return e && !e.hidden && e.offsetParent !== null; };
+  return mountWorksheet({
+    setApp,
+    loadMol: (smi) => { loadMolecule(OCL.Molecule.fromSmiles(smi)); main.classList.remove('ws-rx'); },
+    view: (id) => document.querySelector(`.tab[data-view="${id}"]`).click(),
+    runRx: (d) => { main.classList.add('ws-rx'); rx.runSteps(d.smiles, toSteps(cat, d.steps), d.watch); },
+    rank: (smiles, mode) => { main.classList.add('ws-rx'); rx.rank(smiles, mode); },
+    plan: (a, b) => { main.classList.add('ws-rx'); return rx.plan(a, b); },
+    study: (where) => study && study.open(where),
+    scrollToLab: (kind) => $(kind === 'rx' && visible('mechWin') ? 'mechWin' : ['rx', 'rank', 'plan'].includes(kind) ? 'rxWin' : 'viewerWin').scrollIntoView({ behavior: 'smooth', block: 'start' }),
+  });
+})().catch((e) => console.error('worksheet', e));
 </script>
 </body>
 </html>

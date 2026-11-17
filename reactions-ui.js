@@ -1049,10 +1049,11 @@ export async function mountReactions(app){
     if (tab === 'rx') $('editor').closest('section').after($('viewerWin'));
     else viewerHome.prepend($('viewerWin'));
     document.querySelector('main').dataset.app = tab;
+    document.body.dataset.app = tab; // the worksheet's floating "back to step" button reads this
     for (const b of document.querySelectorAll('.apptab')) b.setAttribute('aria-selected', String(b.dataset.app === tab));
     if (remember){
       try { localStorage.setItem('ml-app-tab', tab); } catch {}
-      history.replaceState(null, '', tab === 'rx' ? '#reactions' : location.pathname + location.search);
+      history.replaceState(null, '', tab === 'rx' ? '#reactions' : tab === 'ws' ? '#worksheet' : location.pathname + location.search);
     }
     window.dispatchEvent(new Event('resize')); // 3D viewers and the editor size themselves on resize
     if (st.hideSub) renderScene(); // the substrate is always shown on the Molecule tab
@@ -1060,7 +1061,8 @@ export async function mountReactions(app){
   for (const b of document.querySelectorAll('.apptab')) b.onclick = () => setApp(b.dataset.app);
   $('sceneNames').onchange = (e) => { st.sceneNamesOn = e.target.checked; renderScene(); };
   let saved = null; try { saved = localStorage.getItem('ml-app-tab'); } catch {}
-  setApp(location.hash === '#reactions' ? 'rx' : saved === 'rx' ? 'rx' : 'mol', false);
+  const HASH = { '#reactions': 'rx', '#worksheet': 'ws' };
+  setApp(HASH[location.hash] || (['rx', 'ws'].includes(saved) ? saved : 'mol'), false);
 
   // ---------- "Which pathway wins?" grid: Try it loads the cell's example as a one-step reaction ----------
   function tryExample(e){
@@ -1084,5 +1086,28 @@ export async function mountReactions(app){
   onMolecule(app.getMol());
   renderSteps();
   // drawnReagent: re-read the reagent editor (tests set a molecule there, which fires no change event)
-  return { st, drawnReagent, tryExample };
+  // ---------- Worksheet tab (worksheet.js): its buttons drive this window in the Lab ----------
+  // steps come from worksheet.js toSteps (reagent entries with their usual solvent), the same input its Node test predicts with
+  function runSteps(smiles, steps, watch){
+    st.steps = [blankStep()]; st.cur = 0; st.picks = [];
+    app.loadMolecule(OCL.Molecule.fromSmiles(smiles));
+    st.drawn = null; st.guess = null;
+    if (steps.length > 1) setSequence(steps);
+    else {
+      const s = steps[0];
+      setReagent(s.reagent, 'chip');
+      $('rxReagentInput').value = s.reagent.label;
+      setSolvent(s.solvent);
+      st.extra = { light: s.light, peroxide: s.peroxide };
+      st.heat = !!s.heat; $('rxHeat').setAttribute('aria-pressed', String(st.heat));
+      renderSteps();
+    }
+    setMsg('');
+    $('rxPredict').click();
+    if (watch && steps.length === 1) openPathway(watch);
+  }
+  const loadFrags = (smiles) => app.loadMolecule(OCL.Molecule.fromSmiles(smiles.join('.')));
+  return { st, drawnReagent, tryExample, setApp, runSteps,
+    rank: (smiles, mode) => { loadFrags(smiles); showRank(mode); },
+    plan: (a, b) => { loadFrags([a, b]); return showPlan(); } };
 }
