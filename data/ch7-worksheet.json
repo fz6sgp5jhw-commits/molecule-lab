@@ -1,10 +1,20 @@
 {
-  "_about": "Guided Ch 7 worksheet (Worksheet tab, worksheet.js). Problems in order; each has steps. A step: t (title), ask (think-first question, optional), say (explanation lines, shown after 'Show me'), study (Study sheet card ids), terms (glossary terms), do (one action: rx = run Predict on smiles with steps [{reagent, solvent, heat}], optional watch = pathway whose mechanism opens; newman / chair = load and open that view; rank = load dot-joined mols and press a rank button (mode Alk | SN1 | E1); plan = load a.b and press Plan; mol = load in the Molecule tab, e.g. to name it). Every rx/rank/plan action has an expect that tests/worksheet.test.mjs checks against the engine: rx {pw, smiles, rank?}, rank {order (indices, best first; null = not ranked)}, plan {works: [route ids]}. Answers and keys come from docs/ch7-study-guide.md (checked against Peter's key). 'pattern' marks a stand-in molecule when the worksheet's exact structure isn't recorded.",
-  "intro": "Work through each problem one step at a time. Read the question, try it yourself, then press Show me. The buttons run the real app tools (Reactions, mechanism viewer, Newman, Chair) in the Lab beside the guide. 📖 opens the Study sheet at the card you need.",
+  "_about": "Guided Ch 7 worksheet (Worksheet tab, worksheet.js). Problems in order; each has steps. A step: t (title), ask (think-first question, optional), say (explanation lines, shown after 'Show me'), study (Study sheet card ids), terms (glossary terms), do (one action: rx = run Predict on smiles with steps [{reagent, solvent, heat}], optional watch = pathway whose mechanism opens; newman / chair = load and open that view; rank = load dot-joined mols and press a rank button (mode Alk | SN1 | E1); plan = load a.b and press Plan; mol = load in the Molecule tab, e.g. to name it). Every rx/rank/plan action has an expect that tests/worksheet.test.mjs checks against the engine: rx {pw, smiles, rank?}, rank {order (indices, best first; null = not ranked)}, plan {works: [route ids]}. Answers and keys come from docs/ch7-study-guide.md (checked against Peter's key). 'pattern' marks a stand-in molecule when the worksheet's exact structure isn't recorded. checklist = the triage steps (t, hint) shared by every problem, explained by triageIntro. A problem may set pic (SMILES, or null for no drawing) to replace the drawing taken from its first action.",
+  "intro": "Triage a problem first, then switch to Walkthrough: every step is listed, Show opens its explanation, and ▶ runs the real app tool (Predict and the mechanism, Newman, Chair, ranking, the planner) in the Lab beside it. 📖 opens the Study sheet at the card you need.",
   "routine": "Exam routine: substrate class → reagent type → mechanism → which H can leave (does the shape restrict it?) → most stable product.",
+  "triageIntro": "Triage first, about a minute per problem: write a few words for each step and mark it ✓ sure, ~ guessing or ✗ stuck. Leave a step blank if it doesn't apply. Don't solve it fully: the tally shows which steps break most, so you study those first.",
+  "checklist": [
+    { "t": "Electrons", "hint": "base / nucleophile? what leaves?" },
+    { "t": "Substrate", "hint": "1° / 2° / 3°? ring? allylic?" },
+    { "t": "Reagent", "hint": "strong / weak / bulky base? acid?" },
+    { "t": "Conditions", "hint": "protic / aprotic? heat?" },
+    { "t": "Mechanism", "hint": "SN1 / SN2 / E1 / E2? shift?" },
+    { "t": "Which H", "hint": "anti-periplanar? axial H?" },
+    { "t": "Product", "hint": "Zaitsev / Hofmann? E / Z?" }
+  ],
   "problems": [
     {
-      "id": "Q1", "group": "Q1", "title": "Chivosazole F: stereocentres and E/Z bonds",
+      "id": "Q1", "group": "Q1", "pic": null, "title": "Chivosazole F: stereocentres and E/Z bonds",
       "task": "Count the stereocentres and the E and Z double bonds in chivosazole F (not counting the oxazole).",
       "key": "10 stereocentres, 5 E, 4 Z.",
       "steps": [
@@ -20,7 +30,7 @@
       ]
     },
     {
-      "id": "Q2", "group": "Q2", "title": "Naming alkenes",
+      "id": "Q2", "group": "Q2", "pic": null, "title": "Naming alkenes",
       "task": "Pick the correct name for each alkene.",
       "key": "a C, b F, c D, d F.",
       "steps": [

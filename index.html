@@ -228,32 +228,78 @@
     .st-gloss dt{break-after:avoid}
   }
   main[data-app="mol"] .rx-only,main[data-app="rx"] .mol-only{display:none !important}
-  /* Ch 7 guided worksheet (worksheet.js): the guide on the left, the Lab (viewer, reactions, mechanism) on the right */
+  /* Study mode (Ch 7 worksheet tab): the guide and the Lab, nothing else */
   main[data-app="mol"] .ws-only,main[data-app="rx"] .ws-only{display:none !important}
   main[data-app="ws"] .col>section:not(.ws-only):not(.ws-lab){display:none !important}
   main[data-app="ws"]:not(.ws-rx) #rxWin{display:none !important}
-  #wsWin [hidden]{display:none !important}
-  @media (min-width:901px){main[data-app="ws"] #wsWin{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}}
-  .ws-title{margin:10px 0 2px;font:24px/1.1 var(--crt);color:var(--sel)}
+  /* Study mode (worksheet.js): one screen. ≥1101 px: problem + triage + walkthrough | mechanism + result cards | viewer + tally,
+     each column scrolling on its own so nothing moves the page. Narrower: the old two columns, stacked on a phone. */
+  #wsWin [hidden],#wsTallyWin [hidden]{display:none !important}
+  @media (min-width:1101px){
+    main[data-app="ws"]{max-width:none;height:calc(100dvh - var(--hdr,96px));padding-bottom:10px;
+      grid-template-columns:minmax(340px,1fr) minmax(0,1.3fr) minmax(300px,.9fr);grid-template-rows:auto minmax(0,1fr);
+      grid-template-areas:"ws mech view" "ws rx tally";align-items:stretch}
+    main[data-app="ws"] .col{display:contents}
+    body[data-app="ws"] header{max-width:none}
+    main[data-app="ws"] #wsWin{grid-area:ws}
+    main[data-app="ws"] #mechWin{grid-area:mech}
+    main[data-app="ws"] #rxWin{grid-area:rx}
+    main[data-app="ws"] #viewerWin{grid-area:view}
+    main[data-app="ws"] #wsTallyWin{grid-area:tally}
+    main[data-app="ws"] :is(#wsWin,#mechWin,#rxWin,#wsTallyWin){min-height:0;overflow-y:auto}
+    main[data-app="ws"]:not(.ws-mech) #rxWin{grid-row:1 / span 2}
+    main[data-app="ws"]:not(.ws-rx) #mechWin{grid-row:1 / span 2}
+    main[data-app="ws"] :is(#viewer3d,#line2d,#viewerChair,#newmanBox){height:300px}
+    /* nothing in the Lab yet (.ws-mech = mechanism open, .ws-rx = result cards): the viewer takes the middle, big, and the tally gets the whole right column */
+    main[data-app="ws"]:not(.ws-rx):not(.ws-mech) #viewerWin{grid-area:mech;grid-row:1 / span 2;min-height:0;overflow-y:auto}
+    main[data-app="ws"]:not(.ws-rx):not(.ws-mech) #wsTallyWin{grid-row:1 / span 2}
+    main[data-app="ws"]:not(.ws-rx):not(.ws-mech) :is(#viewer3d,#line2d,#viewerChair,#newmanBox){height:max(300px,calc(100dvh - var(--hdr,96px) - 210px))}
+  }
+  .ws-title{margin:6px 0 2px;font:24px/1.1 var(--crt);color:var(--sel)}
   .ws-task{margin:0 0 6px}
-  .ws-key{font-size:14px;margin-bottom:6px}
+  #wsPic{display:flex;align-items:center;gap:6px;background:#fff;box-shadow:var(--sunken);padding:4px;margin:0 0 8px}
+  #wsPic svg{flex:1;min-width:0;max-height:150px}
+  .ws-arrow{font:28px var(--crt)}
+  .chip.ws-done{text-decoration:underline;text-decoration-thickness:2px}
+  .ws-modes{margin:4px 0 6px}
+  .ws-tri{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:4px 6px;align-items:center;padding:3px 4px;border-left:4px solid transparent}
+  .ws-tri label{font-size:14px}
+  .ws-tri input{min-width:0;font:17px var(--crt);padding:2px 5px}
+  .ws-tri[data-m="ok"]{border-left-color:#1d7a35;background:#e3f4e3}
+  .ws-tri[data-m="meh"]{border-left-color:#a86b00;background:#fff3d6}
+  .ws-tri[data-m="no"]{border-left-color:#b01e1e;background:#fbe3e3}
+  .ws-marks{display:flex;gap:2px}
+  .ws-mark{min-width:30px;min-height:28px;padding:0 4px;font-weight:700}
+  .ws-mark[aria-pressed="true"]{box-shadow:var(--sunken);background:#d4d0c8;color:var(--sel)}
+  #wsWin[data-mode="walk"] .ws-tri input{background:transparent;border-color:transparent}
+  #wsWin[data-mode="triage"] .ws-walkbox{display:none}
+  #wsWin[data-mode="walk"] #wsTriIntro{display:none}
+  #wsWin[data-mode="walk"] .ws-tri{padding:1px 4px}
+  #wsWin[data-mode="walk"] .ws-tri .ws-mark{min-height:22px}
+  .ws-key{font-size:14px;margin:8px 0 6px}
   .ws-key summary{cursor:pointer;color:var(--muted)}
   .ws-key p{margin:4px 0 0;font:19px/1.15 var(--crt)}
-  .ws-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 6px;font-weight:600;font-size:14px}
-  .ws-dots{display:flex;gap:4px;flex-wrap:wrap}
-  .ws-dot{min-width:32px;min-height:30px;padding:2px 6px}
-  .ws-dot[aria-current="true"]{box-shadow:var(--sunken);background:#d4d0c8;color:var(--sel)}
-  .ws-step{background:#fff;box-shadow:var(--sunken);padding:8px 10px}
-  .ws-step h4{margin:0 0 6px;font-size:16px}
-  .ws-ask{background:#ffffe1;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:15px}
-  .ws-say ul{margin:0 0 8px;padding-left:20px}
-  .ws-say li{margin:4px 0}
-  #wsDo{margin:2px 0 0;white-space:normal;text-align:left}
-  .ws-nav{align-items:center}
+  #wsWalk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ws-step{background:#fff;box-shadow:var(--sunken);padding:6px 10px}
+  .ws-step h4{margin:0 0 4px;font-size:15px}
+  .ws-ask{background:#ffffe1;border:1px solid #000;padding:4px 8px;margin-bottom:6px;font-size:15px}
+  .ws-say{margin:0 0 6px;padding-left:20px}
+  .ws-say li{margin:3px 0}
+  .ws-do{white-space:normal;text-align:left}
+  .ws-nav{align-items:center;margin-top:8px}
   .ws-nav .spacer{flex:1}
   .ws-routine{font-style:italic}
+  #wsTally{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+  .ws-tlabel{font-size:14px;display:flex;gap:6px}
+  .ws-tn{margin-left:auto;font:17px var(--crt)}
+  .ws-bar{display:flex;height:10px;background:#fff;box-shadow:var(--sunken)}
+  .ws-bar i.no{background:#b01e1e}.ws-bar i.meh{background:#e0a020}
+  .ws-tids{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+  .ws-tid{min-height:24px;padding:0 6px;font-size:13px}
+  .ws-tid.no{border-left:4px solid #b01e1e}.ws-tid.meh{border-left:4px solid #e0a020}
   #wsBack{display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font-weight:600}
-  body[data-app="ws"].ws-away #wsBack,body[data-app="mol"].ws-return #wsBack{display:block}
+  body[data-app="mol"].ws-return #wsBack{display:block}
+  @media (max-width:1100px){body[data-app="ws"].ws-away #wsBack{display:block}}
   .st-hit{outline:3px solid var(--sel);outline-offset:2px;background:#ffffe1}
   /* reactions window */
   .rx-lab{font-size:14px;color:var(--muted);margin-top:8px}
@@ -498,7 +544,7 @@
     <nav class="apptabs" role="tablist" aria-label="Sections">
       <button type="button" class="apptab" role="tab" data-app="mol" aria-selected="true">Molecule</button>
       <button type="button" class="apptab" role="tab" data-app="rx" aria-selected="false">Reactions (SN1/SN2/E1/E2)</button>
-      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Ch 7 Worksheet</button>
+      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Ch 7 Study</button>
       <button type="button" class="studybtn" id="studyBtn" title="Quick cards for SN1/SN2/E1/E2 and Ch 7, plus a glossary">📖 Study sheet</button>
     </nav>
     <div id="net" role="status">You’re offline. Drawing, 3D and the calculated facts still work; naming needs a connection.</div>
@@ -506,24 +552,24 @@
 </header>
 <main data-app="mol">
   <div class="col">
-    <section class="card ws-only" id="wsWin">
-      <div class="card-h"><h2>Ch 7 guided worksheet</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <section class="card ws-only" id="wsWin" data-mode="triage">
+      <div class="card-h"><h2>Ch 7 study</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="card-b">
-        <p class="note" id="wsIntro"></p>
         <div class="chips" id="wsGroups" role="group" aria-label="Question"></div>
         <div class="chips" id="wsParts" role="group" aria-label="Part" hidden></div>
         <h3 class="ws-title" id="wsTitle"></h3>
         <p class="ws-task" id="wsTask"></p>
-        <details class="ws-key" id="wsKeyBox"><summary>Answer key (try it first)</summary><p id="wsKey"></p></details>
-        <div class="ws-steps"><span id="wsStepN"></span><span class="ws-dots" id="wsDots"></span></div>
-        <div class="ws-step">
-          <h4 id="wsStepT"></h4>
-          <div class="ws-ask" id="wsAsk"><b>🤔 Think first:</b> <span id="wsAskText"></span></div>
-          <button type="button" class="primary" id="wsShow">Show me</button>
-          <div class="ws-say" id="wsSay"></div>
-          <button type="button" class="primary" id="wsDo"></button>
-          <div class="note" id="wsStatus" role="status"></div>
-          <div class="chips" id="wsStudy"></div>
+        <div id="wsPic" aria-hidden="true"></div>
+        <div class="chips ws-modes" id="wsModes" role="group" aria-label="Mode">
+          <button type="button" class="chip" data-mode="triage" aria-pressed="true">1 · Triage</button>
+          <button type="button" class="chip" data-mode="walk" aria-pressed="false">2 · Walkthrough</button>
+        </div>
+        <p class="note" id="wsTriIntro"></p>
+        <div id="wsTriage"></div>
+        <div class="ws-walkbox">
+          <details class="ws-key" id="wsKeyBox"><summary>Answer key</summary><p id="wsKey"></p></details>
+          <ol id="wsWalk"></ol>
+          <p class="note" id="wsIntro"></p>
         </div>
         <div class="row ws-nav"><button type="button" id="wsPrev">← Back</button><span class="spacer"></span><button type="button" id="wsNext">Next →</button></div>
         <p class="note ws-routine" id="wsRoutine"></p>
@@ -718,6 +764,15 @@
     <section class="card rx-only ws-lab" id="mechWin" hidden>
       <div class="card-h"><h2 id="mechTitle">Mechanism</h2><span class="wbtns"><button type="button" id="mechClose" aria-label="Close mechanism">×</button></span></div>
       <div class="card-b"><div id="mechMount"></div></div>
+    </section>
+    <section class="card ws-only" id="wsTallyWin">
+      <div class="card-h"><h2>Where I break</h2></div>
+      <div class="card-b">
+        <div class="row ws-nav"><b id="wsTallyHead"></b><span class="spacer"></span><button type="button" id="wsNextUn"></button></div>
+        <ol id="wsTally"></ol>
+        <p class="note">Each bar counts the problems you marked ✗ stuck or ~ guessing at that step. Study the longest bar first; tap a problem to go back to it.</p>
+        <button type="button" id="wsReset">Clear triage</button>
+      </div>
     </section>
 
     <section class="card rx-only" id="pwWin">
@@ -1599,12 +1654,28 @@ window.worksheet = (async () => {
   if (!rx) return null;
   const cat = await fetch('./data/reagents.json').then((r) => r.json());
   const main = document.querySelector('main');
+  // Study mode fills the screen under the header: give the CSS the header's height
+  const hdr = () => document.documentElement.style.setProperty('--hdr', Math.ceil(document.querySelector('header').getBoundingClientRect().bottom + scrollY + 12) + 'px');
+  hdr(); window.addEventListener('resize', hdr);
+  // .ws-mech mirrors the mechanism window being open (a class, not CSS :has(), which re-checks on every animation frame)
+  new MutationObserver(() => main.classList.toggle('ws-mech', !$('mechWin').hidden)).observe($('mechWin'), { attributes: true, attributeFilter: ['hidden'] });
+  main.classList.toggle('ws-mech', !$('mechWin').hidden);
+  // the Study layout moves the viewer between columns when the Lab opens or closes: let the 3D views re-fit
+  let fit = 0;
+  new ResizeObserver(() => { if (main.dataset.app !== 'ws') return; cancelAnimationFrame(fit); fit = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); }).observe($('viewerWin'));
   const setApp = (tab) => { if (tab === 'ws') document.body.classList.remove('ws-return'); else document.body.classList.add('ws-return'); rx.setApp(tab); };
   document.querySelector('.apptab[data-app="ws"]').addEventListener('click', () => document.body.classList.remove('ws-return'));
   const visible = (id) => { const e = $(id); return e && !e.hidden && e.offsetParent !== null; };
   return mountWorksheet({
     setApp,
     loadMol: (smi) => { loadMolecule(OCL.Molecule.fromSmiles(smi)); main.classList.remove('ws-rx'); },
+    // a new problem: its molecule in the viewer, and no mechanism or result cards left over from the last one
+    fresh: (smi) => {
+      if (!$('mechWin').hidden) $('mechClose').click();
+      main.classList.remove('ws-rx');
+      if (smi) loadMolecule(OCL.Molecule.fromSmiles(smi));
+    },
+    pic: (smi) => { const m = OCL.Molecule.fromSmiles(smi); m.inventCoordinates(); return m.toSVG(300, 170, 'wspic' + Math.random().toString(36).slice(2, 7), { autoCrop: true, autoCropMargin: 8, strokeWidth: 1.3, suppressChiralText: true, suppressESR: true }).replace(/ width="[^"]*" height="[^"]*"/, ''); },
     view: (id) => document.querySelector(`.tab[data-view="${id}"]`).click(),
     runRx: (d) => { main.classList.add('ws-rx'); rx.runSteps(d.smiles, toSteps(cat, d.steps), d.watch); },
     rank: (smiles, mode) => { main.classList.add('ws-rx'); rx.rank(smiles, mode); },

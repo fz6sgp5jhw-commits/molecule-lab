@@ -1,4 +1,4 @@
-// Guided Ch 7 worksheet (the Worksheet app tab). Content is data (data/ch7-worksheet.json); each step has a
+// Study mode for the Ch 7 worksheet (the Worksheet app tab): triage first, then the guided walkthrough. Content is data (data/ch7-worksheet.json); each step has a
 // think-first question, an explanation shown on "Show me", Study sheet links, and at most one action that
 // runs the real app tools in the Lab beside the guide: Predict (+ the mechanism viewer), Newman, Chair,
 // ranking and the planner. Every action's expected answer is checked against the engine in
@@ -48,11 +48,43 @@ export function validate(ws, cards, terms){
       }
     }
   }
+  if (!Array.isArray(ws.checklist) || !ws.checklist.length || ws.checklist.some((c) => !c.t || !c.hint)) errs.push({ id: 'checklist', msg: 'needs steps with t and hint' });
   return errs;
 }
 
 // ---------- UI ----------
-// hooks: { setApp(tab), loadMol(smiles), runRx({smiles, steps, watch}), rank(smiles[], mode), plan(a, b), view(id), study({card, term}) }
+// Study mode: one screen, no step pages. Left: the problem (drawn), a Triage checklist (answer each step in a few
+// words, mark ✓ ~ ✗) and the Walkthrough (every step listed at once). Middle: the mechanism and result cards.
+// Right: the viewer and the "Where I break" tally (which checklist steps get ~ or ✗ most, across problems).
+// hooks: { setApp(tab), loadMol(smiles), fresh(smiles), pic(smiles), runRx({smiles, steps, watch}), rank(smiles[], mode),
+//          plan(a, b), view(id), study({card, term}), scrollToLab(kind) }
+export const MARKS = { ok: '✓', meh: '~', no: '✗' };
+
+// the problem's structure: p.pic (string, or null for none), else the first action's molecule(s)
+export function picOf(p){
+  if ('pic' in p) return p.pic;
+  for (const s of p.steps){
+    const d = s.do || {};
+    if (d.kind === 'plan') return `${d.a}>>${d.b}`;
+    if (Array.isArray(d.smiles)) return d.smiles.join('.');
+    if (d.smiles) return d.smiles;
+  }
+  return null;
+}
+
+// tally: for each checklist step, the problems marked ~ or ✗ there → [{k, t, no: [ids], meh: [ids]}], plus counts
+export function tally(ws, triage){
+  const rows = ws.checklist.map((c, k) => ({ k, t: c.t, no: [], meh: [] }));
+  let done = 0;
+  for (const p of ws.problems){
+    const tr = triage[p.id];
+    if (!tr || !(tr.marks || []).some(Boolean)) continue;
+    done++;
+    (tr.marks || []).forEach((m, k) => { if (rows[k] && (m === 'no' || m === 'meh')) rows[k][m].push(p.id); });
+  }
+  return { rows, done, total: ws.problems.length };
+}
+
 export async function mountWorksheet(hooks){
   const $ = (id) => document.getElementById(id);
   const ws = await fetch('./data/ch7-worksheet.json').then((r) => r.json());
@@ -60,85 +92,156 @@ export async function mountWorksheet(hooks){
   const store = { get(){ try { return JSON.parse(localStorage.getItem('ml-ws') || 'null'); } catch { return null; } },
     set(v){ try { localStorage.setItem('ml-ws', JSON.stringify(v)); } catch {} } };
   const saved = store.get() || {};
-  const st = { p: ws.problems.find((p) => p.id === saved.p) || ws.problems[0], i: 0, shown: new Set(saved.shown || []) };
-  st.i = Math.min(saved.p === st.p.id ? saved.i || 0 : 0, st.p.steps.length - 1);
+  const st = { p: ws.problems.find((p) => p.id === saved.p) || ws.problems[0], shown: new Set(saved.shown || []),
+    triage: saved.triage || {}, mode: saved.mode === 'walk' ? 'walk' : 'triage' };
+  const save = () => store.set({ p: st.p.id, shown: [...st.shown], triage: st.triage, mode: st.mode });
+  const tri = (id = st.p.id) => (st.triage[id] ||= { notes: [], marks: [] });
   $('wsIntro').textContent = ws.intro;
   $('wsRoutine').textContent = ws.routine;
-
-  const key = () => `${st.p.id}.${st.i}`;
-  const save = () => store.set({ p: st.p.id, i: st.i, shown: [...st.shown] });
+  $('wsTriIntro').textContent = ws.triageIntro || '';
 
   function renderPicker(){
     const g = groups.find((x) => x.id === st.p.group);
-    $('wsGroups').innerHTML = groups.map((x) => `<button type="button" class="chip" data-g="${esc(x.id)}" aria-pressed="${x === g}">${esc(x.id)}</button>`).join('');
+    const flag = (ps) => ps.some((p) => (st.triage[p.id]?.marks || []).some(Boolean)) ? ' ws-done' : '';
+    $('wsGroups').innerHTML = groups.map((x) => `<button type="button" class="chip${flag(x.problems)}" data-g="${esc(x.id)}" aria-pressed="${x === g}">${esc(x.id)}</button>`).join('');
     $('wsParts').hidden = g.problems.length < 2;
-    $('wsParts').innerHTML = g.problems.length < 2 ? '' : g.problems.map((p) => `<button type="button" class="chip" data-p="${esc(p.id)}" aria-pressed="${p === st.p}">${esc(p.id.replace(g.id, '') || p.id)}</button>`).join('');
-    for (const b of $('wsGroups').children) b.onclick = () => go(groups.find((x) => x.id === b.dataset.g).problems[0], 0);
-    for (const b of $('wsParts').children) b.onclick = () => go(ws.problems.find((p) => p.id === b.dataset.p), 0);
+    $('wsParts').innerHTML = g.problems.length < 2 ? '' : g.problems.map((p) => `<button type="button" class="chip${flag([p])}" data-p="${esc(p.id)}" aria-pressed="${p === st.p}">${esc(p.id.replace(g.id, '') || p.id)}</button>`).join('');
+    for (const b of $('wsGroups').children) b.onclick = () => go(groups.find((x) => x.id === b.dataset.g).problems[0]);
+    for (const b of $('wsParts').children) b.onclick = () => go(ws.problems.find((p) => p.id === b.dataset.p));
   }
-  function go(p, i){ st.p = p; st.i = i; save(); render(); }
+  function go(p){
+    const changed = p !== st.p;
+    st.p = p; save(); render();
+    if (changed) loadProblem();
+  }
+  // a new problem replaces whatever the Lab was showing (no stale chair or mechanism from the last one)
+  function loadProblem(){
+    const s = picOf(st.p);
+    hooks.fresh(s ? s.split('>>')[0] : null);
+  }
 
   const studyChips = (s) => [
     ...(s.study || []).map((c) => `<button type="button" class="chip ws-study" data-card="${esc(c)}">📖 ${esc(c === 'stab' ? 'Alkene stability' : c === 'geom' ? 'E2 geometry' : c === 'lg' ? 'Leaving groups' : c)} card</button>`),
     ...(s.terms || []).map((t) => `<button type="button" class="chip ws-term" data-term="${esc(t)}">📖 ${esc(t)}</button>`),
   ].join('');
 
+  function renderPic(){
+    const s = picOf(st.p);
+    let html = '';
+    if (s){
+      const [a, b] = s.split('>>');
+      const one = (x) => { try { return hooks.pic(x); } catch { return ''; } };
+      html = b ? `${one(a)}<span class="ws-arrow">→</span>${one(b)}` : one(a);
+    }
+    $('wsPic').innerHTML = html;
+    $('wsPic').hidden = !html;
+  }
+
+  function renderTriage(){
+    const t = tri(), on = st.mode === 'triage';
+    $('wsTriage').innerHTML = ws.checklist.map((c, k) => {
+      const m = t.marks[k] || '';
+      return `<div class="ws-tri" data-k="${k}" data-m="${m}">
+        <label for="wsTri${k}"><b>${k + 1}</b> ${esc(c.t)}</label>
+        <input id="wsTri${k}" autocomplete="off" placeholder="${esc(c.hint)}" value="${esc(t.notes[k] || '')}" ${on ? '' : 'readonly'}>
+        <span class="ws-marks">${Object.entries(MARKS).map(([v, ch]) => `<button type="button" class="ws-mark" data-v="${v}" aria-pressed="${m === v}" aria-label="${esc(c.t)}: ${v === 'ok' ? 'sure' : v === 'meh' ? 'guessing' : 'stuck'}">${ch}</button>`).join('')}</span>
+      </div>`;
+    }).join('');
+    for (const row of $('wsTriage').children){
+      const k = +row.dataset.k;
+      row.querySelector('input').oninput = (e) => { tri().notes[k] = e.target.value; save(); };
+      for (const b of row.querySelectorAll('.ws-mark')) b.onclick = () => {
+        const t = tri(); t.marks[k] = t.marks[k] === b.dataset.v ? '' : b.dataset.v;
+        save(); renderTriage(); renderTally(); renderPicker();
+      };
+    }
+  }
+
+  function renderWalk(){
+    const p = st.p;
+    $('wsKey').textContent = p.key;
+    $('wsWalk').innerHTML = p.steps.map((s, i) => {
+      const open = st.shown.has(`${p.id}.${i}`) || !s.ask;
+      return `<li class="ws-step" data-i="${i}">
+        <h4>${i + 1} · ${esc(s.t)}</h4>
+        ${s.ask ? `<div class="ws-ask"><b>🤔</b> ${esc(s.ask)}</div>` : ''}
+        ${open ? `<ul class="ws-say">${s.say.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<button type="button" class="ws-show">Show</button>'}
+        ${open && s.do ? `<button type="button" class="primary ws-do">▶ ${esc(s.do.label)}</button>` : ''}
+        <div class="note ws-status" role="status"></div>
+        <div class="chips">${studyChips(s)}</div>
+      </li>`;
+    }).join('');
+    for (const li of $('wsWalk').children){
+      const i = +li.dataset.i, s = p.steps[i];
+      li.querySelector('.ws-show')?.addEventListener('click', () => { st.shown.add(`${p.id}.${i}`); save(); renderWalk(); });
+      li.querySelector('.ws-do')?.addEventListener('click', () => runDo(s.do, li.querySelector('.ws-status')));
+      for (const b of li.querySelectorAll('.ws-study')) b.onclick = () => hooks.study({ card: b.dataset.card });
+      for (const b of li.querySelectorAll('.ws-term')) b.onclick = () => hooks.study({ term: b.dataset.term });
+    }
+  }
+
+  function renderTally(){
+    const { rows, done, total } = tally(ws, st.triage);
+    const max = Math.max(1, ...rows.map((r) => r.no.length + r.meh.length));
+    const next = ws.problems.slice(ws.problems.indexOf(st.p) + 1).concat(ws.problems)
+      .find((p) => !(st.triage[p.id]?.marks || []).some(Boolean) && p !== st.p);
+    $('wsTallyHead').textContent = `Triaged ${done} of ${total}`;
+    $('wsNextUn').hidden = !next;
+    $('wsNextUn').dataset.p = next ? next.id : '';
+    $('wsNextUn').textContent = next ? `Next untriaged: ${next.id} →` : '';
+    $('wsTally').innerHTML = rows.map((r) => {
+      const n = r.no.length + r.meh.length;
+      return `<li class="ws-trow">
+        <div class="ws-tlabel"><b>${r.k + 1}</b> ${esc(r.t)} <span class="ws-tn">${n ? `${r.no.length}✗ ${r.meh.length}~` : '–'}</span></div>
+        <div class="ws-bar" aria-hidden="true"><i class="no" style="width:${100 * r.no.length / max}%"></i><i class="meh" style="width:${100 * r.meh.length / max}%"></i></div>
+        ${n ? `<div class="ws-tids">${[...r.no.map((id) => [id, 'no']), ...r.meh.map((id) => [id, 'meh'])].map(([id, m]) => `<button type="button" class="chip ws-tid ${m}" data-p="${esc(id)}">${esc(id)}</button>`).join('')}</div>` : ''}
+      </li>`;
+    }).join('');
+    for (const b of $('wsTally').querySelectorAll('.ws-tid')) b.onclick = () => go(ws.problems.find((p) => p.id === b.dataset.p));
+  }
+
   function render(){
     renderPicker();
-    const p = st.p, s = p.steps[st.i], open = st.shown.has(key()) || !s.ask;
+    const p = st.p;
     $('wsTitle').textContent = p.title;
     $('wsTask').textContent = p.task;
-    $('wsKey').textContent = p.key;
-    $('wsKeyBox').open = false;
-    $('wsDots').innerHTML = p.steps.map((x, k) => `<button type="button" class="ws-dot" data-k="${k}" aria-current="${k === st.i}" aria-label="Step ${k + 1}: ${esc(x.t)}">${k + 1}</button>`).join('');
-    for (const b of $('wsDots').children) b.onclick = () => go(p, +b.dataset.k);
-    $('wsStepN').textContent = `Step ${st.i + 1} of ${p.steps.length}`;
-    $('wsStepT').textContent = s.t;
-    $('wsAsk').hidden = !s.ask;
-    $('wsAskText').textContent = s.ask || '';
-    $('wsShow').hidden = open;
-    $('wsSay').hidden = !open;
-    $('wsSay').innerHTML = `<ul>${s.say.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    const d = s.do;
-    $('wsDo').hidden = !open || !d;
-    $('wsDo').textContent = d ? '▶ ' + d.label : '';
-    $('wsStudy').innerHTML = studyChips(s);
-    for (const b of $('wsStudy').querySelectorAll('.ws-study')) b.onclick = () => hooks.study({ card: b.dataset.card });
-    for (const b of $('wsStudy').querySelectorAll('.ws-term')) b.onclick = () => hooks.study({ term: b.dataset.term });
-    $('wsPrev').disabled = st.i === 0 && ws.problems.indexOf(p) === 0;
-    const last = st.i === p.steps.length - 1, np = ws.problems[ws.problems.indexOf(p) + 1];
-    $('wsNext').disabled = last && !np;
-    $('wsNext').textContent = last ? (np ? `Next: ${np.id} →` : 'Done') : 'Next →';
-    $('wsStatus').textContent = '';
-    $('wsBackLabel').textContent = `${p.id} · step ${st.i + 1}`;
+    renderPic();
+    for (const b of $('wsModes').children) b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode));
+    $('wsWin').dataset.mode = st.mode;
+    renderTriage(); renderWalk(); renderTally();
+    const i = ws.problems.indexOf(p);
+    $('wsPrev').disabled = i === 0;
+    $('wsNext').disabled = i === ws.problems.length - 1;
+    $('wsNext').textContent = i < ws.problems.length - 1 ? `Next: ${ws.problems[i + 1].id} →` : 'Done';
+    $('wsBackLabel').textContent = p.id;
   }
-  $('wsShow').onclick = () => { st.shown.add(key()); save(); render(); };
-  $('wsPrev').onclick = () => {
-    if (st.i > 0) return go(st.p, st.i - 1);
-    const pp = ws.problems[ws.problems.indexOf(st.p) - 1]; if (pp) go(pp, pp.steps.length - 1);
-  };
-  $('wsNext').onclick = () => {
-    if (st.i < st.p.steps.length - 1) return go(st.p, st.i + 1);
-    const np = ws.problems[ws.problems.indexOf(st.p) + 1]; if (np) go(np, 0);
-  };
-  $('wsDo').onclick = async () => {
-    const d = st.p.steps[st.i].do; if (!d) return;
-    const status = $('wsStatus');
+
+  async function runDo(d, status){
     status.textContent = '';
     try {
-      if (d.kind === 'rx'){ hooks.runRx(d); status.textContent = d.watch ? `Ran Predict; the ${d.watch} mechanism is open in the Lab. Step through it with ▶.` : 'Ran Predict: the result cards are in the Lab.'; }
-      else if (d.kind === 'newman' || d.kind === 'chair'){ hooks.loadMol(d.smiles); hooks.view(d.kind === 'newman' ? 'vnewman' : 'vchair'); status.textContent = d.kind === 'newman' ? 'Loaded in the Newman view: turn the back carbon with 60° ⟳.' : 'Loaded in the Chair view: press ⟲ Ring flip to see the other chair.'; }
+      if (d.kind === 'rx'){ hooks.runRx(d); status.textContent = d.watch ? `The ${d.watch} mechanism is open in the Lab: step through it with ▶ or the arrow keys.` : 'Ran Predict: the result cards are in the Lab.'; }
+      else if (d.kind === 'newman' || d.kind === 'chair'){ hooks.loadMol(d.smiles); hooks.view(d.kind === 'newman' ? 'vnewman' : 'vchair'); status.textContent = d.kind === 'newman' ? 'In the Newman view: turn the back carbon with 60° ⟳.' : 'In the Chair view: press ⟲ Ring flip to see the other chair.'; }
       else if (d.kind === 'rank'){ status.textContent = 'Ranking…'; await hooks.rank(d.smiles, d.mode); status.textContent = 'Ranked: see the list in the Lab.'; }
       else if (d.kind === 'plan'){ status.textContent = 'Trying routes (rings take a few seconds)…'; await hooks.plan(d.a, d.b); status.textContent = 'Done: the routes are listed in the Lab.'; }
       else if (d.kind === 'mol'){ hooks.loadMol(d.smiles); hooks.setApp('mol'); return; }
     } catch (e){ console.error(e); status.textContent = 'That didn’t run: ' + e.message; }
-    if (matchMedia('(max-width: 900px)').matches) hooks.scrollToLab(d.kind);
+    if (matchMedia('(max-width: 1100px)').matches) hooks.scrollToLab(d.kind);
+  }
+
+  for (const b of $('wsModes').children) b.onclick = () => { st.mode = b.dataset.mode; save(); render(); };
+  $('wsPrev').onclick = () => { const pp = ws.problems[ws.problems.indexOf(st.p) - 1]; if (pp) go(pp); };
+  $('wsNext').onclick = () => { const np = ws.problems[ws.problems.indexOf(st.p) + 1]; if (np) go(np); };
+  $('wsNextUn').onclick = () => { const np = ws.problems.find((p) => p.id === $('wsNextUn').dataset.p); if (np){ st.mode = 'triage'; go(np); } };
+  $('wsReset').onclick = () => {
+    if (!confirm('Clear every triage answer and mark? This can’t be undone.')) return;
+    st.triage = {}; save(); render();
   };
-  $('wsBack').onclick = () => { hooks.setApp('ws'); document.querySelector('#wsWin .ws-step').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  // the "↑ Q4a · step 2" button: shown when the step box is scrolled away (phone) or on another tab
+  $('wsBack').onclick = () => { hooks.setApp('ws'); $('wsWin').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  // the floating "↑ Worksheet Q4a" button: shown when the guide is scrolled away (phone) or on another tab
   if ('IntersectionObserver' in window){
-    new IntersectionObserver(([e]) => document.body.classList.toggle('ws-away', !e.isIntersecting)).observe(document.querySelector('#wsWin .ws-step'));
+    new IntersectionObserver(([e]) => document.body.classList.toggle('ws-away', !e.isIntersecting)).observe($('wsTitle'));
   }
   render();
-  return { go: (id, i = 0) => go(ws.problems.find((p) => p.id === id), i), state: st };
+  if (document.querySelector('main').dataset.app === 'ws') loadProblem();
+  return { go: (id) => go(ws.problems.find((p) => p.id === id)), state: st };
 }

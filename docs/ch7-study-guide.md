@@ -11,7 +11,7 @@ Legend: ✅ the app gives the key's answer · ⚠️ the app shows a warning or 
 ---
 
 
-**Guided mode:** the **Ch 7 Worksheet** tab walks through every problem below one step at a time: a think-first question, the explanation on *Show me*, a button that runs the app tool for that step (Predict and the mechanism viewer, Newman, Chair, ranking, the planner) beside the guide, and 📖 links to the matching Study sheet card or glossary term.
+**Study mode:** the **Ch 7 Study** tab puts everything on one screen. Pick a problem (it is drawn and loaded in the viewer), then **1 · Triage**: a few words per checklist step (electrons → substrate → reagent → conditions → mechanism → which H → product), marked ✓ sure, ~ guessing or ✗ stuck. **Where I break** on the right counts your ~ and ✗ per step across problems, so you study the longest bar first. **2 · Walkthrough** lists every step at once: the think-first question, *Show* for the explanation, ▶ to run the real tool (Predict and the mechanism open in the middle column, Newman, Chair, ranking, the planner), and 📖 links to the Study sheet.
 
 **Quick lookup:** the **📖 Study sheet** button (top right, on both tabs) has a card for each of SN1, SN2, E1 and E2 (rate law, steps, substrate, reagent, solvent, stereo, shifts) plus cards for alkene stability, E2 geometry, leaving groups and reagent types, and a searchable glossary. Each mechanism card has **Try it**, and **Print** gives a two-column paper copy.
 ## Part 1: The five ideas that solve this whole worksheet
