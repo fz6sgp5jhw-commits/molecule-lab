@@ -31,8 +31,8 @@ async function setup(smiles, reagent){
   await page.waitForFunction(() => document.querySelector('#rxCards .rx-watch'), null, { timeout: 25000 });
 }
 // open the first card's mechanism, then walk every frame: overlap check + onFrame(i, dialog text)
-async function watch(label, onFrame){
-  await page.click('#rxCards .rx-watch');
+async function watch(label, onFrame, nth = 0){
+  await page.locator('#rxCards .rx-watch').nth(nth).click();
   await page.waitForSelector('#mechDialog');
   const seen = [];
   for (let i = 0; i < 30; i++){
@@ -139,6 +139,46 @@ try {
   await setup('CC1(C)OC1', 'NaOH');
   all = await watch('epoxideOpening base');
   ok(/less substituted/.test(all) && /alkoxide/.test(all), 'epoxide + HO⁻: less substituted carbon, alkoxide, proton transfer');
+
+  // dihydroxylation: OsO₄ (osmate ester) and cold KMnO₄ (manganate ester), three arrows, cis diol
+  let three = 0;
+  await setup('C1=CCCCC1', 'OsO4; NaHSO3');
+  all = await watch('dihydroxylation', async (i, t) => { if (/^Three arrows/.test(t)) three = await count('.mv-svg path.mv-arrow'); });
+  ok(three === 3, `dihydroxylation: three arrows in the concerted step (got ${three})`);
+  ok(/osmate ester/.test(all) && /cis 1,2-diol/.test(all) && !/MnO₄/.test(all), 'dihydroxylation (OsO₄): osmate ester, then a cis diol');
+  await setup('CC1=CCCCC1', 'KMnO4, NaOH, cold');
+  all = await watch('dihydroxylation Mn');
+  ok(/MnO₄⁻/.test(all) && /manganate ester/.test(all) && /cis 1,2-diol/.test(all), 'dihydroxylation (cold KMnO₄): manganate ester, then a cis diol');
+
+  // oxymercuration: 3,3-dimethylbut-1-ene, a substrate H₃O⁺ would rearrange; bridged ion, water at C2, no shift
+  let hgBridge = false;
+  await setup('C=CC(C)(C)C', 'Hg(OAc)2, H2O; NaBH4');
+  all = await watch('oxymercuration', async (i, t) => {
+    if (/^A bridged/.test(t)) hgBridge = (await page.locator('.mv-svg .mv-charge[data-role="e"]').textContent().catch(() => '')) === '+';
+  });
+  ok(hgBridge, 'oxymercuration: the mercurinium ion carries the +');
+  ok(/mercurinium ion/.test(all) && /NaBH₄/.test(all) && !/1,2-shift/.test(all.replace(/no shift/g, '')), 'oxymercuration: mercurinium ion, NaBH₄, no 1,2-shift frames');
+
+  // NBS: cyclohexene (H and Br on the same carbon), then but-1-ene (major product: Br at the far end, C=C moves)
+  let nbsHooks = 0;
+  await setup('C1=CCCCC1', 'NBS, hv');
+  all = await watch('allylic', async (i, t) => { if (/^Three fishhook/.test(t)) nbsHooks = await fish(); });
+  ok(nbsHooks === 3, `NBS: three fishhook arrows when Br• takes the H (got ${nbsHooks})`);
+  ok(/Initiation|steady amount of Br₂/.test(all) && /allylic radical/.test(all) && /C=C stays put/.test(all), 'NBS (cyclohexene): allylic radical, Br where the H was');
+  let rad = 0;
+  await setup('C=CCC', 'NBS, hv');
+  ok(await count('#rxCards .rx-watch') === 2, 'NBS (but-1-ene): two competing products, each with a Watch button');
+  all = await watch('allylic far', async (i, t) => { if (/^An allylic/.test(t)) rad = await count('.mv-svg .mv-rad'); }, 1);
+  ok(/C=C moves over/.test(all), 'NBS (but-1-ene, second card): Br at the far end, the C=C moves');
+  ok(rad >= 1, `NBS: the radical dot is drawn (got ${rad})`);
+
+  // oxidative cleavage: O₃ then H₂O₂ (aldehyde end → acid), and hot KMnO₄ (=CH₂ → CO₂)
+  await setup('CC1=CCCCC1', 'O3; H2O2');
+  all = await watch('oxidativeCleavage');
+  ok(/H₂O₂ oxidises/.test(all) && /stays a ketone/.test(all), 'O₃/H₂O₂: the aldehyde end becomes an acid, the ketone end stays');
+  await setup('C=CCC', 'hot KMnO4');
+  all = await watch('oxidativeCleavage Mn');
+  ok(/Hot \(or acidic\) KMnO₄/.test(all) && /CO₂/.test(all), 'hot KMnO₄: cut, =CH₂ goes to CO₂');
 
   // quiz: tap the carbon H⁺ bonds to (addHX), and a choice quiz (hydroboration: same face)
   await page.evaluate(() => { try { localStorage.setItem('ml-mech-quiz', '1'); } catch {} });

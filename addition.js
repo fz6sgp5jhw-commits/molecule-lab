@@ -98,7 +98,7 @@ function rankProducts(list){
 
 // H⁺ to the end that gives the better C⁺ (both ends on a tie), then the cation's own pathways
 // (1,2-shifts only when they raise the score), then the nucleophile on the final C⁺.
-function buildMarkovnikov(OCL, m, x, y, nu, out){
+function buildMarkovnikov(OCL, m, x, y, nu, out, noShift = false){
   const ends = endScores(OCL, m, x, y);
   const best = Math.max(...ends.map((e) => e.score));
   const chosen = ends.filter((e) => e.score === best);
@@ -110,6 +110,7 @@ function buildMarkovnikov(OCL, m, x, y, nu, out){
     for (const n of notes) if (!out.notes.includes(n.replace(/ /g, '_') + '_not_covered')) out.notes.push(n.replace(/ /g, '_') + '_not_covered');
     for (const c of pathways){
       if (c.shift === 'allylic') continue; // conjugated dienes are stopped before this
+      if (noShift && c.shift) continue; // bridged mercurinium ion: no free cation, so no 1,2-shift
       out.cations.push({ centre: c.centre, score: c.score, shift: c.shift, label: c.label, protonated: e.other });
       const b = buildProduct(OCL, e.p.mol, { del: [e.p.site.lgAtom], ...c.ops, attach: [{ to: c.centre, frag: nu }] });
       const fresh = [c.centre, e.other, e.plus, c.from].filter((a) => a != null).map((a) => b.map[a]);
@@ -135,13 +136,22 @@ function buildRadical(OCL, m, x, y, nu, out){
 
 // Every C=C → two C=O, then split into molecules. These are co-products (all form), not alternatives:
 // each is "major", biggest first (that one continues a sequence).
-function buildOzonolysis(OCL, m, cc, out){
-  const O2 = { smiles: 'O', atom: 0, order: 2 };
-  const b = buildProduct(OCL, m, { removeBonds: cc, attach: cc.flatMap(([x, y]) => [{ to: x, frag: O2 }, { to: y, frag: O2 }]) });
+// ox (oxidative workup / hot KMnO₄): each C–H on a cut carbon becomes C–OH, so an aldehyde end is a carboxylic acid;
+// a =CH₂ end is formic acid ('formic', O₃/H₂O₂, with a note) or CO₂ ('co2', hot KMnO₄).
+function buildOzonolysis(OCL, m, cc, out, ox){
+  const O2 = { smiles: 'O', atom: 0, order: 2 }, OH = { smiles: 'O', atom: 0 };
+  const attach = [];
+  for (const a of cc.flat()){
+    attach.push({ to: a, frag: O2 });
+    const h = ox ? m.getAllHydrogens(a) : 0;
+    if (h === 2 && ox === 'co2') attach.push({ to: a, frag: O2 });
+    else if (h >= 1){ attach.push({ to: a, frag: OH }); if (h === 2) out.notes.push('formic_or_co2'); }
+  }
+  const b = buildProduct(OCL, m, { removeBonds: cc, attach });
   const seen = new Set(), list = [];
   for (const f of b.mol.getFragments()){
     f.ensureHelperArrays(OCL.Molecule.cHelperCIP);
-    const p = product(f, { via: 'C=C cut, each carbon → C=O', coproduct: true, stereo: null });
+    const p = product(f, { via: ox ? 'C=C cut, each carbon → C=O; C–H → C–OH (oxidative)' : 'C=C cut, each carbon → C=O', coproduct: true, stereo: null });
     if (seen.has(p.idcode)) continue;
     seen.add(p.idcode); list.push(p);
   }
@@ -184,6 +194,7 @@ function recipes(OCL, m, x, y, t, r, out){
   const H = 1, O = 8;
   if (t.build === 'hydrogenation') return [{ ops: (f) => [{ on: x, el: H, face: f }, { on: y, el: H, face: f }] }];
   if (t.build === 'epoxidation') return [{ ops: (f) => [{ bridge: [x, y], el: O, face: f }] }];
+  if (t.build === 'dihydroxylation') return [{ ops: (f) => [{ on: x, el: O, face: f }, { on: y, el: O, face: f }] }];
   if (t.build === 'hydroboration'){
     const cx = carbonCount(m, x), cy = carbonCount(m, y);
     const pairs = cx === cy ? [[x, y], [y, x]] : cx < cy ? [[x, y]] : [[y, x]];
@@ -201,7 +212,7 @@ function recipes(OCL, m, x, y, t, r, out){
   return attack.map((a) => { const o = a === x ? y : x; return { ops: (f) => [{ on: o, el: X, face: f }, { on: a, el: nu, face: -f }], attack: a, regio: a }; });
 }
 
-const VIA = { halonium: 'bridged halonium ion on one face, opened from the back (anti)', hydroboration: 'B and H add to one face (syn); B → OH with retention', hydrogenation: 'two H from the metal surface to one face (syn)', epoxidation: 'the peroxy acid delivers O to one face (syn)' };
+const VIA = { halonium: 'bridged halonium ion on one face, opened from the back (anti)', hydroboration: 'B and H add to one face (syn); B → OH with retention', hydrogenation: 'two H from the metal surface to one face (syn)', epoxidation: 'the peroxy acid delivers O to one face (syn)', dihydroxylation: 'cyclic osmate/manganate ester on one face, both OH from that face (syn)' };
 
 // Builds every face × variant in the lowest-energy conformer, then decides which face (faces.js tiers).
 function buildStereo(OCL, m, x, y, t, r, K, out){
@@ -330,6 +341,35 @@ function buildRadicalSub(OCL, m, r, t, out){
   return null;
 }
 
+// ---------- NBS: allylic bromination (radical; Br₂ kept low, so no addition across the C=C) ----------
+// Br• takes an allylic H; the allylic radical spreads over its two ends (a and c, with b in the middle), and Br
+// bonds to either end: at a (C=C stays) or at c (the C=C moves to a=b). Radicals are ranked by how substituted
+// both ends are (carbons on a + carbons on c); both products of the best radical are competing, no percentages.
+function buildAllylic(OCL, m, x, y, out){
+  const Br = { smiles: 'Br', atom: 0 }, list = [];
+  for (const [b, c] of [[x, y], [y, x]]){
+    for (let i = 0; i < m.getConnAtoms(b); i++){
+      const a = m.getConnAtom(b, i);
+      if (a === c || m.getAtomicNo(a) !== 6 || m.isAromaticAtom(a) || m.getAllHydrogens(a) === 0) continue;
+      let sp3 = true;
+      for (let k = 0; k < m.getConnAtoms(a); k++) if (m.getConnBondOrder(a, k) > 1) sp3 = false;
+      if (!sp3) continue;
+      const score = carbonCount(m, a) + carbonCount(m, c);
+      const direct = buildProduct(OCL, m, { attach: [{ to: a, frag: Br }] });
+      list.push(product(direct.mol, { key: [score], via: 'allylic radical, Br on the carbon that lost the H', centre: a, brOn: a, stereo: flatStereo(direct.mol, [direct.map[a]]) }));
+      const moved = buildProduct(OCL, m, { setOrder: [[b, c, 1], [a, b, 2]], attach: [{ to: c, frag: Br }] });
+      const mm = moved.mol, nb = bondBetween(mm, moved.map[a], moved.map[b]);
+      mm.ensureHelperArrays(OCL.Molecule.cHelperCIP);
+      const ez = nb >= 0 && !mm.isRingBond(nb) && mm.getBondParity(nb) !== OCL.Molecule.cBondParityNone;
+      if (ez) out.notes.push('nbs_ez');
+      list.push(product(mm, { key: [score], via: 'allylic radical, Br on the other end (the C=C moves)', centre: a, brOn: c, stereo: ez ? 'ez' : flatStereo(mm, [moved.map[c]]) }));
+    }
+  }
+  if (!list.length) return 'no_allylic_h';
+  out.products = rankProducts(list);
+  return null;
+}
+
 // Norbornene, α-pinene, camphene: a cation (or bridged ion, or radical) next to a bridged bicyclic skeleton
 // rearranges (Wagner–Meerwein, ring opening). True if the C=C is in a ring that shares ≥ 3 atoms with another.
 function bridgedAlkene(OCL, m, x, y){
@@ -384,22 +424,23 @@ export function predictAddition(OCL, mol, r, opts = {}, data){
   const [x, y] = cc[0] || [];
   const K = additions.faces;
   let stop = null;
-  if (t.build === 'markovnikov') buildMarkovnikov(OCL, m, x, y, nu, out);
+  if (t.build === 'markovnikov') buildMarkovnikov(OCL, m, x, y, nu, out, !!t.noShift);
   else if (t.build === 'radical') buildRadical(OCL, m, x, y, nu, out);
-  else if (t.build === 'ozonolysis') buildOzonolysis(OCL, m, cc, out);
+  else if (t.build === 'ozonolysis') buildOzonolysis(OCL, m, cc, out, t.ox);
+  else if (t.build === 'allylic') stop = buildAllylic(OCL, m, x, y, out);
   else if (t.build === 'epoxideOpen') stop = buildEpoxideOpening(OCL, m, ep, t, K, out);
   else if (t.build === 'radicalSub') stop = buildRadicalSub(OCL, m, r, t, out);
   else stop = buildStereo(OCL, m, x, y, t, r, K, out);
   if (stop) return { ...res, notCovered: stop };
   if (!out.products.length) return { ...res, notCovered: 'no_rule' };
-  for (const k of ['cl_unselective', 'markovnikov_tie', 'boron_tie', 'epoxide_tie', 'epoxide_acid_mixed', 'opening_undecided', 'alkene_geometry_unknown', 'substrate_stereo_undefined']) if (out.notes.includes(k)) res.reasons.push(k);
+  for (const k of ['cl_unselective', 'markovnikov_tie', 'boron_tie', 'epoxide_tie', 'epoxide_acid_mixed', 'opening_undecided', 'alkene_geometry_unknown', 'substrate_stereo_undefined', 'formic_or_co2', 'nbs_ez']) if (out.notes.includes(k)) res.reasons.push(k);
   if (out.face){
     if (out.face.tier) res.reasons.push('face_tier' + out.face.tier);
     if (out.face.tier === 2 && !res.addition.tags.includes('course')) res.addition.tags.push('course');
   }
   // racemic / mixture at a flat C⁺ or radical, vs racemic / meso / single from a syn or anti (3D-built) addition
   const st = new Set(out.products.map((p) => p.stereo).filter(Boolean));
-  const flat = t.build === 'markovnikov' || t.build === 'radical';
+  const flat = t.build === 'markovnikov' || t.build === 'radical' || t.build === 'allylic';
   if (st.has('racemic')) res.reasons.push(flat ? 'racemic_flat' : 'racemic_faces');
   if (st.has('mixture') && flat) res.reasons.push('mixture_flat');
   if (st.has('meso')) res.reasons.push('meso_product');

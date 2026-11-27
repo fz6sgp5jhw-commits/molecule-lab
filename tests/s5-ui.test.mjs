@@ -43,21 +43,24 @@ try {
   await page.fill('#nameInput', 'CC1=CCCCC1');
   await page.click('#nameBtn');
   await page.click('#rxClassifyBox summary');
-  await page.fill('#rxClassifyIn', 'C=CC(C)(C)C >> H2SO4\nCC1=CCCCC1 >> BH3·THF; H2O2/OH-\nCC1=CCCCC1 >> Br2, H2O\nhello');
+  await page.fill('#rxClassifyIn', 'C=CC(C)(C)C >> H2SO4\nCC1=CCCCC1 >> BH3·THF; H2O2/OH-\nCC1=CCCCC1 >> Br2, H2O\nhello\nC=CC(C)(C)C >> Hg(OAc)2, H2O; NaBH4\nC1=CCCCC1 >> OsO4\nC=CC >> NBS, hv');
   await page.click('#rxClassify');
   await page.waitForSelector('#rxClassifyOut:not([hidden])');
   const cells = await page.$$eval('#rxClassifyOut tr', (rs) => rs.slice(1).map((r) => [...r.cells].map((c) => c.textContent.trim())));
-  ok(cells.length === 4, `classify: 4 rows (got ${cells.length})`);
+  ok(cells.length === 7, `classify: 7 rows (got ${cells.length})`);
   ok(cells[0][2] === '✓ Y' && cells[0][3] === 'N' && /carbocation/.test(cells[0][1]), `classify Q6A: H₂SO₄ Markovnikov via a carbocation (${cells[0]})`);
   ok(cells[1][2] === 'N' && cells[1][3] === '✓ Y' && /✓ Y/.test(cells[1][4]) && /2-methylcyclohexan-1-ol/.test(cells[1][5]), `classify Q7B: hydroboration anti-Markovnikov, stereospecific (${cells[1]})`);
   ok(/✓ Y/.test(cells[2][4]) && /course/.test(cells[2][4]), `classify Q8C: Br₂/H₂O stereospecific, marked as the course's meaning (${cells[2]})`);
   ok(/SMILES >> reagent/.test(cells[3][1]), `classify: a bad line explains the format (${cells[3]})`);
+  ok(/mercurinium/.test(cells[4][1]) && cells[4][2] === '✓ Y' && /3,3-dimethylbutan-2-ol/.test(cells[4][5]), `classify: oxymercuration Markovnikov, no shift (${cells[4]})`);
+  ok(/osmate/.test(cells[5][1]) && /✓ Y/.test(cells[5][4]) && /cyclohexane-1,2-diol/.test(cells[5][5]), `classify: OsO₄ syn diol, stereospecific (${cells[5]})`);
+  ok(/radical/.test(cells[6][1]) && cells[6][2] === 'n/a' && /3-bromoprop-1-ene/.test(cells[6][5]), `classify: NBS allylic, Markovnikov n/a (${cells[6]})`);
 
   // Study sheet: the Ch 8/10 cards and the summary card; Try it on hydroboration lights the Addition lamp
   await page.click('#studyBtn');
   await page.waitForFunction(() => document.querySelectorAll('#studyCards .st-card').length > 0);
   const titles = await page.$$eval('#studyCards h3', (hs) => hs.map((h) => h.textContent));
-  for (const t of ['Electrophilic addition: HX, H₃O⁺', 'Halogenation and halohydrins', 'Hydroboration–oxidation', 'Catalytic hydrogenation', 'Epoxidation and epoxide opening', 'Ozonolysis', 'Radical halogenation', 'Radical HBr addition', 'Additions at a glance']) ok(titles.includes(t), `study: card "${t}"`);
+  for (const t of ['Electrophilic addition: HX, H₃O⁺', 'Halogenation and halohydrins', 'Hydroboration–oxidation', 'Catalytic hydrogenation', 'Epoxidation and epoxide opening', 'Ozonolysis', 'Radical halogenation', 'Radical HBr addition', 'Syn dihydroxylation', 'Oxymercuration–demercuration', 'Allylic bromination (NBS)', 'Additions at a glance']) ok(titles.includes(t), `study: card "${t}"`);
   const sum = await text('.st-card[data-card="addSummary"]');
   ok(/anti-Markovnikov → syn → stereospecific: Y/.test(sum) && /bridged halonium ion/.test(sum), 'study: summary card rows come from the addition rows');
   await page.fill('#studySearch', 'ozonide');

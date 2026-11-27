@@ -2,6 +2,139 @@
   "_about": "All teaching text for the mechanism viewer and the Reactions window. Placeholders: {Nu} nucleophile, {Base} base, {LG} leaving group as drawn, {LGion} what leaves, {X} acid counter-ion, {class} substrate class (1°, 2°…), {cation}/{cation2} carbocation class before/after a shift, {via} how the chosen product formed, {product} product name, {stereo} stereo sentence, {rank} major/minor. [[term]] marks a glossary term (tap for its definition). Reviewed against standard intro textbooks after Session 3 (plan, Answers from Peter, 6).",
   "speaker": "LAB",
   "frames": {
+    "dih_meet": {
+      "text": "OsO₄ meets the C=C. Two of its O's (the δ− ends of Os=O bonds) line up over the two carbons, both on the same face.",
+      "why": [
+        "OsO₄ is costly and toxic, so it is often used in small amounts with NMO, which turns the used osmium back into OsO₄."
+      ]
+    },
+    "dih_meet_mn": {
+      "text": "Permanganate (MnO₄⁻), cold, dilute and basic, meets the C=C. Two of its O's line up over the two carbons, both on the same face.",
+      "why": [
+        "It must be cold: warm or acidic permanganate goes on to cut the C–C bond."
+      ]
+    },
+    "dih_arrows": {
+      "text": "Three arrows, one step: the π electrons go to one O, one {Metal}=O π bond's electrons move onto {Metal}, and the other {Metal}=O π electrons form the second C–O bond.",
+      "why": []
+    },
+    "dih_ts": {
+      "text": "One [[transition state]]: both C–O bonds form together ([[concerted]]). There is no carbocation, so nothing can rearrange or rotate.",
+      "why": []
+    },
+    "dih_ester": {
+      "text": "A cyclic [[osmate ester]]: a five-membered C–O–Os–O–C ring sitting on one face of the old C=C. Both new C–O bonds point to that face.",
+      "why": [
+        "If the two faces of the C=C differ, OsO₄ goes to the less crowded one; the card's Face line says how the app decided."
+      ]
+    },
+    "dih_ester_mn": {
+      "text": "A cyclic manganate ester: a five-membered C–O–Mn–O–C ring (it carries the −) on one face of the old C=C. Both new C–O bonds point to that face.",
+      "why": []
+    },
+    "dih_free": {
+      "text": "The workup (NaHSO₃ in water, or NMO) cuts the Os–O bonds. Each O keeps its C–O bond and becomes OH, so both OH stay on the same face: a cis 1,2-[[diol]] ([[syn addition]]).",
+      "why": [
+        "That makes it [[stereospecific]]: cis-but-2-ene gives meso-butane-2,3-diol, trans-but-2-ene the racemic pair."
+      ]
+    },
+    "dih_free_mn": {
+      "text": "Water (still cold and basic) cuts the Mn–O bonds. Each O keeps its C–O bond and becomes OH: a cis 1,2-[[diol]] ([[syn addition]]).",
+      "why": []
+    },
+    "om_meet": {
+      "text": "Mercury(II) acetate, Hg(OAc)₂, in water meets the C=C. Hg is electron-poor (δ+): the [[electrophile]]. The π electrons are the [[nucleophile]].",
+      "why": []
+    },
+    "om_attack": {
+      "text": "The π electrons go to Hg and one acetate leaves as AcO⁻. Hg ends up bonded to both carbons.",
+      "why": []
+    },
+    "om_ion": {
+      "text": "A bridged [[mercurinium ion]]: HgOAc bonded to both carbons, carrying the +. Like a halonium ion, it is not an open carbocation.",
+      "why": [
+        "The carbon that would make the more stable cation holds more of the δ+, but it never becomes a free C⁺."
+      ]
+    },
+    "om_water": {
+      "text": "Water attacks. The more substituted carbon holds more of the δ+, so water bonds there, from the face opposite the Hg.",
+      "why": []
+    },
+    "om_open": {
+      "text": "Water's lone pair bonds to that carbon and its bond to Hg breaks; Hg stays on the other carbon.",
+      "why": []
+    },
+    "om_oxonium": {
+      "text": "Water is now bonded through its O, which carries a + (an [[oxonium ion]]). Next it loses H⁺.",
+      "why": []
+    },
+    "om_demerc": {
+      "text": "Second part, NaBH₄: the C–HgOAc bond is replaced by C–H. Net: H on one carbon, OH on the more substituted one ([[Markovnikov's rule|Markovnikov]]), and no shift.",
+      "why": [
+        "NaBH₄ goes through a carbon radical at the Hg carbon, so this step scrambles the stereo there: the whole reaction isn't stereospecific.",
+        "Compare H₃O⁺: the same OH position, but through a free carbocation that can shift."
+      ]
+    },
+    "nbs_init": {
+      "text": "NBS (N-bromosuccinimide) keeps a tiny, steady amount of Br₂ around. Light breaks Br–Br evenly ([[homolytic cleavage]]) into two Br•.",
+      "why": [
+        "HBr made in the chain reacts with NBS to make the next Br₂, so Br₂ never builds up. With so little Br₂, adding Br₂ across the C=C is too slow and the radical chain wins."
+      ]
+    },
+    "nbs_meet": {
+      "text": "Br• takes the weakest C–H. An [[allylic]] C–H, on the sp³ carbon next to the C=C, is weaker than the others here.",
+      "why": []
+    },
+    "nbs_abstract": {
+      "text": "Three [[fishhook arrow|fishhook arrows]]: Br• pairs with one electron of the C–H bond to make H–Br, and the other electron stays on the carbon.",
+      "why": []
+    },
+    "nbs_radical": {
+      "text": "An allylic [[radical]]: the unpaired electron is shared by two carbons. The two drawings are [[resonance]] forms of one radical, and either end can take Br next.",
+      "why": [
+        "This sharing is why allylic radicals are extra stable, and why the C=C can end up in a new place."
+      ]
+    },
+    "nbs_prop2": {
+      "text": "Propagation 2: the radical takes a Br from Br₂, making C–Br and a new Br•. Here Br bonds where the H was, so the C=C stays put.",
+      "why": []
+    },
+    "nbs_prop2_far": {
+      "text": "Propagation 2: the radical takes a Br from Br₂ at the far end of the allylic system. Br bonds there, and the C=C moves over by one carbon.",
+      "why": []
+    },
+    "nbs_chain": {
+      "text": "Product made, and Br• goes back to take another allylic H. When the two radical ends differ, each gives its own product, so a mixture forms (the cards list them).",
+      "why": [
+        "The chain ends (termination) when two radicals meet."
+      ]
+    },
+    "oxc_meet_mn": {
+      "text": "Hot (or acidic) KMnO₄ meets the C=C. It adds as cold KMnO₄ does, then, being hot and strong, goes on to cut the C–C bond.",
+      "why": [
+        "The app shows the cut and the oxidation, not every intermediate."
+      ]
+    },
+    "oxc_cut": {
+      "text": "After the cut (as in ozonolysis), each old C=C carbon has a C=O.",
+      "why": [
+        "H₂O₂ makes the workup oxidative: any C=O that still has an H (an aldehyde) is oxidised next."
+      ]
+    },
+    "oxc_cut_mn": {
+      "text": "The C–C bond is cut, and each old C=C carbon has a C=O.",
+      "why": []
+    },
+    "oxc_acid": {
+      "text": "H₂O₂ oxidises each aldehyde end (C=O with an H) to a carboxylic acid (COOH). A carbon that had two carbon groups stays a ketone.",
+      "why": [
+        "A =CH₂ end becomes formic acid (HCOOH), which many books take on to CO₂."
+      ]
+    },
+    "oxc_acid_mn": {
+      "text": "Hot KMnO₄ oxidises each aldehyde end to a carboxylic acid (COOH), and a =CH₂ end all the way to CO₂. A carbon with two carbon groups stays a ketone.",
+      "why": []
+    },
     "ahx_meet": {
       "text": "The C=C's π bond is a cloud of electrons above and below the two carbons, so the alkene is the [[nucleophile]]. {Reagent} is the [[electrophile]]: its H is δ+.",
       "why": [
@@ -692,6 +825,10 @@
     "retention": "The carbon keeps its configuration (retention)."
   },
   "glossary": {
+    "osmate ester": "Osmate ester: the five-membered ring OsO₄ makes with both C=C carbons on one face; cutting Os off leaves a cis diol.",
+    "mercurinium ion": "Mercurinium ion: Hg(OAc)⁺ bridging the two C=C carbons (like a halonium ion), so no free carbocation and no shift.",
+    "allylic": "Allylic: the sp³ carbon next to a C=C (and its H's). Allylic C–H bonds are weak because the radical left behind is shared by resonance.",
+    "diol": "Diol: a molecule with two OH groups; a 1,2-diol (vicinal diol) has them on neighbouring carbons.",
     "Markovnikov's rule": "Markovnikov's rule: in HX or H₃O⁺ addition, H⁺ goes to the C=C carbon that leaves the more stable carbocation, so X (or OH) ends up on the more substituted carbon.",
     "halonium ion": "Halonium ion: a three-membered ring with a positive halogen (Br⁺, Cl⁺) bonded to two carbons. It blocks one face, so the nucleophile adds from the other (anti).",
     "anti addition": "Anti addition: the two new groups add to opposite faces of the C=C (Br₂, halohydrins; trans in a ring).",
@@ -807,6 +944,30 @@
     "layersCaption": "Show:"
   },
   "quiz": {
+    "diol_face": {
+      "q": "Quiz: do the two O's add to the same face of the C=C, or to opposite faces?",
+      "options": {
+        "same": "Same face",
+        "opposite": "Opposite faces"
+      },
+      "explain": "Same face: both O's come from one metal atom on one side of the C=C ([[syn addition]]), giving a cis diol."
+    },
+    "om_shift": {
+      "q": "Quiz: can a 1,2-shift happen at this point?",
+      "explain": "No: the bridge means there is never a free carbocation, so nothing shifts. That is why oxymercuration is used instead of H₃O⁺ when H₃O⁺ would rearrange."
+    },
+    "allylic_h": {
+      "q": "Quiz: which carbon does Br• take an H from? Tap it.",
+      "explain": "An allylic carbon, next to the C=C: the radical left there is shared with the far C=C carbon by resonance, so that C–H is the weakest."
+    },
+    "aldehyde_end": {
+      "q": "Quiz: under these oxidising conditions, what does an aldehyde end (C=O with an H) become?",
+      "options": {
+        "acid": "A carboxylic acid",
+        "aldehyde": "It stays an aldehyde"
+      },
+      "explain": "A carboxylic acid: the oxidant turns the C–H on the carbonyl carbon into C–OH."
+    },
     "add_h": {
       "q": "Quiz: which C=C carbon will the H⁺ bond to? Tap it.",
       "explain": "H⁺ bonds to the carbon that leaves the more stable carbocation on its partner: H to the less substituted end, the + on the more substituted one ([[Markovnikov's rule]])."

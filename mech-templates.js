@@ -442,6 +442,94 @@ const EPOXIDE_OPENING = {
   ],
 };
 
+// ---------- P2 Ch 8/10 reactions ----------
+// OsO₄ (or cold MnO₄⁻, flag mn): concerted [3+2] onto one face → cyclic osmate/manganate ester → workup frees a cis diol.
+// e / ex = the two O's that bond to a / b, e2 = the metal (Os or Mn, its other two =O's in the label).
+const ESTER = { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid', 'e-e2': 'single', 'ex-e2': 'single' };
+const DIOL = { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid', 'e-e2': 'none', 'ex-e2': 'none' };
+const DIHYDROXYLATION = {
+  kind: 'add', humps: 2,
+  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'b', 0, 1.1], e2: ['at', 'mid', 0, 2.05] },
+  frames: [
+    { text: { mn: 'dih_meet_mn', else: 'dih_meet' }, show: ['e', 'ex', 'e2'], bonds: { 'e-e2': 'double', 'ex-e2': 'double' }, charges: { e2: '@metalCharge' },
+      deltas: { e: 'δ−', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'dih_arrows', show: ['e', 'ex', 'e2'], bonds: { 'e-e2': 'double', 'ex-e2': 'double' }, charges: { e2: '@metalCharge' },
+      arrows: [['a-b', 'e'], ['e-e2', 'e2'], ['ex-e2', 'b']], hill: 'up1', meter: 2,
+      quiz: { kind: 'choice', q: 'diol_face', answer: 'same' } },
+    { text: 'dih_ts', show: ['e', 'ex', 'e2'], bonds: { 'a-b': 'pdouble', 'a-e': 'partial', 'b-ex': 'partial', 'e-e2': 'pdouble', 'ex-e2': 'pdouble' },
+      charges: { e2: '@metalCharge' }, hill: 'ts1', meter: 0, ts: true },
+    { text: { mn: 'dih_ester_mn', else: 'dih_ester' }, show: ['e', 'ex', 'e2'], bonds: ESTER, charges: { e2: '@metalCharge' }, hill: 'cation', meter: 3 },
+    { text: { mn: 'dih_free_mn', else: 'dih_free' }, show: ['e', 'ex'], bonds: DIOL, labels: { e: 'OH', ex: 'OH' }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'ex'], bonds: DIOL, labels: { e: 'OH', ex: 'OH' }, hill: 'end', meter: 3, result: true },
+  ],
+};
+
+// Hg(OAc)₂, H₂O then NaBH₄: bridged mercurinium ion (no shift), water opens it at b (the more substituted C, Markovnikov),
+// proton transfer, then NaBH₄ swaps HgOAc for H. e = Hg (label HgOAc), ex = the acetate that leaves, nu = water.
+const OXYMERCURATION = {
+  kind: 'add', humps: 2, pull: ['nu', 'b'],
+  place: { e: ['at', 'mid', 0, 1.0], ex: ['at', 'mid', 0, 2.15], nu: ['free', 'b', 1.35, 'down'] },
+  frames: [
+    { text: 'om_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'om_attack', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' },
+      arrows: [['a-b', 'e'], ['e-ex', 'ex']], hill: 'up1', meter: 2 },
+    { text: 'om_ion', show: ['e', 'ex'], bridge: 'e', bonds: { 'a-b': 'single' }, charges: { ex: '−' }, hill: 'cation', meter: 2,
+      quiz: { kind: 'yesno', answer: 'never', q: 'om_shift' } },
+    { text: 'om_water', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'single', 'nu-b': 'none' }, deltas: { b: 'δ+' }, lonePair: 'nu', pull: 0.3, hill: 'cation', meter: 2,
+      quiz: { kind: 'tap', role: 'b', q: 'water_carbon', hide: ['nu'], if: '!tie' } },
+    { text: 'om_open', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'single', 'nu-b': 'none' }, deltas: { b: 'δ+' }, lonePair: 'nu',
+      arrows: [['nu', 'b'], ['b-e', 'e']], pull: 0.6, hill: 'up2', meter: 2 },
+    { text: 'om_oxonium', show: ['e', 'nu'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'nu-b': 'solid' }, charges: { nu: '+' }, labels: { nuRest: 'H₂' }, pull: 1, hill: 'end', meter: 3 },
+    { proton: true, text: 'sn1_deprotonate', show: ['e', 'nu'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'nu-b': 'solid' }, labels: { nuRest: 'H' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'om_demerc', show: ['e', 'nu'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'nu-b': 'solid' }, labels: { e: 'H', nuRest: 'H' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'nu-b': 'solid' }, labels: { e: 'H', nuRest: 'H' }, pull: 1, hill: 'end', meter: 3, result: true },
+  ],
+};
+
+// NBS: Br₂ kept low. Initiation Br–Br → 2 Br•; Br• takes the allylic H on a (b = the C=C carbon next to a, c = the far
+// C=C carbon) → allylic radical, shared by a and c (resonance); it takes Br from Br₂ at d (= a, or c with flag far: the
+// C=C moves to a=b). e = the allylic H, i1/i2 = the two Br•, w1/w2 = the next Br₂.
+const MOVED = { 'a-b': 'double', 'b-c': 'single' };
+const ALLYLIC = {
+  kind: 'add', humps: 2,
+  place: { e: ['free', 'a', 0.8], i1: ['beyond', 'e', 1.1, 'a'], i2: ['beyond', 'i1', 1.15, 'e'], w1: ['free', 'd', 1.25], w2: ['beyond', 'w1', 1.15, 'd'] },
+  frames: [
+    { text: 'nbs_init', show: ['e', 'i1', 'i2'], bonds: { 'a-e': 'solid', 'i1-i2': 'solid' },
+      arrows: [['i1-i2', 'i1', 'f'], ['i1-i2', 'i2', 'f']], orbitals: [{ k: 'pi', a: 'b', b: 'c' }], hill: 'start', meter: 3 },
+    { text: 'nbs_meet', show: ['e', 'i1', 'i2'], bonds: { 'a-e': 'solid' }, radical: ['i1', 'i2'], hill: 'start', meter: 3,
+      quiz: { kind: 'tap', role: 'a', q: 'allylic_h', hide: ['e'], if: '!tie' } },
+    { text: 'nbs_abstract', show: ['e', 'i1', 'i2'], bonds: { 'a-e': 'solid' }, radical: ['i1', 'i2'],
+      arrows: [['rad:i1', 'e-i1', 'f'], ['a-e', 'e-i1', 'f'], ['a-e', 'a', 'f']], hill: 'up1', meter: 2 },
+    { text: 'nbs_radical', show: ['e', 'i1'], bonds: { 'e-i1': 'solid' }, radical: ['a'], hill: 'cation', meter: '@c0',
+      resonance: { radical: ['c'], bonds: { 'e-i1': 'solid', ...MOVED } } },
+    { text: { far: 'nbs_prop2_far', else: 'nbs_prop2' }, show: ['w1', 'w2'], bonds: { 'w1-w2': 'solid' }, radical: ['d'],
+      when: { far: { bonds: { 'w1-w2': 'solid', ...MOVED } } },
+      arrows: [['rad:d', 'd-w1', 'f'], ['w1-w2', 'd-w1', 'f'], ['w1-w2', 'w2', 'f']], hill: 'up2', meter: '@c0' },
+    { text: 'nbs_chain', show: ['w1', 'w2'], bonds: { 'd-w1': 'solid' }, radical: ['w2'], when: { far: { bonds: { 'd-w1': 'solid', ...MOVED } } }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['w1'], bonds: { 'd-w1': 'solid' }, when: { far: { bonds: { 'd-w1': 'solid', ...MOVED } } }, hill: 'end', meter: 3, result: true },
+  ],
+};
+
+// O₃ then H₂O₂, or hot KMnO₄ (flag mn): the cut as in ozonolysis, then each C–H on a cut carbon becomes C–OH.
+// e / ex = the new C=O oxygens on a / b; e2 / e3 = the extra O on a / b (OH, or =O for CO₂). reactions-ui drops
+// e2 / e3 from `show` when that carbon had no H.
+const CUT = { 'a-b': 'none', 'a-e': 'double', 'b-ex': 'double' };
+const OXIDATIVE = {
+  kind: 'add', humps: 1,
+  place: { e: ['at', 'a', 0, 1.05], ex: ['at', 'b', 0, 1.05], e2: ['free', 'a', 1.0], e3: ['free', 'b', 1.0] },
+  frames: [
+    { text: { mn: 'oxc_meet_mn', else: 'ozo_meet' }, orbitals: PI, hill: 'start', meter: 3 },
+    { text: { mn: 'oxc_cut_mn', else: 'oxc_cut' }, show: ['e', 'ex'], bonds: CUT, fragments: { move: ['ex', 'e3'] }, hill: 'up1', meter: 2 },
+    { text: { mn: 'oxc_acid_mn', else: 'oxc_acid' }, show: ['e', 'ex', 'e2', 'e3'], bonds: { ...CUT, 'a-e2': 'single', 'b-e3': 'single' },
+      when: { co2B: { bonds: { ...CUT, 'a-e2': 'single', 'b-e3': 'double' } }, co2A: { bonds: { ...CUT, 'a-e2': 'double', 'b-e3': 'single' } } },
+      fragments: { move: ['ex', 'e3'] }, hill: 'end', meter: 3,
+      quiz: { kind: 'choice', q: 'aldehyde_end', answer: 'acid', if: 'anyH' } },
+    { text: 'add_result', show: ['e', 'ex', 'e2', 'e3'], bonds: { ...CUT, 'a-e2': 'single', 'b-e3': 'single' },
+      when: { co2B: { bonds: { ...CUT, 'a-e2': 'single', 'b-e3': 'double' } }, co2A: { bonds: { ...CUT, 'a-e2': 'double', 'b-e3': 'single' } } },
+      fragments: { move: ['ex', 'e3'] }, hill: 'end', meter: 3, result: true },
+  ],
+};
+
 // template name in data/additions.json → viewer template (+ flags it sets)
 export const ADD_TEMPLATES = {
   addHX: { t: ADD_HX }, hydration: { t: ADD_HX, flags: { water: true } },
@@ -449,4 +537,7 @@ export const ADD_TEMPLATES = {
   hbrRadical: { t: HBR_RADICAL }, radicalHalogenation: { t: RADICAL_SUB },
   hydroboration: { t: HYDROBORATION }, hydrogenation: { t: HYDROGENATION },
   epoxidation: { t: EPOXIDATION }, ozonolysis: { t: OZONOLYSIS }, epoxideOpening: { t: EPOXIDE_OPENING },
+  dihydroxylation: { t: DIHYDROXYLATION }, dihydroxylationMn: { t: DIHYDROXYLATION, flags: { mn: true } },
+  oxymercuration: { t: OXYMERCURATION }, allylic: { t: ALLYLIC },
+  oxidativeCleavage: { t: OXIDATIVE }, oxidativeCleavageMn: { t: OXIDATIVE, flags: { mn: true } },
 };

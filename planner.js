@@ -92,7 +92,8 @@ export const STEPS = {
   halide: [['ethoxide', 'EtOH', true], ['tert-butoxide', null, true], ['ethanol', 'EtOH', true]],
   alcohol: [['h2so4', null, true], ['tscl', null, false], ['socl2', null, false], ['pbr3', null, false], ['hbr', null, false]],
   alkene: [['hbr', null, false], ['hbr-roor', null, false], ['h3o', null, false], ['br2', null, false], ['br2-h2o', null, false],
-    ['hydroboration', null, false], ['h2-cat', null, false], ['peracid', null, false], ['ozonolysis', null, false]],
+    ['hydroboration', null, false], ['h2-cat', null, false], ['peracid', null, false], ['ozonolysis', null, false],
+    ['oxymercuration', null, false], ['oso4', null, false], ['nbs', null, false]],
   epoxide: [['h3o', null, false], ['hydroxide', null, false]],
 };
 export const MAX_DEPTH = 4;

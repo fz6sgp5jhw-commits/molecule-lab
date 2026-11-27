@@ -285,8 +285,7 @@ Keep 1.3 as a constant in `additions.json` and calibrate it in S2 on more cases:
   - Until Peter answers, the Q5 card carries the `disagree` tag text.
 
 ## P2: nice to have
-- Allylic bromination with NBS (not on this worksheet).
-- Oxidative ozonolysis (H₂O₂ → acids), OsO₄/KMnO₄ syn-dihydroxylation, oxymercuration. These are standard Ch 8 reactions but not on this worksheet: add them as rows when the course reaches them.
+- ✅ 2026-11-20: allylic bromination with NBS; oxidative ozonolysis (O₃; H₂O₂ → acids, =CH₂ → formic acid with a CO₂ note) and hot/acidic KMnO₄ (cleavage, =CH₂ → CO₂); OsO₄ and cold KMnO₄ syn-dihydroxylation; oxymercuration–demercuration (Markovnikov, no shift). Rows in `additions.json`, seed cases `C8-*`, planner seed P-OM, Study cards *Syn dihydroxylation*, *Oxymercuration–demercuration*, *Allylic bromination (NBS)*. Viewer templates (▶ Watch) for all four done the same day: `dihydroxylation(Mn)`, `oxymercuration`, `allylic`, `oxidativeCleavage(Mn)`, walked with the overlap check in `tests/mech-add-ui.test.mjs`. The moved-C=C NBS product now reports stereo `ez` (no stereocentre; E and Z both form) instead of a misleading “new stereocentre” line.
 - Names offline for fused/bridged products (2a's 7-oxabicyclo[4.1.0]heptane, decalins, pinane): PubChem when online.
 - 3D button for the stereo moments (bromonium back-side attack, the hydroboration face, the hydrogenation face). Reuse the Chair tab's 3Dmol frames, and highlight the probe points from `faces.js`.
 - Termination steps and the chain length in the radical viewer.

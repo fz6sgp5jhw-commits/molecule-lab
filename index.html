@@ -26,6 +26,7 @@
     --desk:#008080; --face:#c0c0c0; --hi:#ffffff; --lite:#dfdfdf; --shadow:#808080; --dark:#0a0a0a;
     --title:#000080; --title2:#1084d0; --ink:#000000; --muted:#404040;
     --ok:#006400; --warn:#7a5300; --bad:#a00000; --sel:#000080;
+    --stereo:#8f6ad8; /* R/S/E/Z labels in drawings (OpenChemLib's own colour is a dark red that vanishes on bonds) */
     --ui:'Pixelify Sans','Courier New',monospace; --crt:'VT323','Courier New',monospace; --chunky:'Press Start 2P',monospace;
     --raised: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow), inset 2px 2px var(--lite);
     --sunken: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--lite), inset 2px 2px var(--dark);
@@ -92,6 +93,8 @@
      l and I are both plain bars too, hence !important. */
   .chem{font-family:var(--crt);font-size:1.15em;line-height:1}
   svg text{font-family:var(--crt) !important}
+  /* OpenChemLib draws R/S/E/Z (and abs) in rgb(160,0,0): lavender with a white outline so they read over bonds */
+  svg text[fill="rgb(160,0,0)"]{fill:var(--stereo);stroke:#fff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;font-weight:700}
   #line2d svg text,.rx-draw svg text,.rx-thumb svg text{font-size:17px}
   .badge{display:flex;align-items:center;gap:8px;font-size:15px;padding:5px 8px;margin-top:8px;box-shadow:var(--sunken);background:var(--face)}
   .badge::before{content:'';flex:0 0 12px;height:12px;box-shadow:inset -2px -2px rgba(0,0,0,.35)}
@@ -754,6 +757,25 @@ const newman = mountNewman({ OCL, getMol: () => state.mol, nameMolecule });
 // ---------- engine ----------
 try { await OCL.Resources.registerFromUrl('./resources.json'); } catch (e) { console.warn('resources', e); }
 
+// The structure editors draw on a canvas, so CSS can't reach their R/S/E/Z labels. OpenChemLib sets that one dark
+// red (#a00000) as fillStyle; swap it for the lavender token and outline each such label in white, like the SVGs.
+{
+  const P = CanvasRenderingContext2D.prototype;
+  const STEREO = getComputedStyle(document.documentElement).getPropertyValue('--stereo').trim() || '#8f6ad8';
+  const fill = Object.getOwnPropertyDescriptor(P, 'fillStyle'), stroke = Object.getOwnPropertyDescriptor(P, 'strokeStyle');
+  const swap = (v) => typeof v === 'string' && v.toLowerCase() === '#a00000' ? STEREO : v;
+  Object.defineProperty(P, 'fillStyle', { ...fill, set(v){ fill.set.call(this, swap(v)); } });
+  Object.defineProperty(P, 'strokeStyle', { ...stroke, set(v){ stroke.set.call(this, swap(v)); } });
+  const fillText = P.fillText;
+  P.fillText = function (t, x, y, ...rest){
+    if (String(this.fillStyle).toLowerCase() !== STEREO.toLowerCase()) return fillText.call(this, t, x, y, ...rest);
+    this.save();
+    if (!/bold/.test(this.font)) this.font = 'bold ' + this.font;
+    stroke.set.call(this, '#ffffff'); this.lineWidth = 3; this.lineJoin = 'round'; this.strokeText(t, x, y, ...rest);
+    fillText.call(this, t, x, y, ...rest);
+    this.restore();
+  };
+}
 const editor = new OCL.CanvasEditor($('editor'), { initialMode: 'molecule' });
 $('boot').remove();
 

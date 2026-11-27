@@ -108,7 +108,8 @@ ok(elementOf('OSO₃H') === 'O' && elementOf('Br') === 'Br' && elementOf('Cl') =
   const texts = JSON.parse(readFileSync(new URL('../data/mech-text.json', import.meta.url)));
   const additions = JSON.parse(readFileSync(new URL('../data/additions.json', import.meta.url)));
   const VIRT = new Set(['nu', 'base', 'hb', 'gh', 'hp', 'hx', 'act', 'ax', 'e', 'ex', 'e2', 'e3', 'e4', 'i1', 'i2', 'w1', 'w2']);
-  for (const row of additions.rows) if (row.then) ok(ADD_TEMPLATES[row.then.template], `addition row ${row.id}: template ${row.then.template} exists`);
+  // every built row names its viewer template; `template: null` says on purpose that there is no ▶ Watch yet
+  for (const row of additions.rows) if (row.then) ok(row.then.template === null || ADD_TEMPLATES[row.then.template], `addition row ${row.id}: template ${row.then.template} exists (or is null on purpose)`);
   for (const [name, { t }] of Object.entries(ADD_TEMPLATES)){
     for (const r of Object.keys(t.place || {})) ok(VIRT.has(r), `${name}: placed role ${r} is a virtual role`);
     ok(t.frames.some((f) => f.result), `${name}: has a result frame`);

@@ -1,6 +1,6 @@
 {
  "_about": "Study sheet: quick cards (shown in this order) and extra glossary terms live here; the other glossary terms come from data/mech-text.json (one copy only). Examples must work in Predict (tests/reactions.test.mjs checks each one gives its card's pathway as major). Rows are [label, text]. For which pathway wins, cards point to the grid built from rules.json instead of repeating the rules.",
- "intro": "Quick cards for the four mechanisms, Ch 7 alkenes and Ch 8/10 additions and radicals, then the glossary. Search finds both. “Which pathway wins?” on the Reactions tab has the full decision table.",
+ "intro": "Quick cards for the four mechanisms, Ch 7 alkenes and Ch 8/10 additions, oxidations and radicals, then the glossary. Search finds both. “Which pathway wins?” on the Reactions tab has the full decision table.",
  "cards": [
   {
    "id": "SN2", "title": "SN2", "sub": "Substitution, Nucleophilic, bimolecular",
@@ -152,7 +152,7 @@
     ["What happens", "The C=C is cut. Each of its carbons becomes C=O (through an ozonide, then the reductive workup)."],
     ["Products", "A C=C carbon with an H gives an aldehyde; one with two carbons gives a ketone. A C=C in a ring gives one chain with a C=O at each end."],
     ["Cut and number", "Erase the C=C, put =O on both carbons, then number the new chain to name it."],
-    ["Workup", "DMS or Zn/HOAc (reductive) keeps aldehydes. H₂O₂ (oxidative) gives acids instead; the app doesn't build that one."],
+    ["Workup", "DMS or Zn/HOAc (reductive) keeps aldehydes. H₂O₂ (oxidative) turns each aldehyde end into a carboxylic acid; hot KMnO₄ does the same and turns a =CH₂ end into CO₂."],
     ["Stereo", "None: the C=C is gone."]
    ],
    "example": {"smiles": "CC1=CCCCC1", "reagent": "O3, DMS", "solvent": null, "heat": false, "pw": "Addition", "product": "CC(=O)CCCCC=O", "text": "1-methylcyclohexene + O₃, DMS → 6-oxoheptanal"}
@@ -177,14 +177,44 @@
     ["Stereo", "Not stereospecific; new stereocentres come out as a mixture."]
    ],
    "example": {"smiles": "CC1=CCCCC1", "reagent": "HBr, ROOR", "solvent": null, "heat": false, "pw": "Addition", "product": "CC1CCCCC1Br", "text": "1-methylcyclohexene + HBr, ROOR → 1-bromo-2-methylcyclohexane"}
+  },
+  {
+   "id": "dihydroxylation", "title": "Syn dihydroxylation", "sub": "Ch 8: OsO₄ (then NaHSO₃ or NMO), or cold dilute KMnO₄",
+   "rows": [
+    ["Steps", "OsO₄ (or MnO₄⁻) adds to one face in one concerted step, making a cyclic osmate (manganate) ester. The workup cuts the metal off and leaves two OH."],
+    ["Stereo", "Syn addition: both OH on the same face, a cis diol. Stereospecific: cis-but-2-ene gives meso-butane-2,3-diol, trans gives the racemic pair."],
+    ["Regio", "None: OH on both carbons. No carbocation, so no shifts."],
+    ["Compare", "Epoxidation then H₃O⁺ gives the trans diol (anti). Hot or acidic KMnO₄ cuts the C=C instead."]
+   ],
+   "example": {"smiles": "C1=CCCCC1", "reagent": "OsO4", "solvent": null, "heat": false, "pw": "Addition", "product": "O[C@H]1CCCC[C@H]1O", "text": "cyclohexene + OsO₄ → cis-cyclohexane-1,2-diol (meso)"}
+  },
+  {
+   "id": "oxymercuration", "title": "Oxymercuration–demercuration", "sub": "Ch 8: Hg(OAc)₂, H₂O, then NaBH₄",
+   "rows": [
+    ["Steps", "1) Hg(OAc)⁺ bridges the C=C (mercurinium ion). 2) Water opens it at the more substituted carbon, then loses H⁺. 3) NaBH₄ replaces Hg by H."],
+    ["Regio", "Markovnikov: OH on the more substituted carbon, the same as H₃O⁺."],
+    ["Shifts?", "No: the bridged ion is not a free carbocation. Use it instead of H₃O⁺ when a shift would spoil the product."],
+    ["Stereo", "Not stereospecific (the NaBH₄ step scrambles it); a new stereocentre comes out racemic."]
+   ],
+   "example": {"smiles": "C=CC(C)(C)C", "reagent": "oxymercuration", "solvent": "H2O", "heat": false, "pw": "Addition", "product": "CC(O)C(C)(C)C", "text": "3,3-dimethylbut-1-ene → 3,3-dimethylbutan-2-ol (no methyl shift)"}
+  },
+  {
+   "id": "nbs", "title": "Allylic bromination (NBS)", "sub": "Ch 10: NBS with light or peroxides",
+   "rows": [
+    ["Why NBS", "It keeps Br₂ very low, so Br₂ doesn't add across the C=C; Br• takes an allylic H instead (the C–H next to the C=C is the weakest)."],
+    ["Steps", "Br• takes the allylic H → allylic radical (shared by both ends, resonance) → it takes Br from Br₂ → product + Br•."],
+    ["Products", "Br can end on either end of the allylic radical; on the far end the C=C moves. If the two ends are the same (cyclohexene, propene) there is one product."],
+    ["Which H", "The allylic H whose radical is more substituted goes first. The app lists the two ends as competing, with no percentages."]
+   ],
+   "example": {"smiles": "C1=CCCCC1", "reagent": "NBS, hv", "solvent": null, "heat": false, "pw": "Addition", "product": "BrC1CCCC=C1", "text": "cyclohexene + NBS, hν → 3-bromocyclohexene (±)"}
   }
  ],
  "summaryCard": {
   "id": "addSummary", "title": "Additions at a glance", "sub": "Reagent → intermediate → regio → stereo → stereospecific? (built from the same rows Predict uses)",
-  "rows": [["HX", "hx"], ["H₃O⁺", "hydration"], ["HBr, ROOR", "hbr_radical"], ["X₂", "x2"], ["X₂, H₂O", "halohydrin"], ["BH₃; H₂O₂, HO⁻", "hydroboration"], ["H₂, Pd", "hydrogenation"], ["mCPBA", "epoxidation"], ["O₃; DMS", "ozonolysis"], ["epoxide + H₃O⁺", "epoxide_acid"], ["epoxide + HO⁻", "epoxide_base"], ["alkane + Br₂, hν", "radical_br"], ["alkane + Cl₂, hν", "radical_cl"]],
+  "rows": [["HX", "hx"], ["H₃O⁺", "hydration"], ["HBr, ROOR", "hbr_radical"], ["X₂", "x2"], ["X₂, H₂O", "halohydrin"], ["BH₃; H₂O₂, HO⁻", "hydroboration"], ["H₂, Pd", "hydrogenation"], ["mCPBA", "epoxidation"], ["O₃; DMS", "ozonolysis"], ["epoxide + H₃O⁺", "epoxide_acid"], ["epoxide + HO⁻", "epoxide_base"], ["OsO₄ (or cold KMnO₄)", "dihydroxylation"], ["Hg(OAc)₂, H₂O; NaBH₄", "oxymercuration"], ["O₃; H₂O₂", "ozonolysis_ox"], ["hot KMnO₄", "kmno4_hot"], ["NBS, hν", "nbs"], ["alkane + Br₂, hν", "radical_br"], ["alkane + Cl₂, hν", "radical_cl"]],
   "words": {
-   "intermediate": { "cation": "carbocation", "halonium": "bridged halonium ion", "radical": "radical", "concerted": "none (concerted)", "surface": "none (metal surface)", "ozonide": "ozonide", "sn2": "none (SN2 opening)" },
-   "regio": { "markovnikov": "Markovnikov", "anti-markovnikov": "anti-Markovnikov", "none": "none", "more-substituted": "Nu to the more substituted C", "less-substituted": "Nu to the less substituted C", "weakest-ch": "weakest C–H (3° > 2° > 1°)", "every-ch": "every C–H (mixture)" },
+   "intermediate": { "cation": "carbocation", "halonium": "bridged halonium ion", "radical": "radical", "concerted": "none (concerted)", "surface": "none (metal surface)", "ozonide": "ozonide", "sn2": "none (SN2 opening)", "osmate": "cyclic osmate ester", "manganate": "cyclic manganate ester", "mercurinium": "mercurinium ion" },
+   "regio": { "markovnikov": "Markovnikov", "anti-markovnikov": "anti-Markovnikov", "none": "none", "more-substituted": "Nu to the more substituted C", "less-substituted": "Nu to the less substituted C", "weakest-ch": "weakest C–H (3° > 2° > 1°)", "every-ch": "every C–H (mixture)", "allylic": "allylic C–H (both radical ends)" },
    "stereo": { "syn": "syn", "anti": "anti", "none": "none" },
    "shifts": "shifts possible"
   }
@@ -229,6 +259,7 @@
   "propagation": "Propagation: radical steps that use up one radical and make another, so the chain keeps going.",
   "termination": "Termination: two radicals meet and bond, ending a chain.",
   "bond dissociation energy": "Bond dissociation energy (BDE): the energy needed to break a bond homolytically. A weaker C–H gives a more stable radical.",
-  "radical stability": "Radical stability: 3° > 2° > 1° > methyl (hyperconjugation); allylic and benzylic radicals are stabilised by resonance."
+  "radical stability": "Radical stability: 3° > 2° > 1° > methyl (hyperconjugation); allylic and benzylic radicals are stabilised by resonance.",
+  "NBS": "NBS (N-bromosuccinimide): a source of a very low, steady amount of Br₂, used with light or peroxides for allylic bromination."
  }
 }

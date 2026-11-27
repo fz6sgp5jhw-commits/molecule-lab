@@ -45,6 +45,16 @@
     { "id": "zn-hoac", "label": "Zn, HOAc", "names": ["Zn/HOAc", "Zn, HOAc", "Zn/AcOH", "Zn, AcOH", "Zn/H2O", "Zn, H2O", "Zn", "zinc"], "smiles": [], "add": "workup", "solvent": null },
     { "id": "ozonolysis", "label": "O₃; DMS", "names": ["ozonolysis", "O3, DMS", "O3/DMS", "O3 then DMS", "O3; DMS", "O3, Zn", "O3; Zn", "O3, (CH3)2S"], "smiles": [], "add": "O3red", "solvent": null },
     { "id": "ozonolysis-ox", "label": "O₃; H₂O₂", "names": ["O3, H2O2", "O3; H2O2", "O3/H2O2"], "smiles": [], "add": "O3ox", "solvent": null }
+,
+    {"id": "oso4", "label": "OsO₄", "names": ["OsO4", "osmium tetroxide", "OsO4, NMO", "OsO4/NMO", "OsO4, NMO, H2O", "OsO4 (cat), NMO", "OsO4; NaHSO3", "OsO4, NaHSO3", "OsO4 then NaHSO3", "OsO4; NaHSO3, H2O", "OsO4, pyridine; NaHSO3", "OsO4, H2O2"], "smiles": ["O=[Os](=O)(=O)=O"], "add": "OsO4", "mergeNext": true, "pairs": {"nahso3": "oso4", "nmo": "oso4"}, "solvent": null},
+    {"id": "nahso3", "label": "NaHSO₃, H₂O", "names": ["NaHSO3", "NaHSO3, H2O", "NaHSO3/H2O", "sodium bisulfite", "Na2SO3", "Na2SO3, H2O"], "smiles": [], "add": "workup", "solvent": "H2O"},
+    {"id": "nmo", "label": "NMO", "names": ["NMO", "N-methylmorpholine N-oxide"], "smiles": [], "add": "workup", "solvent": null},
+    {"id": "kmno4", "label": "KMnO₄, HO⁻, cold", "names": ["KMnO4", "potassium permanganate", "KMnO4, NaOH", "KMnO4/NaOH", "KMnO4, HO-", "KMnO4, OH-", "KMnO4, NaOH, cold", "KMnO4, NaOH, H2O, cold", "cold KMnO4", "cold, dilute KMnO4", "cold dilute KMnO4", "dilute KMnO4", "KMnO4, cold", "KMnO4, H2O, cold", "KMnO4, NaOH, 0 °C"], "smiles": [], "add": "KMnO4", "solvent": "H2O"},
+    {"id": "kmno4-hot", "label": "KMnO₄, heat", "names": ["hot KMnO4", "KMnO4, heat", "KMnO4, H3O+", "KMnO4, H+", "KMnO4, H3O+, heat", "KMnO4, H2SO4", "KMnO4, H+, heat", "hot, concentrated KMnO4", "hot conc. KMnO4", "KMnO4, NaOH, heat"], "smiles": [], "add": "KMnO4hot", "solvent": "H2O"},
+    {"id": "hgoac2", "label": "Hg(OAc)₂, H₂O", "names": ["Hg(OAc)2", "Hg(OAc)2, H2O", "Hg(OAc)2/H2O", "Hg(OAc)2, H2O, THF", "Hg(OAc)2, THF, H2O", "mercuric acetate", "mercury(II) acetate"], "smiles": [], "add": "Hg", "mergeNext": true, "pairs": {"nabh4": "oxymercuration"}, "solvent": "H2O"},
+    {"id": "nabh4", "label": "NaBH₄", "names": ["NaBH4", "sodium borohydride", "NaBH4, HO-", "NaBH4, NaOH"], "smiles": [], "add": "workup", "solvent": null},
+    {"id": "oxymercuration", "label": "Hg(OAc)₂, H₂O; NaBH₄", "names": ["oxymercuration", "oxymercuration-demercuration", "oxymercuration–demercuration", "Hg(OAc)2, H2O; NaBH4", "Hg(OAc)2/H2O then NaBH4", "Hg(OAc)2, H2O then NaBH4", "Hg(OAc)2; NaBH4", "Hg(OAc)2, NaBH4"], "smiles": [], "add": "Hgred", "addNu": { "smiles": "O", "atom": 0 }, "solvent": "H2O"},
+    {"id": "nbs", "label": "NBS, hν", "names": ["NBS", "N-bromosuccinimide", "NBS, hv", "NBS, hν", "NBS, light", "NBS/hv", "NBS, ROOR", "NBS, peroxides", "NBS, CCl4", "NBS, CCl4, hv", "NBS, hv, CCl4", "NBS, heat", "NBS, ROOR, heat"], "smiles": ["BrN1C(=O)CCC1=O"], "add": "NBS", "x": "Br", "solvent": null}
   ],
   "solvents": [
     { "id": "H2O", "label": "H₂O", "names": ["H2O", "water"], "type": "protic" },

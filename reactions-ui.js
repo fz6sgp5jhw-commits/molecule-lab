@@ -630,10 +630,10 @@ export async function mountReactions(app){
       for (const p of out.products) cards.appendChild(card(p, pw));
     }
   }
-  const INTERMEDIATE = { sn2: 'none: SN2 opening of the strained ring (back-side attack)', cation: 'carbocation (can rearrange)', halonium: 'bridged halonium ion (no rearrangement)', radical: 'carbon radical (no rearrangement)', concerted: 'none: concerted, one step', surface: 'none: H atoms from the metal surface', ozonide: 'ozonide (then cut by the workup)', none: 'none' };
-  const REGIO = { 'weakest-ch': 'X on the carbon whose C–H is weakest (most stable radical)', 'every-ch': 'every kind of C–H (Cl• is unselective: a mixture)', 'more-substituted': 'Nu to the more substituted carbon', 'less-substituted': 'Nu to the less substituted carbon', markovnikov: 'Markovnikov', 'anti-markovnikov': 'anti-Markovnikov', none: 'none (same group on both carbons, or the C=C is cut)' };
+  const INTERMEDIATE = { sn2: 'none: SN2 opening of the strained ring (back-side attack)', cation: 'carbocation (can rearrange)', halonium: 'bridged halonium ion (no rearrangement)', radical: 'carbon radical (no rearrangement)', concerted: 'none: concerted, one step', surface: 'none: H atoms from the metal surface', ozonide: 'ozonide (then cut by the workup)', osmate: 'cyclic osmate ester (no carbocation)', manganate: 'cyclic manganate ester (no carbocation)', mercurinium: 'bridged mercurinium ion (no rearrangement)', none: 'none' };
+  const REGIO = { 'weakest-ch': 'X on the carbon whose C–H is weakest (most stable radical)', 'every-ch': 'every kind of C–H (Cl• is unselective: a mixture)', 'more-substituted': 'Nu to the more substituted carbon', 'less-substituted': 'Nu to the less substituted carbon', markovnikov: 'Markovnikov', 'anti-markovnikov': 'anti-Markovnikov', allylic: 'allylic: Br on a carbon next to the C=C (either end of the allylic radical)', none: 'none (same group on both carbons, or the C=C is cut)' };
   // S2: per product, "Racemic?" (racemic / meso / one stereoisomer) and, when the two faces of the C=C differ, which tier decided the face
-  const RACEMIC = { racemic: 'Y: (±) racemic, the other enantiomer forms equally', meso: 'N: meso (achiral, it has a mirror plane)', achiral: 'N: achiral (only cis/trans on the ring)', single: 'N: one stereoisomer (the start is one enantiomer)', relative: 'relative configuration only (start drawn without wedges)', mixture: 'mixture of stereoisomers' };
+  const RACEMIC = { racemic: 'Y: (±) racemic, the other enantiomer forms equally', meso: 'N: meso (achiral, it has a mirror plane)', achiral: 'N: achiral (only cis/trans on the ring)', single: 'N: one stereoisomer (the start is one enantiomer)', relative: 'relative configuration only (start drawn without wedges)', mixture: 'mixture of stereoisomers', ez: 'N: no stereocentre; the new C=C forms as both E and Z' };
   function additionLines(a, p, out){
     let h = `<dt>Intermediate</dt><dd>${esc(INTERMEDIATE[a.intermediate] || a.intermediate)}</dd><dt>Regiochemistry</dt><dd>${esc(REGIO[a.regio] || a.regio)}</dd><dt>Stereospecific?</dt><dd>${a.stereospecific === 'Y' ? 'Y' : 'N'}${a.stereo !== 'none' ? ` (${esc(a.stereo)} addition)` : ''}</dd>`;
     if (p) h += `<dt>Racemic?</dt><dd>${esc(p.stereo ? RACEMIC[p.stereo] || p.stereo : 'N: no stereocentre')}</dd>`;
@@ -954,6 +954,33 @@ export async function mountReactions(app){
       if (tpl === 'hydrogenation'){ virt.e = { atom: 'H' }; virt.ex = { atom: 'H' }; tokens.cat = 'metal surface'; }
       if (tpl === 'epoxidation'){ virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; virt.e2 = { atom: 'C', rest: '(R)' }; virt.e3 = { atom: 'O' }; virt.e4 = { atom: 'H' }; }
       if (tpl === 'ozonolysis'){ virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; }
+    } else if (tpl === 'dihydroxylation' || tpl === 'dihydroxylationMn'){
+      roles.a = x; roles.b = y; roles.ca = x;
+      const mn = !!flags.mn;
+      virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; virt.e2 = { atom: mn ? 'Mn' : 'Os', rest: 'O₂' };
+      tokens.metalCharge = mn ? '−' : '';
+      vars.Metal = mn ? 'Mn' : 'Os';
+    } else if (tpl === 'oxymercuration'){
+      roles.b = p.centre; roles.a = p.protonated; roles.ca = roles.b;
+      virt.e = { atom: 'Hg', rest: 'OAc' }; virt.ex = { atom: 'OAc' }; virt.nu = { atom: 'O', rest: 'H₂' };
+      Object.assign(vars, { X: 'HgOAc', Nu: 'H₂O' });
+    } else if (tpl === 'allylic'){
+      roles.a = p.centre; roles.ca = p.centre; roles.d = p.brOn;
+      roles.b = m.getBond(x, roles.a) >= 0 ? x : y; roles.c = other(roles.b);
+      flags.far = p.brOn !== p.centre;
+      // more than one allylic H position in the top group → the tap quiz has no single answer
+      flags.tie = new Set((out.products || []).filter((q) => q.rank !== 'minor').map((q) => q.centre)).size > 1;
+      virt.e = { atom: 'H' }; for (const k of ['i1', 'i2', 'w1', 'w2']) virt[k] = { atom: 'Br' };
+      tokens.c0 = meter(roles.a); vars.radical = cls(roles.a); vars.X = 'Br';
+    } else if (tpl === 'oxidativeCleavage' || tpl === 'oxidativeCleavageMn'){
+      roles.a = x; roles.b = y; roles.ca = x;
+      const mn = !!flags.mn, h = (q) => m.getAllHydrogens(q);
+      flags.co2A = mn && h(x) === 2; flags.co2B = mn && h(y) === 2;
+      flags.anyH = !!(h(x) || h(y));
+      virt.e = { atom: 'O' }; virt.ex = { atom: 'O' };
+      if (h(x)) virt.e2 = { atom: 'O', rest: flags.co2A ? '' : 'H' };
+      if (h(y)) virt.e3 = { atom: 'O', rest: flags.co2B ? '' : 'H' };
+      vars.Reagent = mn ? 'hot KMnO₄' : 'O₃, then H₂O₂';
     } else if (tpl === 'epoxideOpening'){
       const ep = out.epoxide;
       roles.ca = p.attack; roles.lg = ep.o; roles.b = ep.c.find((q) => q !== p.attack); roles.c = p.attack;
@@ -970,11 +997,17 @@ export async function mountReactions(app){
     vars.stereo = addStereo(p, a, out);
     const site = { ca: roles.ca, lgAtom: roles.lg ?? null };
     return {
-      OCL, mol: m, site, roles, flags, tokens, virt, template: t, texts, labels: {},
+      OCL, mol: m, site, roles, flags, tokens, virt, template: trimShow(t, virt), texts, labels: {},
       vars, productName: nameOf(p.mol).then((n) => String(n.name || n.why || '').replace(/\.$/, '')),
       ...finalHooks(finalView(p, 'Addition')),
       offer: null,
     };
+  }
+  // reagent atoms this case doesn't have (no virt entry, e.g. no OH on a cut carbon with no H) are left out of `show`
+  function trimShow(t, virt){
+    const opt = ['e2', 'e3'];
+    if (opt.every((r) => virt[r] || !t.frames.some((f) => (f.show || []).includes(r)))) return t;
+    return { ...t, frames: t.frames.map((f) => (f.show ? { ...f, show: f.show.filter((r) => !opt.includes(r) || virt[r]) } : f)) };
   }
   // one sentence about this product's stereo, from the engine's labels (never worked out here)
   function addStereo(p, a, out){
@@ -982,7 +1015,7 @@ export async function mountReactions(app){
     const S = { racemic: flat ? 'Racemic (±): the flat intermediate is attacked from both faces equally.' : 'Racemic (±): the mirror-image product forms in equal amounts (the reagent can start on either face).',
       meso: 'Meso: the product has a mirror plane, so it is achiral.', achiral: 'No stereocentre, only cis/trans on the ring.',
       single: 'One stereoisomer: the starting material was one enantiomer.', relative: 'Only the relative configuration is known (the start was drawn without wedges).',
-      mixture: 'A mixture of stereoisomers forms.' };
+      mixture: 'A mixture of stereoisomers forms.', ez: 'No stereocentre, but the new C=C forms as both E and Z (drawn without E/Z).' };
     let t = p.stereo ? S[p.stereo] || '' : 'No new stereocentre.';
     const f = out.face;
     if (f && f.tier === 1) t += ` Face: computed from the 3D shape (the other face is ${f.ratio.toFixed(1)}× more crowded).`;

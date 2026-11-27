@@ -44,6 +44,9 @@ ok((await page.textContent('#fFormula')) === 'C5H12O', 'starter molecule formula
 ok((await page.textContent('#fMass')).startsWith('88.1'), 'molar mass ~88.15');
 ok(await page.locator('#line2d svg').count() === 1, '2D line drawing rendered');
 ok(await page.locator('#viewer3d canvas').count() >= 1, '3D viewer canvas present');
+// R/S/E/Z labels: lavender with a white outline, not OpenChemLib's dark red (hard to see over bonds); the editor
+// canvas gets the same colour through the fillStyle swap. Checked at the end on a molecule with stereocentres.
+ok(await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#a00000'; return c.fillStyle === '#8f6ad8'; }), 'editor canvas: the stereo-label red is drawn lavender');
 ok(await page.evaluate(() => getComputedStyle(document.querySelector('#overlay3d')).display) === 'none', '3D model built (overlay hidden)');
 ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Pixelify Sans"') && document.fonts.check('16px VT323') && document.fonts.check('12px "Press Start 2P"'); }), 'local fonts loaded');
 await page.screenshot({ path: `${out}/desktop.png`, fullPage: true });
@@ -130,6 +133,10 @@ ok((await text('#nameMsg')).includes('Neither PubChem nor OPSIN'), 'unknown name
 const smiFlat = 'CC(O)C(C)CC';
 pubchem = { [smiFlat]: { CID: 11651, SMILES: smiFlat, IUPACName: '3-methylpentan-2-ol', Title: '' } };
 await page.fill('#nameInput', 'C[C@@H](O)[C@H](C)CC'); await page.click('#nameBtn'); await page.waitForTimeout(800);
+{ // the line drawing's R/S labels (OpenChemLib's rgb(160,0,0)) are restyled lavender with a white outline
+  const st = await page.evaluate(() => [...document.querySelectorAll('#line2d svg text')].filter((t) => /^[RS]$/.test(t.textContent)).map((t) => { const c = getComputedStyle(t); return [c.fill, c.stroke].join(' '); }));
+  ok(st.length === 2 && st.every((x) => x === 'rgb(143, 106, 216) rgb(255, 255, 255)'), 'line drawing: R/S labels lavender with a white outline ' + JSON.stringify(st));
+}
 const drawnFlat = await page.evaluate(async () => { const OCL = await import('./openchemlib.js'); const m = OCL.Molecule.fromSmiles('C[C@@H](O)[C@H](C)CC'); m.stripStereoInformation(); return m.toIsomericSmiles(); });
 pubchem = { [drawnFlat]: pubchem[smiFlat] };
 await nameIt();

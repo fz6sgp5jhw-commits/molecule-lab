@@ -1,6 +1,23 @@
 {
  "_about": "Expected textbook answers for the SN1/SN2/E1/E2 engine (docs/mechanisms-plan.md, 'Seed test set' and the confirmed course worksheet answers). Each case: substrate SMILES (+ its name, checked by namer.js so a wrong SMILES fails loudly), steps [{reagent, solvent, heat, site}], expect for the last step: lamps (unlisted = none), products [{pathway, smiles, name, rank}], stereospecific, flags, notCovered, activation (first step). Seed 22 (menthyl/neomenthyl) is left out until checked against the course textbook; worksheet cases are only here once confirmed from Peter's answer key. Ch 8 additions (docs/ch8-10-app-gaps.md \"Seed cases\", ids A-…): expect.addition = {intermediate, regio, stereospecific} from data/additions.json; product stereo racemic | mixture | null; classify = Q6/Q7 regiochemistry per reagent; reagentMatching noGuess = drawn molecule that must get no estimated SN/E box.",
  "cases": [
+  {"id": "C8-OsO4-1", "about": "OsO4: syn dihydroxylation; cyclohexene → cis-cyclohexane-1,2-diol (meso)", "substrate": "C1=CCCCC1", "steps": [{"reagent": "OsO4"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "osmate", "regio": "none", "stereo": "syn", "stereospecific": "Y"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "O[C@H]1CCCC[C@H]1O", "stereo": "meso", "rank": "major", "sides": [[[0, 1], [7, 6], "cis"]]}]}},
+  {"id": "C8-OsO4-2", "about": "syn + cis-but-2-ene → meso-butane-2,3-diol (stereospecific)", "substrate": "C/C=C\\C", "steps": [{"reagent": "OsO4; NaHSO3, H2O"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C[C@@H](O)[C@H](C)O", "stereo": "meso", "name": "(2R,3S)-butane-2,3-diol"}]}},
+  {"id": "C8-OsO4-3", "about": "syn + trans-but-2-ene → (±)-butane-2,3-diol", "substrate": "C/C=C/C", "steps": [{"reagent": "OsO4, NMO"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C[C@@H](O)[C@@H](C)O", "stereo": "racemic"}]}},
+  {"id": "C8-KMnO4-cold", "about": "cold dilute KMnO4, HO- → cis diol, like OsO4", "substrate": "CC1=CCCCC1", "steps": [{"reagent": "KMnO4, NaOH, cold"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "manganate", "stereo": "syn"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "C[C@@]1(O)CCCC[C@@H]1O", "stereo": "racemic", "sides": [[[2, 1], [8, 7], "cis"]]}]}},
+  {"id": "C8-OM-1", "about": "oxymercuration–demercuration: Markovnikov OH with NO methyl shift (H3O+ would shift)", "substrate": "C=CC(C)(C)C", "steps": [{"reagent": "Hg(OAc)2, H2O; NaBH4"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "mercurinium", "regio": "markovnikov", "stereospecific": "N"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "CC(O)C(C)(C)C", "name": "3,3-dimethylbutan-2-ol", "stereo": "racemic", "rank": "major"}]}},
+  {"id": "C8-OM-2", "substrate": "CC1=CCCCC1", "steps": [{"reagent": "oxymercuration"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CC1(O)CCCCC1", "name": "1-methylcyclohexan-1-ol", "rank": "major"}]}},
+  {"id": "C8-OM-alone", "about": "Hg(OAc)2 without NaBH4 stops: the organomercury isn't the answer", "substrate": "CC1=CCCCC1", "steps": [{"reagent": "Hg(OAc)2, H2O"}], "expect": {"notCovered": "needs_workup"}},
+  {"id": "C8-OX-1", "about": "O3 then H2O2 (oxidative): the aldehyde end becomes a carboxylic acid", "substrate": "CC1=CCCCC1", "steps": [{"reagent": "O3; H2O2"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "ozonide"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "CC(=O)CCCCC(=O)O", "name": "6-oxoheptanoic acid"}]}},
+  {"id": "C8-OX-2", "about": "oxidative cleavage of a tetra/trisubstituted alkene: ketone + acid", "substrate": "CC=C(C)CC", "steps": [{"reagent": "O3, H2O2"}], "expect": {"lamps": {"Addition": "major"}, "productCount": {"Addition": 2}, "products": [{"pathway": "Addition", "smiles": "CCC(C)=O", "name": "butan-2-one"}, {"pathway": "Addition", "smiles": "CC(=O)O", "name": "acetic acid"}]}},
+  {"id": "C8-OX-3", "about": "terminal =CH2 with O3/H2O2 → formic acid (note: can go on to CO2)", "substrate": "C=CCC", "steps": [{"reagent": "O3; H2O2"}], "expect": {"productCount": {"Addition": 2}, "notes": {"Addition": ["formic_or_co2"]}, "products": [{"pathway": "Addition", "smiles": "CCC(=O)O", "name": "propanoic acid"}, {"pathway": "Addition", "smiles": "OC=O"}]}},
+  {"id": "C8-KMnO4-hot", "about": "hot KMnO4 cleaves the C=C; a terminal =CH2 ends as CO2", "substrate": "C=CCC", "steps": [{"reagent": "KMnO4, heat"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "manganate", "stereo": "none"}, "productCount": {"Addition": 2}, "products": [{"pathway": "Addition", "smiles": "CCC(=O)O", "name": "propanoic acid"}, {"pathway": "Addition", "smiles": "O=C=O"}]}},
+  {"id": "C8-KMnO4-hot2", "substrate": "CC1=CCCCC1", "steps": [{"reagent": "hot KMnO4"}], "expect": {"products": [{"pathway": "Addition", "smiles": "CC(=O)CCCCC(=O)O", "name": "6-oxoheptanoic acid"}]}},
+  {"id": "C8-NBS-1", "about": "NBS, hv: allylic bromination; both ends of cyclohexenyl radical give the same product", "substrate": "C1=CCCCC1", "steps": [{"reagent": "NBS, hv"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "radical", "regio": "allylic"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "BrC1CCCC=C1", "name": "3-bromocyclohexene", "stereo": "racemic", "rank": "major"}]}},
+  {"id": "C8-NBS-2", "about": "propene → allyl bromide (symmetric allyl radical: one product)", "substrate": "C=CC", "steps": [{"reagent": "NBS"}], "expect": {"productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "C=CCBr", "name": "3-bromoprop-1-ene", "rank": "major"}]}},
+  {"id": "C8-NBS-3", "about": "but-1-ene: the allylic radical has two different ends → two products, competing (no percentages); the new C=C is E/Z", "substrate": "C=CCC", "steps": [{"reagent": "NBS, ROOR"}], "expect": {"productCount": {"Addition": 2}, "products": [{"pathway": "Addition", "smiles": "C=CC(C)Br", "rank": "competing", "stereo": "racemic"}, {"pathway": "Addition", "smiles": "CC=CCBr", "constitution": true, "rank": "competing", "stereo": "ez"}]}},
+  {"id": "C8-NBS-none", "about": "no allylic C–H → says so", "substrate": "C=C", "steps": [{"reagent": "NBS, hv"}], "expect": {"notCovered": "no_allylic_h"}},
+  {"id": "C8-NBS-alkane", "about": "NBS on an alkane: not this reagent's job", "substrate": "CC1CCCCC1", "steps": [{"reagent": "NBS, hv"}], "expect": {"notCovered": "nbs_needs_allylic"}},
   {
    "id": "1",
    "substrate": "CBr",
@@ -3814,6 +3831,10 @@
   }
  ],
  "sequenceParsing": [
+  {"text": "1) OsO4 2) NaHSO3, H2O", "steps": ["oso4/null/false"]},
+  {"text": "1) Hg(OAc)2, H2O 2) NaBH4", "steps": ["oxymercuration/H2O/false"]},
+  {"text": "1) O3 2) H2O2", "steps": ["ozonolysis-ox/null/false"]},
+  {"text": "1) NBS, hv 2) KOtBu", "steps": ["nbs/null/false", "tert-butoxide/tBuOH/false"]},
   {
    "text": "1) TsCl, py 2) NaCN, DMF",
    "steps": [
@@ -3958,6 +3979,7 @@
   }
  ],
  "plans": [
+  {"id": "P-OM", "note": "an alcohol without the methyl shift: oxymercuration in one step; H3O+ only gives it as a minor product", "a": "C=CC(C)(C)C", "b": "CC(O)C(C)(C)C", "works": [], "misses": {}, "search": {"route": "oxymercuration", "depth": 1}},
   {"id": "P-Q10", "note": "Q10: methylcyclohexane → trans-2-bromo-1-methylcyclohexanol (racemic; drawn as one enantiomer). Forward search from an alkane; the key's route must be the shortest.", "a": "CC1CCCCC1", "b": "C[C@@](CCCC1)([C@@H]1Br)O", "works": [], "misses": {}, "search": {"route": "br2-hv>ethoxide>br2-h2o", "depth": 3}},
   {"id": "P-Q11", "note": "Q11: 2,2-dimethylcyclopentanol → heptane-2,6-dione: E1 with a methyl shift, then ozonolysis", "a": "CC1(C)CCCC1O", "b": "CC(=O)CCCC(C)=O", "works": [], "misses": {}, "search": {"route": "h2so4>ozonolysis", "depth": 2}},
   {"id": "P-none", "note": "no route: an alkane can't become benzene with these reagents; the search says so instead of guessing", "a": "CC1CCCCC1", "b": "c1ccccc1", "works": [], "misses": {}, "search": {"route": null, "depth": null}},
