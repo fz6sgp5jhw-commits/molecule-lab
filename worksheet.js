@@ -41,6 +41,10 @@ export function validate(ws, cards, terms){
       if (!s.t || !s.say || !s.say.length) errs.push({ id, msg: 'needs t and say' });
       for (const c of s.study || []) if (!cards.has(c)) errs.push({ id, msg: `unknown Study card ${c}` });
       for (const t of s.terms || []) if (!terms.has(t)) errs.push({ id, msg: `unknown glossary term ${t}` });
+      if (s.check){
+        const o = s.check.options || [];
+        if (!s.check.q || o.length < 2 || o.filter((x) => x.right).length !== 1 || o.some((x) => !x.t || !x.why)) errs.push({ id, msg: 'check needs q and 2+ options (t, why), exactly one right' });
+      }
       if (s.do){
         const need = KINDS[s.do.kind];
         if (!need) errs.push({ id, msg: `unknown action ${s.do.kind}` });
@@ -85,6 +89,10 @@ export function tally(ws, triage){
   return { rows, done, total: ws.problems.length };
 }
 
+// The diagnostic (triage checklist, ✓ ~ ✗ marks, Where I break tally) is switched off for now (the owner, 2026-11-27):
+// the tab is a read-through with concept checks. Its code and the checklists in the data stay, to turn back on later.
+export const DIAGNOSTIC = false;
+
 // the worksheets Study mode can show; each keeps its own place, mode and triage
 export const SHEETS = [
   { id: 'ch7', label: 'Ch 7', file: './data/ch7-worksheet.json' },
@@ -125,6 +133,8 @@ export async function mountWorksheet(hooks){
     $('wsSheets').innerHTML = SHEETS.map((x) => `<button type="button" class="chip" data-s="${x.id}" aria-pressed="${x.id === id}">${esc(x.label)}</button>`).join('');
     for (const b of $('wsSheets').children) b.onclick = () => { if (b.dataset.s !== sheet){ useSheet(b.dataset.s); save(); render(); loadProblem(); } };
   }
+  document.querySelector('main').classList.toggle('ws-diag', DIAGNOSTIC);
+  for (const id of ['wsModes', 'wsTriIntro', 'wsTriage', 'wsTallyWin']) $(id).hidden = !DIAGNOSTIC;
   $('wsPrimer').addEventListener('toggle', () => { if (!$('wsPrimer').open && !st.primed){ st.primed = true; save(); } });
   $('wsPrimerDone').onclick = () => { $('wsPrimer').open = false; };
   useSheet(sheet);
@@ -186,17 +196,24 @@ export async function mountWorksheet(hooks){
     }
   }
 
+  // the read-through: every step's explanation is open (no Show), then its concept check. Picking an option shows
+  // why that option is right or wrong; a wrong pick can be followed by another. In diagnostic mode (off for now) the
+  // old think-first gate comes back: the explanation waits for Show.
   function renderWalk(){
     const p = st.p;
     $('wsKey').textContent = p.key;
     $('wsWalk').innerHTML = p.steps.map((s, i) => {
-      const open = st.shown.has(`${p.id}.${i}`) || !s.ask;
+      const open = !DIAGNOSTIC || st.shown.has(`${p.id}.${i}`) || !s.ask;
+      const c = s.check;
       return `<li class="ws-step" data-i="${i}">
         <h4>${i + 1} · ${esc(s.t)}</h4>
-        ${s.ask ? `<div class="ws-ask"><b>🤔</b> ${esc(s.ask)}</div>` : ''}
+        ${DIAGNOSTIC && s.ask ? `<div class="ws-ask"><b>🤔</b> ${esc(s.ask)}</div>` : ''}
         ${open ? `<ul class="ws-say">${s.say.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<button type="button" class="ws-show">Show</button>'}
         ${open && s.do ? `<button type="button" class="primary ws-do">▶ ${esc(s.do.label)}</button>` : ''}
         <div class="note ws-status" role="status"></div>
+        ${open && c ? `<div class="ws-check"><p class="ws-q"><b>Check:</b> ${esc(c.q)}</p>
+          <div class="ws-opts">${c.options.map((o, k) => `<button type="button" class="ws-opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>
+          <p class="ws-why" role="status" hidden></p></div>` : ''}
         <div class="chips">${studyChips(s)}</div>
       </li>`;
     }).join('');
@@ -204,6 +221,14 @@ export async function mountWorksheet(hooks){
       const i = +li.dataset.i, s = p.steps[i];
       li.querySelector('.ws-show')?.addEventListener('click', () => { st.shown.add(`${p.id}.${i}`); save(); renderWalk(); });
       li.querySelector('.ws-do')?.addEventListener('click', () => runDo(s.do, li.querySelector('.ws-status')));
+      for (const b of li.querySelectorAll('.ws-opt')) b.onclick = () => {
+        const o = s.check.options[+b.dataset.k], why = li.querySelector('.ws-why');
+        b.dataset.state = o.right ? 'right' : 'wrong';
+        why.hidden = false;
+        why.className = 'ws-why ' + (o.right ? 'ok' : 'bad');
+        why.textContent = (o.right ? '✓ Right. ' : '✗ Not quite. ') + o.why + (o.right ? '' : ' Try another.');
+        if (o.right) for (const x of li.querySelectorAll('.ws-opt')) x.disabled = true;
+      };
       for (const b of li.querySelectorAll('.ws-study')) b.onclick = () => hooks.study({ card: b.dataset.card });
       for (const b of li.querySelectorAll('.ws-term')) b.onclick = () => hooks.study({ term: b.dataset.term });
     }
@@ -230,6 +255,7 @@ export async function mountWorksheet(hooks){
   }
 
   function render(){
+    if (!DIAGNOSTIC) st.mode = 'walk';
     renderPicker();
     const p = st.p;
     $('wsTitle').textContent = p.title;

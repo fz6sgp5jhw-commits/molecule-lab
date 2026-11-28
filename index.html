@@ -254,6 +254,11 @@
     main[data-app="ws"]:not(.ws-rx):not(.ws-mech) #viewerWin{grid-area:mech;grid-row:1 / span 2;min-height:0;overflow-y:auto}
     main[data-app="ws"]:not(.ws-rx):not(.ws-mech) #wsTallyWin{grid-row:1 / span 2}
     main[data-app="ws"]:not(.ws-rx):not(.ws-mech) :is(#viewer3d,#line2d,#viewerChair,#newmanBox){height:max(300px,calc(100dvh - var(--hdr,96px) - 210px))}
+    /* read-through (no diagnostic tally): the viewer has the whole right column, and the middle too while the Lab is idle */
+    main[data-app="ws"]:not(.ws-diag){grid-template-areas:"ws mech view" "ws rx view"}
+    main[data-app="ws"]:not(.ws-diag) #viewerWin{grid-row:1 / span 2;min-height:0;overflow-y:auto}
+    main[data-app="ws"]:not(.ws-diag):not(.ws-rx):not(.ws-mech) #viewerWin{grid-column:2 / span 2}
+    main[data-app="ws"]:not(.ws-diag):not(.ws-rx):not(.ws-mech) #wsWin{max-width:640px}
   }
   .ws-title{margin:6px 0 2px;font:24px/1.1 var(--crt);color:var(--sel)}
   #wsSheets{margin-bottom:6px}
@@ -285,6 +290,15 @@
   .ws-key summary{cursor:pointer;color:var(--muted)}
   .ws-key p{margin:4px 0 0;font:19px/1.15 var(--crt)}
   #wsWalk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ws-check{margin:6px 0 4px;padding:6px 8px;background:#f4f2ea;border:1px dashed #808080}
+  .ws-q{margin:0 0 6px;font-size:15px}
+  .ws-opts{display:grid;gap:4px}
+  .ws-opt{text-align:left;white-space:normal;min-height:30px;font-size:14px}
+  .ws-opt[data-state="right"]{background:#e3f4e3;box-shadow:inset 0 0 0 2px #1d7a35}
+  .ws-opt[data-state="wrong"]{background:#fbe3e3;box-shadow:inset 0 0 0 2px #b01e1e}
+  .ws-opt:disabled{color:inherit}
+  .ws-why{margin:6px 0 0;font-size:14px;padding:4px 6px}
+  .ws-why.ok{background:#e3f4e3}.ws-why.bad{background:#fbe3e3}
   .ws-step{background:#fff;box-shadow:var(--sunken);padding:6px 10px}
   .ws-step h4{margin:0 0 4px;font-size:15px}
   .ws-ask{background:#ffffe1;border:1px solid #000;padding:4px 8px;margin-bottom:6px;font-size:15px}
@@ -561,7 +575,7 @@
       <div class="card-h"><h2 id="wsSheetTitle">Study</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="card-b">
         <div class="chips" id="wsSheets" role="group" aria-label="Worksheet"></div>
-        <details class="ws-primer" id="wsPrimer"><summary id="wsPrimerT">Warm-up</summary><div id="wsPrimerBody"></div><button type="button" class="primary" id="wsPrimerDone">Got it: start triage</button></details>
+        <details class="ws-primer" id="wsPrimer"><summary id="wsPrimerT">Warm-up</summary><div id="wsPrimerBody"></div><button type="button" class="primary" id="wsPrimerDone">Got it: start reading</button></details>
         <div class="chips" id="wsGroups" role="group" aria-label="Question"></div>
         <div class="chips" id="wsParts" role="group" aria-label="Part" hidden></div>
         <h3 class="ws-title" id="wsTitle"></h3>

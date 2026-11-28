@@ -1,7 +1,7 @@
 {
- "_about": "Ch 8/10 worksheet for Study mode (worksheet.js), same shape as ch7-worksheet.json. Answers come from docs/ch8-10-study-guide.md (checked against Peter's key); every rx action's expect is checked against the engine by tests/worksheet.test.mjs.",
+ "_about": "Ch 8/10 worksheet for Study mode (worksheet.js), same shape as ch7-worksheet.json. Answers come from docs/ch8-10-study-guide.md (checked against Peter's key); every rx action's expect is checked against the engine by tests/worksheet.test.mjs. A step may carry check {q, options: [{t, why, right?}]}: a concept check in the read-through, exactly one option right, every option says why.",
  "title": "Ch 8/10: additions and radicals",
- "intro": "Triage a problem first, then switch to Walkthrough: every step is listed, Show opens its explanation, and ▶ runs Predict and the mechanism in the Lab beside it.",
+ "intro": "Read each step, then answer its check: every option tells you why it's right or wrong. ▶ runs the real tool (Predict and the mechanism, Newman, Chair, ranking, the planner) in the Lab beside the reading.",
  "routine": "Exam routine: reagent → intermediate (cation / bridged / radical / concerted) → where each piece goes → syn / anti / neither → which face → racemic or one isomer → name it.",
  "triageIntro": "Triage first, about a minute per problem: write a few words for each step and mark it ✓ sure, ~ guessing or ✗ stuck. Leave a step blank if it doesn't apply. The tally shows which steps break most.",
  "checklist": [
@@ -37,7 +37,7 @@
    "So you don't have to remember 20 reactions. You ask one question first: what forms after the first attack? A flat carbocation, a bridged ion, a radical, or nothing at all because everything happens in one step. Almost everything else follows from that answer.",
    "A carbocation is flat and can rearrange: Markovnikov, both faces, possible shifts. A bridged ion blocks one face: anti, no shifts. A radical goes to the end that makes the more stable radical: anti-Markovnikov with HBr/ROOR. Concerted means syn, and nothing can move.",
    "Then two small questions: which face is open (look for the big wedged group next door), and is the product racemic or one isomer?",
-   "How to use this session: answer each step in a few words before checking, and mark how sure you are. Guessing first and then checking makes the correction stick (the pretesting effect), and the marks train you to know what you actually know (calibration). You're looking for where it breaks, not trying to be right."
+   "How to use this: read a step, then answer its check before moving on. Picking an answer and seeing why it's right or wrong makes the idea stick much better than rereading (the testing effect), and a wrong pick shows you exactly which idea to look at again."
   ]
  },
  "problems": [
@@ -54,7 +54,25 @@
       "The enzyme's Asp carboxylate (the nucleophile) attacks one epoxide carbon from the back.",
       "At the same moment Tyr–OH gives its H to the ring O, which leaves as OH."
      ],
-     "ask": "What is the nucleophile, and which atom of the epoxide does it hit?"
+     "ask": "What is the nucleophile, and which atom of the epoxide does it hit?",
+     "check": {
+      "q": "In the enzyme, what attacks the epoxide carbon?",
+      "options": [
+       {
+        "t": "Water, after a cation forms",
+        "why": "No cation: the opening is one step."
+       },
+       {
+        "t": "Asp's carboxylate, from the back",
+        "why": "It's the nucleophile; Tyr–OH protonates the ring O at the same time.",
+        "right": true
+       },
+       {
+        "t": "Tyr–OH's oxygen",
+        "why": "Tyr gives H⁺ to the ring O; it doesn't attack carbon."
+       }
+      ]
+     }
     },
     {
      "t": "SN1 or SN2",
@@ -62,7 +80,29 @@
       "One step: attack and ring opening are concerted, with inversion at that carbon → SN2.",
       "The intermediate is the ester on one carbon and OH on the other, trans. Water then hydrolyses the ester and the diol stays trans."
      ],
-     "ask": "Is there a carbocation, or does it all happen in one step?"
+     "ask": "Is there a carbocation, or does it all happen in one step?",
+     "check": {
+      "q": "The ring opens in one step with inversion. Which mechanism?",
+      "options": [
+       {
+        "t": "SN1",
+        "why": "SN1 also makes a carbocation, but a nucleophile then adds to it: you get substitution, not a C=C."
+       },
+       {
+        "t": "E2",
+        "why": "E2 is one step: a strong base pulls a β-H as the leaving group leaves. It needs a strong base."
+       },
+       {
+        "t": "SN2",
+        "why": "Concerted back-side attack with inversion: SN2.",
+        "right": true
+       },
+       {
+        "t": "E1",
+        "why": "E1 goes through a carbocation first, so it needs a good leaving group that can leave alone (acid on an OH, or heat with no strong base) and a carbon that can hold the + (2° or 3°)."
+       }
+      ]
+     }
     },
     {
      "t": "See it",
@@ -85,6 +125,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "A cis epoxide opened by water with acid gives:",
+      "options": [
+       {
+        "t": "A cis diol",
+        "why": "That's what OsO₄ on the alkene gives (syn)."
+       },
+       {
+        "t": "A trans diol, racemic",
+        "why": "Back-side attack inverts one carbon: cis ring → trans diol.",
+        "right": true
+       },
+       {
+        "t": "One enantiomer only",
+        "why": "Achiral start and reagent → racemic."
+       }
+      ]
      }
     }
    ]
@@ -101,7 +159,29 @@
      "say": [
       "Concerted, no intermediate: the O adds to both carbons at once (syn)."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "A peracid adds O to the C=C. What forms first?",
+      "options": [
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "The O adds to both carbons in one step.",
+        "right": true
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -124,6 +204,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Syn, from the face away from the tBu.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -140,7 +238,29 @@
      "say": [
       "Carbocation: H⁺ adds to C2 so the + sits on the 3° C3, next to the tBu."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "HCl on a trisubstituted alkene. What forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "H⁺ adds to C2; the + sits on the 3° C3.",
+        "right": true
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -163,6 +283,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Anti-Markovnikov; both faces (flat radical)",
+        "why": "Br• adds first to the end that makes the more stable radical, so Br ends on the less substituted C."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "Cl on the 3° C3; no shift helps (3° → 3°).",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -179,7 +317,29 @@
      "say": [
       "No intermediate: both H's come from the metal surface on the same face (syn)."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "H₂ on Pd. What forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Both H's come from the metal surface, no free intermediate.",
+        "right": true
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -202,6 +362,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Syn, from the face away from the angular CH₃ → trans-decalin.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -218,7 +396,29 @@
      "say": [
       "Carbocation: H⁺ goes to C2 so the + sits on the benzylic carbon (resonance with the ring)."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "HBr on (E)-1-phenylpropene. What forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "The + sits on the benzylic carbon (resonance with the ring).",
+        "right": true
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -241,6 +441,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Anti-Markovnikov; both faces (flat radical)",
+        "why": "Br• adds first to the end that makes the more stable radical, so Br ends on the less substituted C."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "Br on the benzylic carbon; racemic.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -257,7 +475,29 @@
      "say": [
       "Radical: peroxide makes Br•, and Br• adds first."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "HBr with peroxides and heat. What forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A radical",
+        "why": "Peroxide makes Br•; Br• adds first.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -280,6 +520,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti-Markovnikov; both faces (flat radical)",
+        "why": "Br• adds to CH₂ to make the 3° radical: Br ends on C1.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -296,7 +554,29 @@
      "say": [
       "Radical substitution, not addition: Br• takes an H."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "Br₂ and light on an alkane. What forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "A radical",
+        "why": "Light splits Br₂; Br• takes an H.",
+        "right": true
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -319,6 +599,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "An H is replaced by Br at the C giving the most stable radical",
+        "why": "The only 3° H is taken: 1-bromo-1-methylcyclohexane.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -335,7 +633,29 @@
      "say": [
       "Carbocation: H⁺ to the CH end gives a 3° cation."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "Aqueous H₂SO₄ on an alkene. What forms first?",
+      "options": [
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A carbocation",
+        "why": "H⁺ adds to make a 3° cation; water adds.",
+        "right": true
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -358,6 +678,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Anti-Markovnikov; both faces (flat radical)",
+        "why": "Br• adds first to the end that makes the more stable radical, so Br ends on the less substituted C."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "OH on the 3° C: 3-ethylpentan-3-ol.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -374,7 +712,29 @@
      "say": [
       "Bridged bromonium ion: no carbocation, no shifts."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "Br₂ with no light. What forms first?",
+      "options": [
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "Br⁺ bridges both carbons: bromonium.",
+        "right": true
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -397,6 +757,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "Br⁻ opens from the back: trans-1,2-dibromide, racemic.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -413,7 +791,29 @@
      "say": [
       "Concerted, no intermediate: B and H add together (syn)."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "BH₃ then H₂O₂/OH⁻. What forms first?",
+      "options": [
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "B and H add in one step.",
+        "right": true
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -436,6 +836,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Syn, B on the less substituted C, from the face away from tBu.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -452,7 +870,29 @@
      "say": [
       "Bridged bromonium, formed on the face away from the iPr."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "Br₂ in water. What forms first?",
+      "options": [
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "Bromonium, on the face away from the iPr.",
+        "right": true
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -475,6 +915,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "OH on the more substituted C, X on the other; anti",
+        "why": "Water on the 3° C from the iPr face; Br trans to iPr.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -491,7 +949,29 @@
      "say": [
       "Concerted, syn: the geometry of the alkene is kept."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "A peracid on (Z)-pent-2-ene. What forms first?",
+      "options": [
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "One step, syn: geometry kept.",
+        "right": true
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -514,6 +994,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "cis alkene → cis epoxide, racemic.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -530,7 +1028,29 @@
      "say": [
       "Ozonolysis: cut the C=C, put =O on both ends."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "O₃ then DMS. What forms first?",
+      "options": [
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "O₃ adds in one step (ozonide), then the C=C is cut.",
+        "right": true
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -553,6 +1073,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "The C=C is cut: C=O on both ends",
+        "why": "Ring opens: C1 ketone, C2 aldehyde → 6-oxoheptanal.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -569,7 +1107,29 @@
      "say": [
       "No intermediate: syn addition from the metal surface."
      ],
-     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?",
+     "check": {
+      "q": "H₂ on Ni with α-pinene. What forms first?",
+      "options": [
+       {
+        "t": "A bridged halonium ion",
+        "why": "A bridged ion (bromonium, chloronium) forms with Br₂ or Cl₂: the halogen sits across both carbons, so there is no free cation and no shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Surface addition, no free intermediate.",
+        "right": true
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       }
+      ]
+     }
     },
     {
      "t": "Where and which face",
@@ -592,6 +1152,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which describes the addition?",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Syn, away from the CMe₂ bridge → cis-pinane.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -608,7 +1186,29 @@
      "say": [
       "Step 1 is Ch 7: E1 through a 3° cation gives the tetrasubstituted alkene."
      ],
-     "ask": "What does each step make? Write the intermediate product of each one."
+     "ask": "What does each step make? Write the intermediate product of each one.",
+     "check": {
+      "q": "Step 1, 3° alcohol + H₂SO₄/heat:",
+      "options": [
+       {
+        "t": "E2",
+        "why": "E2 is one step: a strong base pulls a β-H as the leaving group leaves. It needs a strong base."
+       },
+       {
+        "t": "E1",
+        "why": "3° cation, then the tetrasubstituted alkene.",
+        "right": true
+       },
+       {
+        "t": "SN2",
+        "why": "SN2 is substitution, not elimination: a nucleophile hits the back of the carbon. It is fastest at methyl and 1° carbons and is blocked at 3°."
+       },
+       {
+        "t": "SN1",
+        "why": "SN1 also makes a carbocation, but a nucleophile then adds to it: you get substitution, not a C=C."
+       }
+      ]
+     }
     },
     {
      "t": "Last step",
@@ -634,6 +1234,24 @@
        "smiles": "CC[C@](C)(C(C)(C)Br)Br",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Step 2, Br₂ on that alkene:",
+      "options": [
+       {
+        "t": "Anti: one piece on each face",
+        "why": "Bromonium, anti; one new stereocentre → racemic.",
+        "right": true
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       }
+      ]
      }
     }
    ]
@@ -650,7 +1268,25 @@
      "say": [
       "Br• takes the 3° H → 3° bromide → E2 (Zaitsev) → 1-methylcyclopentene."
      ],
-     "ask": "What does each step make? Write the intermediate product of each one."
+     "ask": "What does each step make? Write the intermediate product of each one.",
+     "check": {
+      "q": "Step 1, Br₂/hν on methylcyclopentane:",
+      "options": [
+       {
+        "t": "Br on a CH₂",
+        "why": "Br• prefers 3°; that's Cl•'s mixture."
+       },
+       {
+        "t": "An alkene",
+        "why": "Radical substitution gives a bromide."
+       },
+       {
+        "t": "Br on the 3° C",
+        "why": "Br• is selective for the 3° H.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Last step",
@@ -678,6 +1314,24 @@
        "smiles": "C[C@](CCC1)([C@H]1Cl)O",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Last step, Cl₂/H₂O on 1-methylcyclopentene:",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "OH on the more substituted C, X on the other; anti",
+        "why": "OH on C1, Cl on C2, trans.",
+        "right": true
+       },
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       }
+      ]
      }
     }
    ]
@@ -694,7 +1348,25 @@
      "say": [
       "One kind of H, so Cl•'s poor selectivity doesn't matter: chlorocyclohexane."
      ],
-     "ask": "What does each step make? Write the intermediate product of each one."
+     "ask": "What does each step make? Write the intermediate product of each one.",
+     "check": {
+      "q": "Cl₂/hν is unselective. Why is it fine on cyclohexane?",
+      "options": [
+       {
+        "t": "It isn't fine",
+        "why": "One kind of H → one product."
+       },
+       {
+        "t": "Every H is the same: one product",
+        "why": "No mixture possible.",
+        "right": true
+       },
+       {
+        "t": "Cl₂ is selective here",
+        "why": "Cl• is never very selective."
+       }
+      ]
+     }
     },
     {
      "t": "Last step",
@@ -722,6 +1394,24 @@
        "smiles": "O=CCCCCC=O",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "O₃; DMS on cyclohexene:",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "The C=C is cut: C=O on both ends",
+        "why": "The ring opens into hexanedial.",
+        "right": true
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       }
+      ]
      }
     }
    ]
@@ -738,7 +1428,25 @@
      "say": [
       "Hydroboration: syn, anti-Markovnikov → trans-2-isopropylcyclohexanol. TsCl keeps that configuration."
      ],
-     "ask": "What does each step make? Write the intermediate product of each one."
+     "ask": "What does each step make? Write the intermediate product of each one.",
+     "check": {
+      "q": "Hydroboration of 1-isopropylcyclohexene gives:",
+      "options": [
+       {
+        "t": "1-isopropylcyclohexanol",
+        "why": "That's Markovnikov."
+       },
+       {
+        "t": "cis-2-isopropylcyclohexanol",
+        "why": "Syn addition puts H and OH cis, so iPr and OH end trans."
+       },
+       {
+        "t": "trans-2-isopropylcyclohexanol",
+        "why": "Syn H and OH, OH on the less substituted C.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Last step",
@@ -766,6 +1474,24 @@
        "smiles": "CC(C)[C@@H]1C=CCCC1",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "E2 on the tosylate: which alkene?",
+      "options": [
+       {
+        "t": "No E2",
+        "why": "C6 has an axial H."
+       },
+       {
+        "t": "1-isopropylcyclohexene",
+        "why": "Zaitsev, but no anti H on C2."
+       },
+       {
+        "t": "3-isopropylcyclohexene (non-Zaitsev)",
+        "why": "OTs axial puts iPr axial: C2 has no axial H, so H comes from C6.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -782,7 +1508,25 @@
      "say": [
       "Br on the more substituted C: Markovnikov, through the 3° cation."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "1-methylcyclopentene → 1-bromo-1-methylcyclopentane: what was added, where?",
+      "options": [
+       {
+        "t": "Adds two Br's.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Markovnikov: Br on the 3° C.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       },
+       {
+        "t": "Radical: Br on the less substituted C.",
+        "why": "Not this product."
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -805,6 +1549,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "HBr, ROOR",
+        "why": "Radical: Br on the less substituted C."
+       },
+       {
+        "t": "HBr",
+        "why": "Markovnikov: Br on the 3° C.",
+        "right": true
+       },
+       {
+        "t": "Br₂",
+        "why": "Adds two Br's."
+       }
+      ]
      }
     }
    ]
@@ -821,7 +1583,25 @@
      "say": [
       "The C=C is cut: the CH₂ end leaves as formaldehyde and the other end becomes the ketone."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "2-ethylbut-1-ene → pentan-3-one: what was added, where?",
+      "options": [
+       {
+        "t": "Gives an alcohol, not a ketone.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Gives an alcohol.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Cut the C=C; CH₂ leaves as formaldehyde.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -844,6 +1624,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "BH₃; H₂O₂/OH⁻",
+        "why": "Gives an alcohol, not a ketone."
+       },
+       {
+        "t": "1) O₃ 2) DMS",
+        "why": "Cut the C=C; CH₂ leaves as formaldehyde.",
+        "right": true
+       },
+       {
+        "t": "H₃O⁺",
+        "why": "Gives an alcohol."
+       }
+      ]
      }
     }
    ]
@@ -860,7 +1658,25 @@
      "say": [
       "Br on the less substituted C: anti-Markovnikov, so the radical route."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "2-methylpent-2-ene → 3-bromo-2-methylpentane: what was added, where?",
+      "options": [
+       {
+        "t": "Radical substitution, not addition.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Br on the 3° C.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Br on the less substituted C: anti-Markovnikov.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -883,6 +1699,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "HBr",
+        "why": "Br on the 3° C."
+       },
+       {
+        "t": "HBr, ROOR",
+        "why": "Br on the less substituted C: anti-Markovnikov.",
+        "right": true
+       },
+       {
+        "t": "Br₂, hν",
+        "why": "Radical substitution, not addition."
+       }
+      ]
      }
     }
    ]
@@ -899,7 +1733,25 @@
      "say": [
       "Two Br's added anti through the bromonium; on the E alkene that gives (2R,3S) + enantiomer."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "(E)-pent-2-ene → 2,3-dibromopentane: what was added, where?",
+      "options": [
+       {
+        "t": "Allylic bromination.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Adds one Br.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Anti addition through the bromonium.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -922,6 +1774,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "HBr",
+        "why": "Adds one Br."
+       },
+       {
+        "t": "Br₂",
+        "why": "Anti addition through the bromonium.",
+        "right": true
+       },
+       {
+        "t": "NBS",
+        "why": "Allylic bromination."
+       }
+      ]
      }
     }
    ]
@@ -938,7 +1808,25 @@
      "say": [
       "OH on the less substituted C (anti-Markovnikov), and H + OH syn, so CH₃ and OH end up trans."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "1-methylcyclohexene → trans-2-methylcyclohexanol: what was added, where?",
+      "options": [
+       {
+        "t": "Anti-Markovnikov, syn.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       },
+       {
+        "t": "OH on the 3° C.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Two OH's.",
+        "why": "Not this product."
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -961,6 +1849,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "H₃O⁺",
+        "why": "OH on the 3° C."
+       },
+       {
+        "t": "1) BH₃·THF 2) H₂O₂/OH⁻",
+        "why": "Anti-Markovnikov, syn.",
+        "right": true
+       },
+       {
+        "t": "OsO₄",
+        "why": "Two OH's."
+       }
+      ]
      }
     }
    ]
@@ -977,7 +1883,25 @@
      "say": [
       "An epoxide from an alkene in one step, syn: cis stays cis."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "(Z)-pent-2-ene → cis epoxide: what was added, where?",
+      "options": [
+       {
+        "t": "Cuts the C=C.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Syn, one step: cis stays cis.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       },
+       {
+        "t": "Halohydrin.",
+        "why": "Not this product."
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -1000,6 +1924,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "Br₂, H₂O",
+        "why": "Halohydrin."
+       },
+       {
+        "t": "PhCO₃H",
+        "why": "Syn, one step: cis stays cis.",
+        "right": true
+       },
+       {
+        "t": "O₃",
+        "why": "Cuts the C=C."
+       }
+      ]
      }
     }
    ]
@@ -1016,7 +1958,25 @@
      "say": [
       "OH on the 3° C and Br next door, trans: a halohydrin through the bromonium."
      ],
-     "ask": "What was added, where (which carbon), and syn or anti?"
+     "ask": "What was added, where (which carbon), and syn or anti?",
+     "check": {
+      "q": "1-methylcyclopentene → trans-2-bromo-1-methylcyclopentanol: what was added, where?",
+      "options": [
+       {
+        "t": "No such one-pot route.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Allylic Br.",
+        "why": "Not this product."
+       },
+       {
+        "t": "Halohydrin: OH on 3° C, anti.",
+        "why": "That's the pattern the reagent must give.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Check",
@@ -1039,6 +1999,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "Which reagent?",
+      "options": [
+       {
+        "t": "HBr then H₂O",
+        "why": "No such one-pot route."
+       },
+       {
+        "t": "Br₂, H₂O",
+        "why": "Halohydrin: OH on 3° C, anti.",
+        "right": true
+       },
+       {
+        "t": "NBS",
+        "why": "Allylic Br."
+       }
+      ]
      }
     }
    ]
@@ -1073,6 +2051,24 @@
        "smiles": "CC1C(C)=CCC1",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "To 1,5-dimethylcyclopentene without a shift:",
+      "options": [
+       {
+        "t": "H₂SO₄, heat",
+        "why": "The cation hydride-shifts."
+       },
+       {
+        "t": "KOtBu directly",
+        "why": "OH can't leave."
+       },
+       {
+        "t": "TsCl/py, then NaOEt",
+        "why": "No cation, then Zaitsev E2.",
+        "right": true
+       }
+      ]
      }
     },
     {
@@ -1096,6 +2092,24 @@
        "smiles": "CC1=C(C)CCC1",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "To 1,2-dimethylcyclopentene:",
+      "options": [
+       {
+        "t": "TsCl then NaOEt",
+        "why": "No shift."
+       },
+       {
+        "t": "H₂SO₄, heat",
+        "why": "Cation + hydride shift to 3°, then E1.",
+        "right": true
+       },
+       {
+        "t": "HBr",
+        "why": "Gives a bromide."
+       }
+      ]
      }
     },
     {
@@ -1118,6 +2132,24 @@
        "smiles": "CC(CC1)C(C)C1Br",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "HBr/ROOR on 1,5-dimethylcyclopentene: Br goes to",
+      "options": [
+       {
+        "t": "Both ends equally",
+        "why": "Radical stability decides."
+       },
+       {
+        "t": "The CH end (less substituted)",
+        "why": "Radical: 3° radical forms first.",
+        "right": true
+       },
+       {
+        "t": "The 3° C",
+        "why": "That's plain HBr."
+       }
+      ]
      }
     },
     {
@@ -1140,6 +2172,24 @@
        "smiles": "C[C@H](CC[C@@H]1Br)[C@]1(C)Br",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Br₂ on 1,5-dimethylcyclopentene:",
+      "options": [
+       {
+        "t": "Syn from the CH₃ face",
+        "why": "Bromonium forms on the open face, anti."
+       },
+       {
+        "t": "A cation that shifts",
+        "why": "Bridged ion: no shifts."
+       },
+       {
+        "t": "Br⁺ anti to the C5 CH₃; Br⁻ opens at C2",
+        "why": "Anti addition, face set by the CH₃.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -1171,6 +2221,24 @@
        "smiles": "CC(CCCC1)C1(C)Cl",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "HCl on 1,6-dimethylcyclohexene:",
+      "options": [
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "Cl on the 3° C; both diastereomers.",
+        "right": true
+       },
+       {
+        "t": "Anti-Markovnikov; both faces (flat radical)",
+        "why": "Br• adds first to the end that makes the more stable radical, so Br ends on the less substituted C."
+       },
+       {
+        "t": "Anti: one piece on each face",
+        "why": "The bridged ion blocks one face, so the second piece comes from the other side."
+       }
+      ]
      }
     },
     {
@@ -1197,6 +2265,24 @@
        "smiles": "CC(CCCC1)C1=C",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "KOtBu on that chloride, usual rule:",
+      "options": [
+       {
+        "t": "SN2",
+        "why": "3° chloride + bulky base → E2."
+       },
+       {
+        "t": "Zaitsev, always",
+        "why": "Bulky bases favour Hofmann."
+       },
+       {
+        "t": "Hofmann: the less substituted alkene is major",
+        "why": "Bulky base. ⚠️ The key's order matches NaOEt; ask your instructor.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -1229,6 +2315,24 @@
        "smiles": "CC1(CCCC1)I",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "HI on an alkene:",
+      "options": [
+       {
+        "t": "Markovnikov: HI has no radical path",
+        "why": "Only HBr has a peroxide (radical) path.",
+        "right": true
+       },
+       {
+        "t": "Anti-Markovnikov with peroxides",
+        "why": "Only HBr does that."
+       },
+       {
+        "t": "Not regioselective",
+        "why": "Cation stability decides."
+       }
+      ]
      }
     },
     {
@@ -1252,6 +2356,24 @@
        "smiles": "CC(C)C(C)(C)O",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Which additions are stereospecific?",
+      "options": [
+       {
+        "t": "HBr/ROOR",
+        "why": "Flat radical: both faces."
+       },
+       {
+        "t": "Syn or anti ones: BH₃, H₂, peracid, OsO₄, X₂, X₂/H₂O",
+        "why": "The mechanism fixes syn or anti.",
+        "right": true
+       },
+       {
+        "t": "HX and H₃O⁺",
+        "why": "Flat cation: both faces."
+       }
+      ]
      }
     }
    ]
@@ -1268,7 +2390,29 @@
      "say": [
       "Bridged chloronium: no free cation, so no shifts, and the bridge blocks one face."
      ],
-     "ask": "Cation or bridged chloronium?"
+     "ask": "Cation or bridged chloronium?",
+     "check": {
+      "q": "Cl₂/H₂O on 1-methylcyclohexene: what forms first?",
+      "options": [
+       {
+        "t": "A carbocation",
+        "why": "A carbocation forms when H⁺ adds (HX, H₃O⁺) and the + sits on the carbon that holds it best. It is flat and can shift."
+       },
+       {
+        "t": "Nothing: it is concerted",
+        "why": "Concerted means bonds break and form in one step with no intermediate: BH₃, H₂ on a metal, peracids, O₃'s first step, OsO₄."
+       },
+       {
+        "t": "A radical",
+        "why": "A radical forms when light or peroxide splits a weak bond into single-electron pieces (Br• with HBr/ROOR, or X₂ with light)."
+       },
+       {
+        "t": "A bridged halonium ion",
+        "why": "Chloronium: no shifts, one face blocked.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Opening",
@@ -1291,6 +2435,24 @@
        "rank": "major"
       },
       "watch": "Addition"
+     },
+     "check": {
+      "q": "How does it open?",
+      "options": [
+       {
+        "t": "Syn: both pieces on one face",
+        "why": "Concerted additions (BH₃, H₂ on a metal, peracids) put both pieces on the same face."
+       },
+       {
+        "t": "Markovnikov; both faces (flat cation)",
+        "why": "H⁺ goes where it leaves the more stable cation; the nucleophile adds to that flat carbon from either face."
+       },
+       {
+        "t": "OH on the more substituted C, X on the other; anti",
+        "why": "Water at C1 from the back: OH on C1, Cl on C2, trans.",
+        "right": true
+       }
+      ]
      }
     }
    ]
@@ -1307,7 +2469,25 @@
      "say": [
       "1-methylcyclohexene + Br₂/H₂O: water on the 3° C, Br next door, trans."
      ],
-     "ask": "What alkene would give a bromohydrin with OH on C1?"
+     "ask": "What alkene would give a bromohydrin with OH on C1?",
+     "check": {
+      "q": "Which alkene gives a bromohydrin with OH on C1?",
+      "options": [
+       {
+        "t": "Cyclohexene",
+        "why": "No methyl."
+       },
+       {
+        "t": "Methylenecyclohexane",
+        "why": "OH would end on the ring C, but Br on CH₂: wrong product."
+       },
+       {
+        "t": "1-methylcyclohexene + Br₂/H₂O",
+        "why": "Water on the 3° C.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Make that alkene",
@@ -1335,6 +2515,24 @@
        "smiles": "C[C@](CCCC1)([C@H]1Br)O",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Alkane → that alkene:",
+      "options": [
+       {
+        "t": "Br₂/hν, then NaOEt",
+        "why": "3° bromide, then Zaitsev E2.",
+        "right": true
+       },
+       {
+        "t": "H₂SO₄",
+        "why": "Alkanes don't react with acid."
+       },
+       {
+        "t": "Cl₂/hν, then NaOEt",
+        "why": "Cl• gives a mixture."
+       }
+      ]
      }
     }
    ]
@@ -1351,7 +2549,25 @@
      "say": [
       "Ozonolysis of a ring C=C opens the ring: you need 1,2-dimethylcyclopentene."
      ],
-     "ask": "The product is a 7-carbon chain with two C=O. Where did the ring go?"
+     "ask": "The product is a 7-carbon chain with two C=O. Where did the ring go?",
+     "check": {
+      "q": "7-carbon chain with two C=O from a 5-ring?",
+      "options": [
+       {
+        "t": "Ozonolysis of 3,3-dimethylcyclopentene",
+        "why": "Gives a different chain."
+       },
+       {
+        "t": "Oxidise the alcohol",
+        "why": "Gives one ketone, ring kept."
+       },
+       {
+        "t": "Ozonolysis of 1,2-dimethylcyclopentene",
+        "why": "Cutting a ring C=C opens the ring.",
+        "right": true
+       }
+      ]
+     }
     },
     {
      "t": "Make that alkene",
@@ -1377,6 +2593,24 @@
        "smiles": "CC(CCCC(C)=O)=O",
        "rank": "major"
       }
+     },
+     "check": {
+      "q": "Alcohol → 1,2-dimethylcyclopentene:",
+      "options": [
+       {
+        "t": "SOCl₂ then KOtBu",
+        "why": "No shift."
+       },
+       {
+        "t": "H₂SO₄/heat: methyl shift, then E1",
+        "why": "The shift is needed.",
+        "right": true
+       },
+       {
+        "t": "TsCl then NaOEt",
+        "why": "No shift."
+       }
+      ]
      }
     }
    ]
