@@ -12,6 +12,8 @@ p.on('pageerror', (e) => errs.push(e.message));
 await p.goto((process.env.BASE_URL || 'http://localhost:8765/') + '#worksheet'); await p.waitForSelector('#boot', { state: 'detached' });
 await p.waitForFunction(() => document.querySelectorAll('#wsGroups .chip').length === 13, null, { timeout: 15000 }).catch(() => ok(false, 'picker: no 13 question chips'));
 ok(await p.evaluate(() => document.querySelector('main').dataset.app === 'ws' && getComputedStyle(document.querySelector('#editor').closest('section')).display === 'none'), 'tab: #worksheet should open the Worksheet tab with the Draw window hidden');
+ok(await p.evaluate(() => document.querySelector('#wsPrimer').open), 'ch7: warm-up reading open on the first visit');
+await p.click('#wsPrimerDone');
 
 const pick = async (g, part) => {
   await p.click(`#wsGroups [data-g="${g}"]`);
@@ -89,6 +91,18 @@ await p.waitForFunction(() => document.querySelector('#wsTitle').textContent.len
 ok(/Naming/.test(await p.textContent('#wsTitle')) && await p.isVisible('#wsWalk'), 'reload: should come back to Q2 in Walkthrough');
 ok(/Triaged 1 of/.test(await p.textContent('#wsTallyHead')), 'reload: the triage is kept');
 if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/worksheet-desk.png` });
+
+// Ch 8/10: its own warm-up reading (open the first time), its own checklist, an addition mechanism; Ch 7 keeps its place
+await p.click('#wsSheets [data-s="ch8"]');
+ok(await p.evaluate(() => document.querySelector('#wsPrimer').open) && /nucleophile/.test(await p.textContent('#wsPrimerBody')), 'ch8: warm-up reading open on the first visit');
+await p.click('#wsPrimerDone');
+ok(!(await p.evaluate(() => document.querySelector('#wsPrimer').open)), 'ch8: Got it closes the reading');
+ok(await p.locator('#wsTriage .ws-tri').count() === 6 && /Intermediate/.test(await p.textContent('#wsTriage')), 'ch8: six addition checklist rows');
+await pick('Q2', 'Q2h'); await p.click('#wsModes [data-mode="walk"]');
+await p.click('#wsWalk .ws-step[data-i="1"] .ws-show'); await p.click('#wsWalk .ws-step[data-i="1"] .ws-do');
+await p.waitForFunction(() => !document.querySelector('#mechWin').hidden, null, { timeout: 30000 }).catch(() => ok(false, 'ch8 Q2h: the bromonium mechanism did not open'));
+await p.click('#wsSheets [data-s="ch7"]');
+ok(/Naming/.test(await p.textContent('#wsTitle')) && !(await p.evaluate(() => document.querySelector('#wsPrimer').open)), 'ch7: back at Q2, reading stays closed once seen');
 
 // phone width: stacked, no sideways scroll
 await p.setViewportSize({ width: 390, height: 844 });

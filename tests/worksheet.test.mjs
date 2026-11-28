@@ -1,4 +1,4 @@
-// Guided Ch 7 worksheet (data/ch7-worksheet.json), Node only: every button's expected answer (from the key)
+// Study mode worksheets (data/ch7-worksheet.json, data/ch8-10-worksheet.json), Node only: every button's expected answer (from the key)
 // must be what the engine really gives, so the guide never shows a result the app doesn't produce.
 // One line per failure (see "Saving tokens" in docs/mechanisms-plan.md).
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,8 @@ const here = (p) => new URL(p, import.meta.url).pathname;
 OCL.Resources.registerFromNodejs(here('../resources.json'));
 const J = (p) => JSON.parse(readFileSync(here(p)));
 const data = { rules: J('../data/rules.json'), cat: J('../data/reagents.json'), additions: J('../data/additions.json') };
-const ws = J('../data/ch7-worksheet.json'), study = J('../data/study.json'), mech = J('../data/mech-text.json');
+const study = J('../data/study.json'), mech = J('../data/mech-text.json');
+const SHEETS = { ch7: [J('../data/ch7-worksheet.json'), 'Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12,Q13'], ch8: [J('../data/ch8-10-worksheet.json'), 'Q1,Q2,Q3,Q4,Q5,Q6,Q9,Q10,Q11'] };
 const M = OCL.Molecule;
 const idOf = (s) => M.fromSmiles(s).getIDCode();
 const fails = [];
@@ -20,13 +21,13 @@ const fail = (id, msg) => fails.push(`#${id} ${msg}`);
 // structure: ids unique, card ids and glossary terms exist, every action well formed
 const cards = new Set([...study.cards.map((c) => c.id)]);
 const terms = new Set(Object.keys({ ...mech.glossary, ...study.glossary }));
-for (const e of validate(ws, cards, terms)) fail(e.id, e.msg);
-if (groupsOf(ws).map((g) => g.id).join() !== 'Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12,Q13') fail('groups', `got ${groupsOf(ws).map((g) => g.id)}`);
-
 const RANK = { Alk: rankAlkenes, SN1: rankSN1, E1: rankE1 };
 let n = 0;
+for (const [sid, [ws, wantGroups]] of Object.entries(SHEETS)){
+for (const e of validate(ws, cards, terms)) fail(`${sid} ${e.id}`, e.msg);
+if (groupsOf(ws).map((g) => g.id).join() !== wantGroups) fail(`${sid} groups`, `got ${groupsOf(ws).map((g) => g.id)}`);
 for (const p of ws.problems) for (const [i, s] of p.steps.entries()){
-  const d = s.do, id = `${p.id}.${i + 1}`;
+  const d = s.do, id = `${sid} ${p.id}.${i + 1}`;
   if (!d) continue;
   try {
     if (d.kind === 'rx'){
@@ -60,6 +61,7 @@ for (const p of ws.problems) for (const [i, s] of p.steps.entries()){
       for (const w of d.expect.works) if (!works.includes(w)) fail(id, `expected route ${w} to work, got [${works}]`);
     } else if (['newman', 'chair', 'mol'].includes(d.kind)) M.fromSmiles(d.smiles);
   } catch (err){ fail(id, `threw ${String(err && err.message || err).split('\n')[0]}`); }
+}
 }
 
 for (const f of fails) console.log('FAIL ' + f);

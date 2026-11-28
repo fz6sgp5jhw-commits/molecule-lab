@@ -1,7 +1,7 @@
 // Molecule Lab service worker: keeps the whole app on the device so drawing, 3D and
 // the calculated facts work offline. Naming lookups (PubChem, OPSIN) always go to the network.
 // Bump VERSION whenever any file below changes, so phones pick up the new copy.
-const VERSION = 'molecule-lab-v38';
+const VERSION = 'molecule-lab-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ const ASSETS = [
   './study.js',
   './data/study.json',
   './worksheet.js',
-  './data/ch7-worksheet.json',
+  './data/ch7-worksheet.json', './data/ch8-10-worksheet.json',
   './namer.js',
   './reactivity.js',
   './reagents.js',

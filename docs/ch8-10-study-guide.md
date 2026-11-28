@@ -16,6 +16,8 @@ Today the app does **eliminations only**. Every addition or radical step says "n
 
 ---
 
+**Study mode:** the **Study** tab → **Ch 8/10** has every problem below as a guided problem: a two-minute warm-up reading, a triage checklist (electrophile → intermediate → regio → syn/anti → face → product) with ✓ ~ ✗ marks and the *Where I break* tally, then a walkthrough whose ▶ buttons run Predict and open the mechanism beside it.
+
 ## Part 1: The six ideas that solve this whole test
 
 1. **An alkene is a nucleophile.** The π bond's electrons attack an electrophile: H⁺, Br₂, a peracid's O, or BH₃. Ask two questions every time:

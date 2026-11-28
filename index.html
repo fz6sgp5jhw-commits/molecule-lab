@@ -256,6 +256,11 @@
     main[data-app="ws"]:not(.ws-rx):not(.ws-mech) :is(#viewer3d,#line2d,#viewerChair,#newmanBox){height:max(300px,calc(100dvh - var(--hdr,96px) - 210px))}
   }
   .ws-title{margin:6px 0 2px;font:24px/1.1 var(--crt);color:var(--sel)}
+  #wsSheets{margin-bottom:6px}
+  .ws-primer{background:#fff;box-shadow:var(--sunken);padding:6px 10px;margin:0 0 8px}
+  .ws-primer summary{cursor:pointer;font-weight:600}
+  .ws-primer[open] summary{margin-bottom:4px}
+  .ws-primer p{margin:6px 0;font-size:15px;line-height:1.45;max-width:60ch}
   .ws-task{margin:0 0 6px}
   #wsPic{display:flex;align-items:center;gap:6px;background:#fff;box-shadow:var(--sunken);padding:4px;margin:0 0 8px}
   #wsPic svg{flex:1;min-width:0;max-height:150px}
@@ -544,7 +549,7 @@
     <nav class="apptabs" role="tablist" aria-label="Sections">
       <button type="button" class="apptab" role="tab" data-app="mol" aria-selected="true">Molecule</button>
       <button type="button" class="apptab" role="tab" data-app="rx" aria-selected="false">Reactions (SN1/SN2/E1/E2)</button>
-      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Ch 7 Study</button>
+      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Study (Ch 7, Ch 8/10)</button>
       <button type="button" class="studybtn" id="studyBtn" title="Quick cards for SN1/SN2/E1/E2 and Ch 7, plus a glossary">📖 Study sheet</button>
     </nav>
     <div id="net" role="status">You’re offline. Drawing, 3D and the calculated facts still work; naming needs a connection.</div>
@@ -553,8 +558,10 @@
 <main data-app="mol">
   <div class="col">
     <section class="card ws-only" id="wsWin" data-mode="triage">
-      <div class="card-h"><h2>Ch 7 study</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="card-h"><h2 id="wsSheetTitle">Study</h2><span class="wbtns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="card-b">
+        <div class="chips" id="wsSheets" role="group" aria-label="Worksheet"></div>
+        <details class="ws-primer" id="wsPrimer"><summary id="wsPrimerT">Warm-up</summary><div id="wsPrimerBody"></div><button type="button" class="primary" id="wsPrimerDone">Got it: start triage</button></details>
         <div class="chips" id="wsGroups" role="group" aria-label="Question"></div>
         <div class="chips" id="wsParts" role="group" aria-label="Part" hidden></div>
         <h3 class="ws-title" id="wsTitle"></h3>

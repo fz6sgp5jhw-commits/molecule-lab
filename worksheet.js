@@ -85,20 +85,49 @@ export function tally(ws, triage){
   return { rows, done, total: ws.problems.length };
 }
 
+// the worksheets Study mode can show; each keeps its own place, mode and triage
+export const SHEETS = [
+  { id: 'ch7', label: 'Ch 7', file: './data/ch7-worksheet.json' },
+  { id: 'ch8', label: 'Ch 8/10', file: './data/ch8-10-worksheet.json' },
+];
+
 export async function mountWorksheet(hooks){
   const $ = (id) => document.getElementById(id);
-  const ws = await fetch('./data/ch7-worksheet.json').then((r) => r.json());
-  const groups = groupsOf(ws);
+  const all = Object.fromEntries(await Promise.all(SHEETS.map(async (x) => [x.id, await fetch(x.file).then((r) => r.json())])));
   const store = { get(){ try { return JSON.parse(localStorage.getItem('ml-ws') || 'null'); } catch { return null; } },
     set(v){ try { localStorage.setItem('ml-ws', JSON.stringify(v)); } catch {} } };
-  const saved = store.get() || {};
-  const st = { p: ws.problems.find((p) => p.id === saved.p) || ws.problems[0], shown: new Set(saved.shown || []),
-    triage: saved.triage || {}, mode: saved.mode === 'walk' ? 'walk' : 'triage' };
-  const save = () => store.set({ p: st.p.id, shown: [...st.shown], triage: st.triage, mode: st.mode });
+  let saved = store.get() || {};
+  if (saved.p && !saved.sheets) saved = { sheet: 'ch7', sheets: { ch7: saved } }; // before Ch 8/10: one sheet
+  const states = {};
+  for (const x of SHEETS){
+    const w = all[x.id], sv = (saved.sheets || {})[x.id] || {};
+    states[x.id] = { p: w.problems.find((p) => p.id === sv.p) || w.problems[0], shown: new Set(sv.shown || []),
+      triage: sv.triage || {}, mode: sv.mode === 'walk' ? 'walk' : 'triage', primed: !!sv.primed };
+  }
+  let sheet = all[saved.sheet] ? saved.sheet : 'ch7', ws, groups, st;
+  const save = () => store.set({ sheet, sheets: Object.fromEntries(Object.entries(states).map(([k, v]) =>
+    [k, { p: v.p.id, shown: [...v.shown], triage: v.triage, mode: v.mode, primed: v.primed }])) });
   const tri = (id = st.p.id) => (st.triage[id] ||= { notes: [], marks: [] });
-  $('wsIntro').textContent = ws.intro;
-  $('wsRoutine').textContent = ws.routine;
-  $('wsTriIntro').textContent = ws.triageIntro || '';
+  function useSheet(id){
+    sheet = id; ws = all[id]; groups = groupsOf(ws); st = states[id];
+    $('wsIntro').textContent = ws.intro;
+    $('wsRoutine').textContent = ws.routine;
+    $('wsTriIntro').textContent = ws.triageIntro || '';
+    $('wsSheetTitle').textContent = ws.title || 'Study';
+    // the warm-up reading: open until it has been read once on this sheet
+    const pr = ws.primer;
+    $('wsPrimer').hidden = !pr;
+    if (pr){
+      $('wsPrimerT').textContent = pr.title;
+      $('wsPrimerBody').innerHTML = pr.paras.map((x) => `<p>${esc(x)}</p>`).join('');
+      $('wsPrimer').open = !st.primed;
+    }
+    $('wsSheets').innerHTML = SHEETS.map((x) => `<button type="button" class="chip" data-s="${x.id}" aria-pressed="${x.id === id}">${esc(x.label)}</button>`).join('');
+    for (const b of $('wsSheets').children) b.onclick = () => { if (b.dataset.s !== sheet){ useSheet(b.dataset.s); save(); render(); loadProblem(); } };
+  }
+  $('wsPrimer').addEventListener('toggle', () => { if (!$('wsPrimer').open && !st.primed){ st.primed = true; save(); } });
+  $('wsPrimerDone').onclick = () => { $('wsPrimer').open = false; };
+  useSheet(sheet);
 
   function renderPicker(){
     const g = groups.find((x) => x.id === st.p.group);
@@ -243,5 +272,5 @@ export async function mountWorksheet(hooks){
   }
   render();
   if (document.querySelector('main').dataset.app === 'ws') loadProblem();
-  return { go: (id) => go(ws.problems.find((p) => p.id === id)), state: st };
+  return { go: (id) => go(ws.problems.find((p) => p.id === id)), sheet: (id) => { useSheet(id); save(); render(); loadProblem(); }, get state(){ return st; } };
 }

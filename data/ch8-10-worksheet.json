@@ -1,0 +1,1385 @@
+{
+ "_about": "Ch 8/10 worksheet for Study mode (worksheet.js), same shape as ch7-worksheet.json. Answers come from docs/ch8-10-study-guide.md (checked against Peter's key); every rx action's expect is checked against the engine by tests/worksheet.test.mjs.",
+ "title": "Ch 8/10: additions and radicals",
+ "intro": "Triage a problem first, then switch to Walkthrough: every step is listed, Show opens its explanation, and ▶ runs Predict and the mechanism in the Lab beside it.",
+ "routine": "Exam routine: reagent → intermediate (cation / bridged / radical / concerted) → where each piece goes → syn / anti / neither → which face → racemic or one isomer → name it.",
+ "triageIntro": "Triage first, about a minute per problem: write a few words for each step and mark it ✓ sure, ~ guessing or ✗ stuck. Leave a step blank if it doesn't apply. The tally shows which steps break most.",
+ "checklist": [
+  {
+   "t": "Electrophile",
+   "hint": "H⁺? X₂? O? BH₃? radical?"
+  },
+  {
+   "t": "Intermediate",
+   "hint": "cation / bridged / radical / none?"
+  },
+  {
+   "t": "Regio",
+   "hint": "Markovnikov / anti? which C?"
+  },
+  {
+   "t": "Syn / anti",
+   "hint": "syn / anti / neither?"
+  },
+  {
+   "t": "Face",
+   "hint": "which face? racemic / one isomer?"
+  },
+  {
+   "t": "Product",
+   "hint": "name it; O₃: cut and number"
+  }
+ ],
+ "primer": {
+  "title": "Warm-up: two minutes before you start",
+  "paras": [
+   "Every problem on this sheet is the same story: an alkene's π electrons are rich and loosely held, so the alkene is a nucleophile. Something electron-poor comes along (H⁺, Br₂, the O of a peracid, BH₃, or a radical) and the π bond reaches for it.",
+   "So you don't have to remember 20 reactions. You ask one question first: what forms after the first attack? A flat carbocation, a bridged ion, a radical, or nothing at all because everything happens in one step. Almost everything else follows from that answer.",
+   "A carbocation is flat and can rearrange: Markovnikov, both faces, possible shifts. A bridged ion blocks one face: anti, no shifts. A radical goes to the end that makes the more stable radical: anti-Markovnikov with HBr/ROOR. Concerted means syn, and nothing can move.",
+   "Then two small questions: which face is open (look for the big wedged group next door), and is the product racemic or one isomer?",
+   "How to use this session: answer each step in a few words before checking, and mark how sure you are. Guessing first and then checking makes the correction stick (the pretesting effect), and the marks train you to know what you actually know (calibration). You're looking for where it breaks, not trying to be right."
+  ]
+ },
+ "problems": [
+  {
+   "id": "Q1",
+   "group": "Q1",
+   "title": "Epoxide hydrolase: how the diol forms",
+   "task": "Name the intermediate and the mechanism (SN1 or SN2) that opens the epoxide.",
+   "key": "Intermediate = the Asp ester; mechanism D; SN2.",
+   "steps": [
+    {
+     "t": "Who attacks",
+     "say": [
+      "The enzyme's Asp carboxylate (the nucleophile) attacks one epoxide carbon from the back.",
+      "At the same moment Tyr–OH gives its H to the ring O, which leaves as OH."
+     ],
+     "ask": "What is the nucleophile, and which atom of the epoxide does it hit?"
+    },
+    {
+     "t": "SN1 or SN2",
+     "say": [
+      "One step: attack and ring opening are concerted, with inversion at that carbon → SN2.",
+      "The intermediate is the ester on one carbon and OH on the other, trans. Water then hydrolyses the ester and the diol stays trans."
+     ],
+     "ask": "Is there a carbocation, or does it all happen in one step?"
+    },
+    {
+     "t": "See it",
+     "say": [
+      "Same arrows as the enzyme: acid on the ring O, nucleophile at the back. Cis epoxide → trans diol, racemic."
+     ],
+     "ask": "Predict: does a cis epoxide give a cis or a trans diol?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C[C@@H]1O[C@@H]1C",
+      "steps": [
+       {
+        "reagent": "H3O+"
+       }
+      ],
+      "label": "Open a cis epoxide with H₃O⁺ and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@H]([C@@H](C)O)O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2a",
+   "group": "Q2",
+   "title": "Q2a: 3-tBu-cyclohexene (tBu wedged) + peracid",
+   "task": "Major product.",
+   "key": "Epoxide anti to the tBu.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Concerted, no intermediate: the O adds to both carbons at once (syn)."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "The tBu blocks its own face, so the O comes in from the other face: one diastereomer."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC(C)(C)[C@@H]1CCCC=C1",
+      "steps": [
+       {
+        "reagent": "CH3CO3H"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(C)(C)[C@H]1[C@@H]2O[C@@H]2CCC1",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2b",
+   "group": "Q2",
+   "title": "Q2b: 3,4,4-trimethylpent-2-ene + HCl",
+   "task": "Major product.",
+   "key": "3-chloro-2,2,3-trimethylpentane.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Carbocation: H⁺ adds to C2 so the + sits on the 3° C3, next to the tBu."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Cl⁻ adds to the 3° cation (Markovnikov). A methyl shift would only trade one 3° cation for another, so it doesn't happen."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC=C(C)C(C)(C)C",
+      "steps": [
+       {
+        "reagent": "HCl"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCC(C)(C(C)(C)C)Cl",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2c",
+   "group": "Q2",
+   "title": "Q2c: 4a-methyl-octalin + H₂/Pd",
+   "task": "Major product.",
+   "key": "H's anti to the angular CH₃: trans-decalin.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "No intermediate: both H's come from the metal surface on the same face (syn)."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "The angular CH₃ blocks its face, so both H's add from the other face → trans-fused decalin."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C[C@@]12CCCCC1=CCCC2",
+      "steps": [
+       {
+        "reagent": "H2, Pd"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@]1(CCCC2)[C@H]2CCCC1",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2d",
+   "group": "Q2",
+   "title": "Q2d: (E)-1-phenylpropene + HBr",
+   "task": "Major product.",
+   "key": "(1-bromopropyl)benzene, racemic.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Carbocation: H⁺ goes to C2 so the + sits on the benzylic carbon (resonance with the ring)."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Br⁻ adds at the benzylic C. Flat cation → both faces → racemic."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C/C=C/c1ccccc1",
+      "steps": [
+       {
+        "reagent": "HBr"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCC(c1ccccc1)Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2e",
+   "group": "Q2",
+   "title": "Q2e: 2-methylpent-1-ene + HBr, peroxides, heat",
+   "task": "Major product.",
+   "key": "1-bromo-2-methylpentane, racemic.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Radical: peroxide makes Br•, and Br• adds first."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Br• adds to the CH₂ end so the radical is 3°. Br ends on the less substituted C: anti-Markovnikov."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C=C(C)CCC",
+      "steps": [
+       {
+        "reagent": "HBr, ROOR, heat"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCCC(C)CBr",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2f",
+   "group": "Q2",
+   "title": "Q2f: methylcyclohexane + Br₂, light",
+   "task": "Major product.",
+   "key": "1-bromo-1-methylcyclohexane.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Radical substitution, not addition: Br• takes an H."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Br• is selective: it takes the H that leaves the most stable radical, the one 3° H."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1CCCCC1",
+      "steps": [
+       {
+        "reagent": "Br2, hv"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC1(CCCCC1)Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2g",
+   "group": "Q2",
+   "title": "Q2g: 3-ethylpent-2-ene + H₂SO₄ (aq)",
+   "task": "Major product.",
+   "key": "3-ethylpentan-3-ol.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Carbocation: H⁺ to the CH end gives a 3° cation."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Water adds to the 3° C, then loses H⁺: Markovnikov alcohol."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CCC(CC)=CC",
+      "steps": [
+       {
+        "reagent": "H2SO4 (aq)"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCC(CC)(CC)O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2h",
+   "group": "Q2",
+   "title": "Q2h: cyclohexene + Br₂ (no light)",
+   "task": "Major product.",
+   "key": "trans-1,2-dibromocyclohexane, racemic.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Bridged bromonium ion: no carbocation, no shifts."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Br⁻ opens the bridge from the back → anti → trans. Either face first → racemic."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C1=CCCCC1",
+      "steps": [
+       {
+        "reagent": "Br2"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "Br[C@H](CCCC1)[C@@H]1Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2i",
+   "group": "Q2",
+   "title": "Q2i: 6-tBu-1-methylcyclohexene (tBu wedged) + BH₃; H₂O₂/OH⁻",
+   "task": "Major product.",
+   "key": "3-tert-butyl-2-methylcyclohexan-1-ol, OH and new H anti to tBu.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Concerted, no intermediate: B and H add together (syn)."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "B goes to the less substituted C (OH ends there, anti-Markovnikov), from the face away from the tBu."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCC[C@H]1C(C)(C)C",
+      "steps": [
+       {
+        "reagent": "BH3·THF; H2O2/OH-"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@H]([C@@H](CCC1)C(C)(C)C)[C@@H]1O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2j",
+   "group": "Q2",
+   "title": "Q2j: 3-iPr-1-methylcyclopentene (iPr wedged) + Br₂/H₂O",
+   "task": "Major product.",
+   "key": "2-bromo-1-methyl-3-isopropylcyclopentan-1-ol: Br trans to iPr, OH cis.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Bridged bromonium, formed on the face away from the iPr."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "Water opens it at the more substituted C (more δ+), from the other face: OH on C1, Br on C2, anti."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=C[C@H](C(C)C)CC1",
+      "steps": [
+       {
+        "reagent": "Br2, H2O"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(C)[C@H](CC[C@]1(C)O)[C@@H]1Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2k",
+   "group": "Q2",
+   "title": "Q2k: (Z)-pent-2-ene + PhCO₃H",
+   "task": "Major product.",
+   "key": "cis-2-ethyl-3-methyloxirane, racemic.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Concerted, syn: the geometry of the alkene is kept."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "cis alkene → cis epoxide (stereospecific). Achiral reagent → racemic."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC/C=C\\C",
+      "steps": [
+       {
+        "reagent": "PhCO3H"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC[C@@H]1O[C@@H]1C",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2l",
+   "group": "Q2",
+   "title": "Q2l: 1-methylcyclohexene + O₃; DMS",
+   "task": "Major product.",
+   "key": "6-oxoheptanal.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Ozonolysis: cut the C=C, put =O on both ends."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "A ring C=C opens into one chain: C1 becomes the ketone, C2 the aldehyde. Number before and after."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCCC1",
+      "steps": [
+       {
+        "reagent": "O3 then DMS"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(CCCCC=O)=O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2m",
+   "group": "Q2",
+   "title": "Q2m: α-pinene + H₂/Ni",
+   "task": "Major product.",
+   "key": "cis-pinane.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "No intermediate: syn addition from the metal surface."
+     ],
+     "ask": "What forms first: cation, bridged ion, radical, or nothing (concerted)?"
+    },
+    {
+     "t": "Where and which face",
+     "say": [
+      "H₂ adds from the face away from the CMe₂ bridge, so the CH₃ ends up on the bridge's side."
+     ],
+     "ask": "Where does each piece go, and from which face?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CC[C@@H]2C[C@H]1C2(C)C",
+      "steps": [
+       {
+        "reagent": "H2, Ni"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@@H]1[C@@H](C2)C(C)(C)[C@@H]2CC1",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2n",
+   "group": "Q2",
+   "title": "Q2n: 2,3-dimethylpentan-3-ol: H₂SO₄/Δ, then Br₂",
+   "task": "Final product.",
+   "key": "2,3-dibromo-2,3-dimethylpentane, racemic.",
+   "steps": [
+    {
+     "t": "Step by step",
+     "say": [
+      "Step 1 is Ch 7: E1 through a 3° cation gives the tetrasubstituted alkene."
+     ],
+     "ask": "What does each step make? Write the intermediate product of each one."
+    },
+    {
+     "t": "Last step",
+     "say": [
+      "Step 2: bromonium, anti addition. One new stereocentre → racemic."
+     ],
+     "ask": "What does the last reagent do to that product?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CCC(C)(O)C(C)C",
+      "steps": [
+       {
+        "reagent": "H2SO4",
+        "heat": true
+       },
+       {
+        "reagent": "Br2"
+       }
+      ],
+      "label": "Run the whole route",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC[C@](C)(C(C)(C)Br)Br",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2o",
+   "group": "Q2",
+   "title": "Q2o: methylcyclopentane: Br₂/hν → NaOEt → Cl₂/H₂O",
+   "task": "Final product.",
+   "key": "trans-2-chloro-1-methylcyclopentan-1-ol, racemic.",
+   "steps": [
+    {
+     "t": "Step by step",
+     "say": [
+      "Br• takes the 3° H → 3° bromide → E2 (Zaitsev) → 1-methylcyclopentene."
+     ],
+     "ask": "What does each step make? Write the intermediate product of each one."
+    },
+    {
+     "t": "Last step",
+     "say": [
+      "Chloronium, water attacks the 3° C: OH on C1, Cl on C2, trans."
+     ],
+     "ask": "What does the last reagent do to that product?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1CCCC1",
+      "steps": [
+       {
+        "reagent": "Br2, light"
+       },
+       {
+        "reagent": "NaOEt"
+       },
+       {
+        "reagent": "Cl2, H2O"
+       }
+      ],
+      "label": "Run the whole route",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@](CCC1)([C@H]1Cl)O",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2p",
+   "group": "Q2",
+   "title": "Q2p: cyclohexane: Cl₂/hν → NaOEt → O₃; DMS",
+   "task": "Final product.",
+   "key": "hexanedial.",
+   "steps": [
+    {
+     "t": "Step by step",
+     "say": [
+      "One kind of H, so Cl•'s poor selectivity doesn't matter: chlorocyclohexane."
+     ],
+     "ask": "What does each step make? Write the intermediate product of each one."
+    },
+    {
+     "t": "Last step",
+     "say": [
+      "E2 gives cyclohexene; ozonolysis opens the ring into a chain with two CHO ends."
+     ],
+     "ask": "What does the last reagent do to that product?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C1CCCCC1",
+      "steps": [
+       {
+        "reagent": "Cl2, light"
+       },
+       {
+        "reagent": "NaOEt"
+       },
+       {
+        "reagent": "O3 then DMS"
+       }
+      ],
+      "label": "Run the whole route",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "O=CCCCCC=O",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q2q",
+   "group": "Q2",
+   "title": "Q2q: 1-isopropylcyclohexene: BH₃; H₂O₂/HO⁻ → TsCl/py → NaOEt",
+   "task": "Final product.",
+   "key": "3-isopropylcyclohexene (non-Zaitsev).",
+   "steps": [
+    {
+     "t": "Step by step",
+     "say": [
+      "Hydroboration: syn, anti-Markovnikov → trans-2-isopropylcyclohexanol. TsCl keeps that configuration."
+     ],
+     "ask": "What does each step make? Write the intermediate product of each one."
+    },
+    {
+     "t": "Last step",
+     "say": [
+      "E2 needs OTs axial; then iPr is axial too, so C2 has no axial H. The H must come from C6 → the non-Zaitsev alkene."
+     ],
+     "ask": "What does the last reagent do to that product?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC(C)C1=CCCCC1",
+      "steps": [
+       {
+        "reagent": "BH3·THF; H2O2/OH-"
+       },
+       {
+        "reagent": "TsCl"
+       },
+       {
+        "reagent": "NaOEt"
+       }
+      ],
+      "label": "Run the whole route",
+      "expect": {
+       "pw": "E2",
+       "smiles": "CC(C)[C@@H]1C=CCCC1",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3a",
+   "group": "Q3",
+   "title": "Q3a: 1-methylcyclopentene → 1-bromo-1-methylcyclopentane",
+   "task": "Pick the reagent(s).",
+   "key": "HBr",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "Br on the more substituted C: Markovnikov, through the 3° cation."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: HBr."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCC1",
+      "steps": [
+       {
+        "reagent": "HBr"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC1(CCCC1)Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3b",
+   "group": "Q3",
+   "title": "Q3b: 2-ethylbut-1-ene → pentan-3-one",
+   "task": "Pick the reagent(s).",
+   "key": "1) O₃ 2) DMS (or Zn)",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "The C=C is cut: the CH₂ end leaves as formaldehyde and the other end becomes the ketone."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: 1) O₃ 2) DMS (or Zn)."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C=C(CC)CC",
+      "steps": [
+       {
+        "reagent": "O3 then DMS"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCC(CC)=O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3c",
+   "group": "Q3",
+   "title": "Q3c: 2-methylpent-2-ene → 3-bromo-2-methylpentane",
+   "task": "Pick the reagent(s).",
+   "key": "HBr, ROOR",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "Br on the less substituted C: anti-Markovnikov, so the radical route."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: HBr, ROOR."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CCC=C(C)C",
+      "steps": [
+       {
+        "reagent": "HBr, ROOR"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CCC(C(C)C)Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3d",
+   "group": "Q3",
+   "title": "Q3d: (E)-pent-2-ene → 2,3-dibromopentane",
+   "task": "Pick the reagent(s).",
+   "key": "Br₂",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "Two Br's added anti through the bromonium; on the E alkene that gives (2R,3S) + enantiomer."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: Br₂."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC/C=C/C",
+      "steps": [
+       {
+        "reagent": "Br2"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC[C@H]([C@H](C)Br)Br",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3e",
+   "group": "Q3",
+   "title": "Q3e: 1-methylcyclohexene → trans-2-methylcyclohexanol",
+   "task": "Pick the reagent(s).",
+   "key": "1) BH₃·THF 2) H₂O₂/OH⁻",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "OH on the less substituted C (anti-Markovnikov), and H + OH syn, so CH₃ and OH end up trans."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: 1) BH₃·THF 2) H₂O₂/OH⁻."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCCC1",
+      "steps": [
+       {
+        "reagent": "BH3·THF; H2O2/OH-"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@@H](CCCC1)[C@H]1O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3f",
+   "group": "Q3",
+   "title": "Q3f: (Z)-pent-2-ene → cis-2-ethyl-3-methyloxirane",
+   "task": "Pick the reagent(s).",
+   "key": "PhCO₃H (any peroxy acid, e.g. mCPBA)",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "An epoxide from an alkene in one step, syn: cis stays cis."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: PhCO₃H (any peroxy acid, e.g. mCPBA)."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC/C=C\\C",
+      "steps": [
+       {
+        "reagent": "PhCO3H"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC[C@@H]1O[C@@H]1C",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q3g",
+   "group": "Q3",
+   "title": "Q3g: 1-methylcyclopentene → trans-2-bromo-1-methylcyclopentanol",
+   "task": "Pick the reagent(s).",
+   "key": "Br₂, H₂O",
+   "steps": [
+    {
+     "t": "Read the product",
+     "say": [
+      "OH on the 3° C and Br next door, trans: a halohydrin through the bromonium."
+     ],
+     "ask": "What was added, where (which carbon), and syn or anti?"
+    },
+    {
+     "t": "Check",
+     "say": [
+      "Answer: Br₂, H₂O."
+     ],
+     "ask": "Which reagent does exactly that?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCC1",
+      "steps": [
+       {
+        "reagent": "Br2, H2O"
+       }
+      ],
+      "label": "Try that reagent",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@](CCC1)([C@H]1Br)O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "group": "Q4",
+   "title": "Reaction map from 2,3-dimethylcyclopentanol",
+   "task": "Pick the most efficient reagent for each arrow.",
+   "key": "Top: I (TsCl/py), F (NaOEt); from 1,5-dimethylcyclopentene: C (Br₂), G (HBr/ROOR), A (HBr). Bottom arrow (not lettered in the key): D, H₂SO₄/heat.",
+   "steps": [
+    {
+     "t": "No cation wanted",
+     "say": [
+      "No: a cation would hydride-shift to the 3° C. So make a leaving group without a cation (TsCl/py), then E2 with NaOEt (Zaitsev)."
+     ],
+     "ask": "To get 1,5-dimethylcyclopentene, do you want a carbocation?",
+     "do": {
+      "kind": "rx",
+      "smiles": "OC1CCC(C)C1C",
+      "steps": [
+       {
+        "reagent": "TsCl"
+       },
+       {
+        "reagent": "NaOEt"
+       }
+      ],
+      "label": "Run TsCl → NaOEt",
+      "expect": {
+       "pw": "E2",
+       "smiles": "CC1C(C)=CCC1",
+       "rank": "major"
+      }
+     }
+    },
+    {
+     "t": "Cation wanted",
+     "say": [
+      "It has to hydride-shift to the 3° C first, so use acid and heat (E1)."
+     ],
+     "ask": "To get 1,2-dimethylcyclopentene, what has to happen to the cation?",
+     "do": {
+      "kind": "rx",
+      "smiles": "OC1CCC(C)C1C",
+      "steps": [
+       {
+        "reagent": "H2SO4",
+        "heat": true
+       }
+      ],
+      "label": "Run H₂SO₄, heat",
+      "expect": {
+       "pw": "E1",
+       "smiles": "CC1=C(C)CCC1",
+       "rank": "major"
+      }
+     }
+    },
+    {
+     "t": "HBr two ways",
+     "say": [
+      "HBr: Br on the 3° C (cation). HBr/ROOR: Br on the CH end (radical)."
+     ],
+     "ask": "Where does Br go with HBr, and with HBr/ROOR?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCC1C",
+      "steps": [
+       {
+        "reagent": "HBr, ROOR"
+       }
+      ],
+      "label": "HBr, ROOR on 1,5-dimethylcyclopentene",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(CC1)C(C)C1Br",
+       "rank": "major"
+      }
+     }
+    },
+    {
+     "t": "Br₂",
+     "say": [
+      "Br⁺ forms anti to the C5 CH₃; Br⁻ opens at C2, away from the CH₃: the printed isomer."
+     ],
+     "ask": "Which face does Br⁺ take, and where does Br⁻ open it?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCC[C@H]1C",
+      "steps": [
+       {
+        "reagent": "Br2"
+       }
+      ],
+      "label": "Br₂ on 1,5-dimethylcyclopentene",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@H](CC[C@@H]1Br)[C@]1(C)Br",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "group": "Q5",
+   "title": "Road map with yields: 1,6-dimethylcyclohexene",
+   "task": "HCl, then KOtBu. Match the products to the yields.",
+   "key": "Step 1: 1-chloro-1,2-dimethylcyclohexane (87 %). Step 2: 60 % 1,2-dimethylcyclohexene, 25 % 1,6-dimethylcyclohexene, 15 % exocyclic.",
+   "steps": [
+    {
+     "t": "Step 1",
+     "say": [
+      "Markovnikov, on the 3° C. The cation is flat, so both diastereomers form."
+     ],
+     "ask": "Where does Cl go?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCCC1C",
+      "steps": [
+       {
+        "reagent": "HCl"
+       }
+      ],
+      "label": "Run HCl",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(CCCC1)C1(C)Cl",
+       "rank": "major"
+      }
+     }
+    },
+    {
+     "t": "Step 2",
+     "say": [
+      "⚠️ Usual rule: a bulky base gives mostly Hofmann (exocyclic). The app predicts that. The key's order (tetrasubstituted 60 %) is what NaOEt gives. Ask your instructor.",
+      "Never invent percentages: match the given yields to the order your course uses."
+     ],
+     "ask": "KOtBu is bulky. Which alkene should be major by the usual rule?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCCC1C",
+      "steps": [
+       {
+        "reagent": "HCl"
+       },
+       {
+        "reagent": "KOtBu"
+       }
+      ],
+      "label": "Run HCl → KOtBu",
+      "expect": {
+       "pw": "E2",
+       "smiles": "CC(CCCC1)C1=C",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "group": "Q6",
+   "title": "Q6–8: Markovnikov, anti-Markovnikov, stereospecific",
+   "task": "Pick all that apply.",
+   "key": "Q6 A, D, F; Q7 B, C; Q8 B, C, F.",
+   "steps": [
+    {
+     "t": "Sort by intermediate",
+     "say": [
+      "Cation (HX, H₃O⁺, conc. H₂SO₄) → Markovnikov. Radical (HBr/ROOR) and BH₃ → anti-Markovnikov. O₃ cuts the C=C: neither.",
+      "HI has no radical path, so HI is always Markovnikov."
+     ],
+     "ask": "For each option: cation, radical, concerted or cleavage?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C=C1CCCC1",
+      "steps": [
+       {
+        "reagent": "HI"
+       }
+      ],
+      "label": "Option D: methylenecyclopentane + HI",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC1(CCCC1)I",
+       "rank": "major"
+      }
+     }
+    },
+    {
+     "t": "Stereospecific",
+     "say": [
+      "Syn: BH₃, H₂, peracid, OsO₄. Anti: X₂, X₂/H₂O. Cation and radical additions are not stereospecific.",
+      "Option A even methyl-shifts: a cation, so Markovnikov but not stereospecific."
+     ],
+     "ask": "Which mechanisms fix syn or anti?",
+     "do": {
+      "kind": "rx",
+      "smiles": "C=CC(C)(C)C",
+      "steps": [
+       {
+        "reagent": "H2SO4 (aq)"
+       }
+      ],
+      "label": "Option A: 3,3-dimethylbut-1-ene + acid",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(C)C(C)(C)O",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q9",
+   "group": "Q9",
+   "title": "Cl₂/H₂O on 1-methylcyclohexene: which mechanism?",
+   "task": "Pick the mechanism.",
+   "key": "E.",
+   "steps": [
+    {
+     "t": "Intermediate",
+     "say": [
+      "Bridged chloronium: no free cation, so no shifts, and the bridge blocks one face."
+     ],
+     "ask": "Cation or bridged chloronium?"
+    },
+    {
+     "t": "Opening",
+     "say": [
+      "At the more substituted C (more δ+), from the back → OH on C1, Cl on C2, trans."
+     ],
+     "ask": "Where does water attack, and from which side?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1=CCCCC1",
+      "steps": [
+       {
+        "reagent": "Cl2, H2O"
+       }
+      ],
+      "label": "Predict and watch",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@](CCCC1)([C@H]1Cl)O",
+       "rank": "major"
+      },
+      "watch": "Addition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "group": "Q10",
+   "title": "Methylcyclohexane → trans-2-bromo-1-methylcyclohexanol",
+   "task": "Reagents for each step.",
+   "key": "Br₂/hν; NaOEt/EtOH; Br₂/H₂O.",
+   "steps": [
+    {
+     "t": "Work backwards",
+     "say": [
+      "1-methylcyclohexene + Br₂/H₂O: water on the 3° C, Br next door, trans."
+     ],
+     "ask": "What alkene would give a bromohydrin with OH on C1?"
+    },
+    {
+     "t": "Make that alkene",
+     "say": [
+      "Br₂/hν puts Br on the 3° C; NaOEt does E2 (Zaitsev) to the trisubstituted alkene."
+     ],
+     "ask": "How do you get from an alkane to that alkene?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1CCCCC1",
+      "steps": [
+       {
+        "reagent": "Br2, light"
+       },
+       {
+        "reagent": "NaOEt"
+       },
+       {
+        "reagent": "Br2, H2O"
+       }
+      ],
+      "label": "Run all three steps",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "C[C@](CCCC1)([C@H]1Br)O",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "group": "Q11",
+   "title": "2,2-dimethylcyclopentan-1-ol → heptane-2,6-dione",
+   "task": "Reagents for each step.",
+   "key": "H₂SO₄ (cat)/Δ; then O₃, DMS.",
+   "steps": [
+    {
+     "t": "Count carbons",
+     "say": [
+      "Ozonolysis of a ring C=C opens the ring: you need 1,2-dimethylcyclopentene."
+     ],
+     "ask": "The product is a 7-carbon chain with two C=O. Where did the ring go?"
+    },
+    {
+     "t": "Make that alkene",
+     "say": [
+      "Acid and heat: 2° cation, methyl shift to 3°, then E1 gives the tetrasubstituted alkene."
+     ],
+     "ask": "How do you move a methyl to get it?",
+     "do": {
+      "kind": "rx",
+      "smiles": "CC1(C)CCCC1O",
+      "steps": [
+       {
+        "reagent": "H2SO4",
+        "heat": true
+       },
+       {
+        "reagent": "O3 then DMS"
+       }
+      ],
+      "label": "Run both steps",
+      "expect": {
+       "pw": "Addition",
+       "smiles": "CC(CCCC(C)=O)=O",
+       "rank": "major"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
