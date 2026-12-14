@@ -66,6 +66,26 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), '390 px with the stereo card: no sideways scroll');
   await page.setViewportSize({ width: 1280, height: 900 });
+  // hydroboration: the product is drawn with wedges and hashes and says which groups share a face; the mechanism no longer hides the intermediate
+  await page.fill('#nameInput', 'CC1=CCCCC1');
+  await page.click('#nameBtn');
+  await page.waitForTimeout(500);
+  await page.fill('#rxReagentInput', 'hydroboration'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxPredict');
+  await page.waitForFunction(() => /same face/.test(document.querySelector('#rxCards').textContent), null, { timeout: 20000 });
+  const hb = (await text('#rxCards .rx-card')).replace(/\s+/g, ' ');
+  ok(/CH₃ is (wedged|hashed)/.test(hb) && /new H and new OH are (wedged|hashed)/.test(hb) && /syn addition/.test(hb), `hydroboration card: caption names the faces (${hb.slice(hb.indexOf('CH₃'), hb.indexOf('CH₃') + 120)})`);
+  ok(/One enantiomer is drawn/.test(hb), 'hydroboration card: says one enantiomer is drawn (racemic)');
+  const drawn = await page.$$eval('#rxCards .rx-draw.face svg', (s) => s.map((x) => ({ red: /rgb\(255,0,0\)/.test(x.outerHTML), wedges: x.querySelectorAll('polygon, path').length, hs: [...x.querySelectorAll('text')].filter((t) => t.textContent === 'H').length })));
+  ok(drawn.length === 1 && drawn[0].red && drawn[0].hs >= 2, `hydroboration card: the drawing has the new groups in red and an explicit H (${JSON.stringify(drawn)})`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), '390 px with the face drawing: no sideways scroll');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // an addition that isn't drawn this way keeps the plain drawing
+  await page.fill('#rxReagentInput', 'HBr'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxPredict');
+  await page.waitForFunction(() => /Markovnikov product|1-bromo-1-methylcyclohexane/.test(document.querySelector('#rxCards').textContent), null, { timeout: 20000 });
+  ok((await page.$$('#rxCards .rx-draw.face')).length === 0, 'HBr card: no face drawing (only hydroboration so far)');
   // S3: radical bromination of an alkane, and the radical ranking
   await page.fill('#nameInput', 'CC1CCCCC1');
   await page.click('#nameBtn');

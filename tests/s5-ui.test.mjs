@@ -57,7 +57,7 @@ try {
   ok(/radical/.test(cells[6][1]) && cells[6][2] === 'n/a' && /3-bromoprop-1-ene/.test(cells[6][5]), `classify: NBS allylic, Markovnikov n/a (${cells[6]})`);
 
   // Study sheet: the Ch 8/10 cards and the summary card; Try it on hydroboration lights the Addition lamp
-  await page.click('#studyBtn');
+  await page.evaluate(() => document.getElementById('studyBtn').click());   // the button is hidden since T8; the sheet's engine-backed cards are still checked
   await page.waitForFunction(() => document.querySelectorAll('#studyCards .st-card').length > 0);
   const titles = await page.$$eval('#studyCards h3', (hs) => hs.map((h) => h.textContent));
   for (const t of ['Electrophilic addition: HX, H₃O⁺', 'Halogenation and halohydrins', 'Hydroboration–oxidation', 'Catalytic hydrogenation', 'Epoxidation and epoxide opening', 'Ozonolysis', 'Radical halogenation', 'Radical HBr addition', 'Syn dihydroxylation', 'Oxymercuration–demercuration', 'Allylic bromination (NBS)', 'Additions at a glance']) ok(titles.includes(t), `study: card "${t}"`);

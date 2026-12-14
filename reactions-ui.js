@@ -8,6 +8,7 @@ import { analyse, cationPathways, buildProduct, LG_LABEL } from './reactivity.js
 import { findReagent, matchMolecule, guessBox, notSNEReason, entryFromMolecule, findSolvent, parseSequence, parseStep } from './reagents.js';
 import { plan as planRoutes } from './planner.js';
 import { classify } from './classify.js';
+import { faceDrawing } from './facedraw.js';
 import { predict, runSequence, rankSN1, rankSN2, rankE1, rankAlkenes, rankRadicals, PATHWAYS, LAMPS } from './predict.js';
 import { mountGrid } from './pathway-grid-ui.js';
 import { TEMPLATES, PRELUDES, ACTIVATION, ADD_TEMPLATES } from './mech-templates.js';
@@ -83,6 +84,13 @@ export async function mountReactions(app){
     let svg = '';
     try { svg = c.toSVG(w, h, 'rx' + Math.random().toString(36).slice(2, 8), { autoCrop: true, autoCropMargin: 10, strokeWidth: 1.2, suppressChiralText: true, suppressESR: true }); } catch {}
     return svg.replace(/ width="[^"]*" height="[^"]*"/, '');
+  }
+  // Additions whose product is drawn with wedges and hashes on the former C=C carbons (read from the 3D product; see facedraw.js)
+  const FACE_DRAW = new Set(['hydroboration']);
+  function faceDraw(p, pw){
+    const a = st.res && st.res.addition, out = st.res && st.res.pathways && st.res.pathways.Addition;
+    if (pw !== 'Addition' || !a || !FACE_DRAW.has(a.template) || !p.p3 || !out || !out.alkene) return null;
+    try { return faceDrawing(OCL, p, out.alkene); } catch (e) { console.warn('face drawing', e); return null; }
   }
   function stereoLabels(m){
     const c = m.getCompactCopy();
@@ -422,7 +430,7 @@ export async function mountReactions(app){
     catch (e) { console.error(e); setMsg('Something went wrong in the prediction: ' + e.message, 'bad'); return; }
     $('rxStale').hidden = true; closeMech();
     st.res = res;
-    st.rx = { reagent: st.reagent, solvent: st.solvent };
+    st.rx = { reagent: st.reagent, solvent: st.solvent, heat: st.heat, site: st.sites.length > 1 ? st.site : undefined };
     st.resAn = st.an; // the mechanism viewer keeps using this substrate even after a product is loaded
     st.scene = [];
     renderResult(res);
@@ -516,7 +524,7 @@ export async function mountReactions(app){
       st.res = null; return;
     }
     if (!s.an) s.an = analyse(OCL, s.input);
-    st.res = s.res; st.rx = { reagent: ch.steps[k].reagent, solvent: ch.steps[k].solvent }; st.resAn = s.an;
+    st.res = s.res; st.rx = { reagent: ch.steps[k].reagent, solvent: ch.steps[k].solvent, heat: ch.steps[k].heat, site: k === 0 && st.sites.length > 1 ? st.site : undefined }; st.resAn = s.an;
     renderResult(s.res);
     if (s.stop && !s.res.notCovered) $('rxNotes').insertAdjacentHTML('afterbegin', `<div class="badge bad"><span>${esc(texts.sequence.stopped + ' ' + reason(s.stop))}</span></div>`);
     else if (s.stop) $('rxNotes').insertAdjacentHTML('afterbegin', `<div class="badge bad"><span>${esc(texts.sequence.stopped)}</span></div>`);
@@ -665,6 +673,7 @@ export async function mountReactions(app){
     div.dataset.idcode = p.idcode;
     const out = st.res && st.res.pathways[pw];
     const lab = stereoLabels(p.mol);
+    const fd = faceDraw(p, pw);
     const stereoTxt = [];
     if (lab.rs.length) stereoTxt.push('R/S: ' + lab.rs.join(', '));
     if (lab.ez.length) stereoTxt.push('E/Z: ' + lab.ez.join(', '));
@@ -676,7 +685,8 @@ export async function mountReactions(app){
     if (!stereoTxt.length) stereoTxt.push('none');
     div.innerHTML = `
       <div class="rx-cardh"><b>${esc(pw === 'activation' ? 'Step 1 product' : pw)}</b><span class="rx-rank ${esc(p.rank)}">${esc(p.rank || '')}</span></div>
-      <div class="rx-draw">${svgOf(p.mol)}</div>
+      <div class="rx-draw${fd ? ' face' : ''}">${fd ? svgOf(fd.mol) : svgOf(p.mol)}</div>
+      ${fd ? `<div class="note rx-facenote">${esc(fd.text)}${p.stereo === 'racemic' ? ' (One enantiomer is drawn; the other forms equally.)' : ''}</div>` : ''}
       <div class="rx-nameline"></div>
       <dl class="rx-dl">
         <dt>Stereo</dt><dd>${esc(stereoTxt.join('; '))}</dd>
@@ -684,9 +694,10 @@ export async function mountReactions(app){
         ${p.via ? `<dt>Via</dt><dd>${esc(p.via)}</dd>` : ''}
       </dl>
       ${extra ? `<div class="note">${esc(extra)}</div>` : ''}
-      <div class="row"><button type="button" class="rx-load">Load into editor</button><button type="button" class="rx-3d">${esc(texts.ui.view3d)}</button>${(out || pw === 'activation') && !inMech && (pw !== 'Addition' || addTemplate()) ? '<button type="button" class="rx-watch">▶ Watch</button>' : ''}</div>`;
+      <div class="row"><button type="button" class="rx-load">Load into editor</button><button type="button" class="rx-3d">${esc(texts.ui.view3d)}</button>${(out || pw === 'activation') && !inMech && (pw !== 'Addition' || addTemplate()) ? '<button type="button" class="rx-watch">▶ Watch</button>' : ''}${epButton(pw, out, inMech)}</div>`;
     nameLine(p.mol, div.querySelector('.rx-nameline'));
     const w = div.querySelector('.rx-watch'); if (w) w.onclick = () => (pw === 'activation' ? openActivation(p) : openPathway(pw, p));
+    const e3 = div.querySelector('.rx-ep:not([disabled])'); if (e3) e3.onclick = () => openEpisode(pw, p);
     div.querySelector('.rx-load').onclick = () => { st.keepOut = true; app.loadMolecule(p.mol.getCompactCopy()); $('editor').scrollIntoView({ behavior: smooth(), block: 'center' }); };
     // add this product to the Viewer's 3D scene, next to the substrate
     div.querySelector('.rx-3d').onclick = () => {
@@ -791,8 +802,92 @@ export async function mountReactions(app){
   }
 
   // ---------- mechanism ----------
-  function closeMech(){ if (st.mech){ st.mech.close(); st.mech = null; } $('mechWin').hidden = true; }
+  function closeMech(){ if (st.mech){ st.mech.close(); st.mech = null; } stopEpisode(); $('mechWin').hidden = true; }
   $('mechClose').onclick = closeMech;
+
+  // ---------- ▶ 3D: the 3D episode of one result card (episode-core.js builds it; episode-player.js plays it) ----------
+  // Same window as ▶ Watch (#mechWin), so it fits the 3-column layout and a phone. Building takes seconds to tens of seconds, so it runs in a
+  // module Web Worker (episode-worker.js): the page stays live, shows what the builder is doing, and Cancel stops the worker.
+  // Additions (Ch 8/10): hydroboration–oxidation has a 3D episode (episode-addition.js); the others show the button disabled, with a tooltip.
+  const EPISODE_ADDITIONS = new Set(['hydroboration']);
+  function epButton(pw, out, inMech){
+    if (inMech) return '';
+    if (pw === 'Addition'){
+      const a = st.res && st.res.addition;
+      return a && EPISODE_ADDITIONS.has(a.template) ? '<button type="button" class="rx-ep" title="Watch this reaction as a 3D episode">▶ 3D</button>'
+        : '<button type="button" class="rx-ep" disabled title="3D for this addition comes later (hydroboration–oxidation has one)">▶ 3D</button>';
+    }
+    if (!out || !['SN1', 'SN2', 'E1', 'E2'].includes(pw)) return '';
+    return '<button type="button" class="rx-ep" title="Watch this reaction as a 3D episode">▶ 3D</button>';
+  }
+  // what the builder needs for the card on screen: the substrate, the earlier steps of a chain, this step's reagent, and which product
+  function episodeRequest(pw, p){
+    const chainOn = st.steps.length > 1 && st.chain;
+    const k = chainOn ? st.chainView : 0;
+    const steps = chainOn ? st.chain.steps.slice(0, k + 1) : [{ reagent: st.rx.reagent, solvent: st.rx.solvent, heat: st.rx.heat }];
+    for (const x of steps) if (!x.reagent || x.reagent.id === 'custom' || !x.reagent.names) return { error: 'A drawn or estimated reagent has no 3D episode yet: pick the reagent from the list or type its name.' };
+    const mk = (x, j) => ({ reagent: x.reagent.names[0], solvent: x.solvent || undefined, heat: !!x.heat, site: chainOn ? (j === 0 && st.sites.length > 1 ? st.site : undefined) : st.rx.site });
+    const all = steps.map(mk);
+    const last = all[all.length - 1];
+    return { smiles: st.mol.toIsomericSmiles(), reagent: last.reagent, opts: { solvent: last.solvent, heat: last.heat, site: last.site, before: all.slice(0, -1), picks: [...st.picks], product: { pw, idcode: p.idcode } } };
+  }
+  function stopEpisode(){
+    const e = st.ep;
+    if (!e) return;
+    if (e.worker) e.worker.terminate();
+    if (e.player) e.player.destroy();
+    e.dead = true; st.ep = null;
+  }
+  function openEpisode(pw, p){
+    if (!st.res || !st.rx || !st.mol) return;
+    const req = episodeRequest(pw, p);
+    closeMech();
+    const win = $('mechWin'), mount = $('mechMount');
+    $('mechTitle').textContent = `${pw} in 3D`;
+    win.hidden = false;
+    win.scrollIntoView({ behavior: smooth(), block: 'start' });
+    if (req.error){ mount.innerHTML = `<div class="msg warn">${esc(req.error)}</div>`; return; }
+    const job = { dead: false, worker: null, player: null };
+    st.ep = job;
+    // a new build starts: the "ready" mark left by the last player must go, or a page waiting for it would see the old one
+    delete mount.dataset.epReady;
+    mount.innerHTML = `<div class="ep-loading" role="status" aria-live="polite"><b>Building 3D…</b> <span class="ep-step">Starting</span><div class="ep-bar"><i></i></div><p class="note">This takes a few seconds to a minute: it tries many 3D shapes. You can keep using the page.</p><button type="button" class="ep-cancel">Cancel</button></div>`;
+    mount.querySelector('.ep-cancel').onclick = () => closeMech();
+    const progress = (t) => { const el = mount.querySelector('.ep-step'); if (el && !job.dead) el.textContent = t; };
+    const done = async (episode) => {
+      if (job.dead) return;
+      job.worker = null;
+      try {
+        const { mountEpisode } = await import('./episode-player.js');
+        if (job.dead) return;
+        mount.innerHTML = '<div class="ep-host" id="epHost"></div>';
+        job.player = await mountEpisode(mount.querySelector('#epHost'), episode, {});
+        const key = episode.frames.findIndex((f) => f.key);
+        mount.dataset.epKey = String(key + 1);
+        mount.dataset.epReady = '1';
+      } catch (e){ console.error(e); mount.innerHTML = `<div class="msg bad">The 3D player failed: ${esc(e.message)}</div>`; }
+    };
+    const fail = (m) => { if (job.dead) return; job.worker = null; mount.innerHTML = m.type === 'unsupported' ? `<div class="msg warn"><b>No 3D episode for this one.</b> ${esc(m.message)}</div>` : `<div class="msg bad">The 3D build failed: ${esc(m.message)}</div>`; };
+    const msgOf = (m) => (m.type === 'progress' ? progress(m.text) : m.type === 'done' ? done(m.episode) : fail(m));
+    let worker = null;
+    try { worker = new Worker(new URL('./episode-worker.js', import.meta.url), { type: 'module' }); } catch (e){ worker = null; }
+    if (worker){
+      job.worker = worker;
+      worker.onmessage = (e) => msgOf(e.data);
+      worker.onerror = (e) => fail({ type: 'error', message: e.message || 'the worker could not start' });
+      worker.postMessage({ type: 'build', smiles: req.smiles, reagent: req.reagent, opts: req.opts });
+    } else {
+      // no module workers here: build on the page after letting the loading state paint (the page is busy while it works)
+      setTimeout(async () => {
+        if (job.dead) return;
+        try {
+          const core = await import('./episode-core.js');
+          const episode = await core.buildEpisode(OCL, { ...data, texts }, req.smiles, req.reagent, { ...req.opts, onProgress: progress });
+          done(episode);
+        } catch (e){ fail(e instanceof Error && e.constructor.name === 'Unsupported' ? { type: 'unsupported', message: e.message } : { type: 'error', message: e.message }); }
+      }, 60);
+    }
+  }
   // pw's mechanism for one product (default: its first, i.e. the major one). Several products of one
   // pathway (SN1 with/without a shift, E2 Zaitsev/Hofmann) each get a Watch button, so each can be followed.
   function openPathway(pw, chosen, seq){
@@ -948,7 +1043,7 @@ export async function mountReactions(app){
       tokens.c0 = Math.max(1, Math.min(4, (p.radicalClass ?? 1) + 1)); vars.radical = RAD_CLS[p.radicalClass ?? 1];
     } else if (tpl === 'hydroboration'){
       roles.a = p.regio ?? x; roles.b = other(roles.a); roles.ca = roles.a;
-      virt.e = { atom: 'BH₂' }; virt.ex = { atom: 'H' };
+      virt.e = { atom: 'BH₂' }; virt.ex = { atom: 'H' }; virt.e2 = { atom: 'O' }; virt.e3 = { atom: 'OH' };
     } else if (tpl === 'hydrogenation' || tpl === 'epoxidation' || tpl === 'ozonolysis'){
       roles.a = x; roles.b = y; roles.ca = x;
       if (tpl === 'hydrogenation'){ virt.e = { atom: 'H' }; virt.ex = { atom: 'H' }; tokens.cat = 'metal surface'; }
@@ -1079,6 +1174,7 @@ export async function mountReactions(app){
   // Draw window (left column), so it stays visible beside the reaction. Moving it keeps the 3D canvas.
   const viewerHome = $('viewerWin').parentElement;
   function setApp(tab, remember = true){
+    if (tab === 'ws') tab = 'mol';   // the Study tab is retired (T8, 2026-12-12): old links and saved tabs open Molecule
     if (tab === 'rx') $('editor').closest('section').after($('viewerWin'));
     else viewerHome.prepend($('viewerWin'));
     document.querySelector('main').dataset.app = tab;

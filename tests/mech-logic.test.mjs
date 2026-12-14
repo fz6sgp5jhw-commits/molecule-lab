@@ -127,6 +127,20 @@ ok(elementOf('OSO₃H') === 'O' && elementOf('Br') === 'Br' && elementOf('Cl') =
   const fishy = (n) => ADD_TEMPLATES[n].t.frames.some((f) => (f.arrows || []).some((a) => a[2] === 'f'));
   ok(fishy('hbrRadical') && fishy('radicalHalogenation') && !fishy('addHX'), 'fishhooks only in the radical templates');
   ok(ADD_TEMPLATES.halonium.t.frames.some((f) => f.bridge) && ADD_TEMPLATES.hydroboration.t.frames.some((f) => f.ts4) && ADD_TEMPLATES.hydrogenation.t.frames.some((f) => f.surface) && ADD_TEMPLATES.ozonolysis.t.frames.some((f) => f.fragments), 'bridge, ts4, surface and fragments are used');
+  // hydroboration: the organoborane is a real intermediate (a valley the ball stops in), and the oxidation has its own steps and second hill
+  {
+    const hb = ADD_TEMPLATES.hydroboration.t, fr = hb.frames, keys = fr.map((f) => f.text);
+    const iBor = keys.indexOf('hb_borane'), iShift = keys.indexOf('hb_ox_shift');
+    ok(hb.humps === 2, 'hydroboration: two energy hills (addition, then oxidation)');
+    ok(fr[iBor].hill === 'cation' && fr[iBor].pOrbital === 'e', 'hydroboration: the organoborane frame sits in the valley, B drawn with its empty p orbital');
+    ok(['hb_ox_meet', 'hb_ox_attack', 'hb_borate', 'hb_ox_shift', 'hb_borinate', 'hb_ox'].every((k) => keys.indexOf(k) > iBor), 'hydroboration: the oxidation is shown step by step after the organoborane');
+    ok(fr[iShift].hill === 'ts2' && fr[iShift].ts && fr[iShift].quiz && fr[iShift].quiz.answer === 'keep', 'hydroboration: the 1,2-shift is the second transition state, with a retention quiz');
+    ok(keys.indexOf('hb_ts') < iBor && fr[keys.indexOf('hb_ts')].hill === 'ts1', 'hydroboration: the addition transition state comes first (ts1)');
+    ok(!keys.includes('hb_ox') || keys.indexOf('hb_borate') < iShift, 'hydroboration: borate forms before the shift');
+    const last = fr[fr.length - 1];
+    ok(last.result && last.labels.e2 === 'OH' && last.bonds['a-e2'] === 'solid', 'hydroboration: the product frame has OH on a, from the O that moved in');
+    ok(texts.frames.hb_ox_shift.text && texts.quiz.ox_retention && Object.keys(texts.quiz.ox_retention.options).join() === 'keep,invert', 'hydroboration: texts and the retention quiz exist');
+  }
   // every [[term]] in the new texts is in the glossary
   const all = JSON.stringify(texts.frames) + JSON.stringify(texts.quiz);
   for (const m of all.matchAll(/\[\[([^\]|]+)/g)) ok(texts.glossary[m[1]], `glossary has [[${m[1]}]]`);

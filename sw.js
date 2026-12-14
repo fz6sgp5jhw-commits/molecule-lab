@@ -1,13 +1,16 @@
 // Molecule Lab service worker: keeps the whole app on the device so drawing, 3D and
 // the calculated facts work offline. Naming lookups (PubChem, OPSIN) always go to the network.
 // Bump VERSION whenever any file below changes, so phones pick up the new copy.
-const VERSION = 'molecule-lab-v40';
+const VERSION = 'molecule-lab-v53';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './openchemlib.js',
   './chair.js',
+  './chair-compare.js',
+  './chirality.js',
+  './facedraw.js',
   './anti.js',
   './newman.js',
   './newman-ui.js',
@@ -27,6 +30,10 @@ const ASSETS = [
   './pathway-grid.js',
   './pathway-grid-ui.js',
   './reactions-ui.js',
+  './episode-core.js',
+  './episode-addition.js',
+  './episode-player.js',
+  './episode-worker.js',
   './mech-view.js',
   './mech-templates.js',
   './mech-place.js',

@@ -113,6 +113,8 @@ try {
   all = await watch('hydroboration', async (i, t) => { if (/four-centre/.test(t)) ts4 = (await count('.mv-svg .mv-ts4')) === 1; });
   ok(ts4, 'hydroboration: the four-centre transition state is shaded');
   ok(/organoborane/.test(all) && /retention/.test(all), 'hydroboration: organoborane, then B → OH with retention');
+  ok(/hydroperoxide/.test(all) && /1,2-shift/.test(all) && /borinate/.test(all) && /borate/.test(all), 'hydroboration: the oxidation is walked through (HOO⁻, borate, 1,2-shift, borinate)');
+  ok(all.indexOf('organoborane') < all.indexOf('hydroperoxide') && all.indexOf('hydroperoxide') < all.indexOf('1,2-shift'), 'hydroboration: organoborane first, then the oxidation steps in order');
 
   // hydrogenation: 1-methylcyclohexene + H₂/Pd → metal surface bar
   await setup('CC1=CCCCC1', 'H2, Pd');

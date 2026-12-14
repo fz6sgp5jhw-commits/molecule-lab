@@ -222,7 +222,13 @@ function buildStereo(OCL, m, x, y, t, r, K, out){
   const st = substrateStereo(OCL, m, c0, x, y);
   const vars = recipes(OCL, m, x, y, t, r, out);
   const built = vars.map((v) => {
-    const at = (f) => { const p3 = place3d(OCL, c0, x, y, n0, v.ops(f), K); return { f, v, ...stereoLabel(OCL, p3, st) }; };
+    const at = (f) => {
+      const ops = v.ops(f), p3 = place3d(OCL, c0, x, y, n0, ops, K);
+      // which atoms of p3 are new: the added heavy atoms follow the substrate's heavy atoms, the added H's are last (OpenChemLib keeps H's at the end)
+      const nh = ops.filter((o) => o.el === 1).length, nv = ops.length - nh, tot = p3.getAllAtoms();
+      const fresh = { heavy: Array.from({ length: nv }, (_, i) => m.getAtoms() + i), h: Array.from({ length: nh }, (_, i) => tot - nh + i) };
+      return { f, v, p3, fresh, ...stereoLabel(OCL, p3, st) };
+    };
     return { plus: at(1), minus: at(-1) };
   });
   // Enantiotopic (or homotopic) faces: the two faces give mirror images (or the same molecule), so no face question.
@@ -262,7 +268,7 @@ function buildStereo(OCL, m, x, y, t, r, K, out){
     seen.add(p.ids.id);
     let mol = p.mol, stereo = p.stereo;
     if (st.geometryUnknown && stereo){ mol = mol.getCompactCopy(); mol.stripStereoInformation(); mol.ensureHelperArrays(OCL.Molecule.cHelperCIP); stereo = 'mixture'; }
-    list.push(product(mol, { key: [rank === 'minor' ? 0 : 1], via: VIA[t.build] || t.build, face: p.f, stereo, attack: p.v.attack, regio: p.v.regio }));
+    list.push(product(mol, { key: [rank === 'minor' ? 0 : 1], via: VIA[t.build] || t.build, face: p.f, stereo, attack: p.v.attack, regio: p.v.regio, p3: p.p3, fresh: p.fresh }));
   };
   for (const p of major) push(p, 'major');
   for (const p of minor) push(p, 'minor');

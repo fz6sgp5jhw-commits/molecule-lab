@@ -19,6 +19,21 @@ for (const [vw, tag] of [[{ width: 1280, height: 900 }, 'desk'], [{ width: 390, 
   const rowsA = await p.$$eval('#chairInfo tbody tr', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
   ok(rowsA.length === 3 && rowsA.every(r => /equatorial.*axial/.test(r)), `${tag}: all three groups equatorial in A, axial after flip: ${JSON.stringify(rowsA)}`);
   ok((await p.textContent('#chairTag')) === 'CHAIR A', `${tag}: tag CHAIR A`);
+  // pair table + verdict (menthol: 1,2 trans / 1,3 cis / 1,4 trans; A all equatorial)
+  const pairRows = await p.$$eval('#pairInfo table.pairs tbody tr', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
+  ok(pairRows.length === 3 && ['1,2, trans', '1,3, cis', '1,4, trans'].every(k => pairRows.some(r => r.includes(k))), `${tag}: pair table has the three relations: ${JSON.stringify(pairRows)}`);
+  ok(pairRows.every(r => /eq \/ eq.*ax \/ ax|eq \/ eq.*ax \/ ax/.test(r) || (/eq \/ eq/.test(r) && /ax/.test(r))), `${tag}: every menthol pair is eq/eq in A and axial in B`);
+  ok(/Chair A wins\./.test(await p.textContent('#chairInfo .verdict')) && /fewer axial groups/.test(await p.textContent('#chairInfo .verdict')), `${tag}: verdict says chair A wins and why`);
+  // compare box: cis-1,3 vs trans-1,3 (stereoisomers), then menthol vs its isopropyl 1,3 constitutional isomer
+  await p.fill('#cmpInput', 'C[C@H]1CCC[C@H](C)C1'); await p.click('#cmpBtn');
+  ok(/Constitutional isomers/.test(await p.textContent('#cmpOut')) || /Different compounds/.test(await p.textContent('#cmpOut')), `${tag}: menthol vs dimethylcyclohexane is not called a stereoisomer`);
+  await p.fill('#cmpInput', 'CC(C)[C@@H]1CC[C@@H](C)C[C@H]1O'); await p.press('#cmpInput', 'Enter');
+  ok(/Same compound/.test(await p.textContent('#cmpOut')), `${tag}: menthol vs itself: same compound`);
+  await p.fill('#cmpInput', 'CC(C)[C@H]1CC[C@@H](C)C[C@H]1O'); await p.click('#cmpBtn');
+  ok(/Stereoisomers \(diastereomers\)/.test(await p.textContent('#cmpOut')) && /1,2 cis|1,2 trans/.test(await p.textContent('#cmpOut')), `${tag}: menthol vs a stereoisomer: diastereomers with the cis/trans difference`);
+  await p.fill('#cmpInput', '((('); await p.click('#cmpBtn');
+  ok(/Can’t compare/.test(await p.textContent('#cmpOut')), `${tag}: bad SMILES gives an error, not a guess`);
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no sideways scroll with the pair table and compare box`);
   if (tag === 'desk') await p.screenshot({ path: new URL('./shots/', import.meta.url).pathname + 'chair-menthol-A.png', clip: await (await p.$('.col:nth-child(2)')).boundingBox() });
   else await p.screenshot({ path: new URL('./shots/', import.meta.url).pathname + 'chair-phone.png', fullPage: true });
   await p.click('#flipBtn');

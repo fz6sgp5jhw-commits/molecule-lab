@@ -347,16 +347,42 @@
       ]
     },
     "hb_borane": {
-      "text": "An [[organoborane]]: B on the less substituted carbon, H on the more substituted one, both on the same face ([[syn addition]]).",
+      "text": "The intermediate: an [[organoborane]]. B is on the less substituted carbon, H on the more substituted one, both on the same face ([[syn addition]]). It is a real, isolable compound (the valley in the energy picture), and the first half of the reaction is finished.",
       "why": [
-        "Each BH₃ can add up to three times (to three alkenes); the drawing shows one."
+        "Each BH₃ can add up to three times (to three alkenes); the drawing shows one.",
+        "B still has only six electrons: the empty p orbital is what the second half of the reaction uses."
       ]
     },
-    "hb_ox": {
-      "text": "Second part, H₂O₂ / HO⁻ (shown as one step): the C–B bond is replaced by C–OH with [[retention]]. The O takes exactly B's place, so OH stays syn to the new H.",
+    "hb_ox_meet": {
+      "text": "Second half: H₂O₂ with HO⁻ makes the hydroperoxide ion HOO⁻, a strong nucleophile. The empty p orbital on B is where it will attack.",
       "why": [
-        "HOO⁻ adds to B, then the carbon group moves from B to O with its bonding electrons, keeping its configuration. Water then frees the alcohol.",
-        "Net result: OH on the less substituted carbon (anti-Markovnikov), with H and OH syn."
+        "HO⁻ takes an H⁺ from H₂O₂. HOO⁻ is more nucleophilic than HO⁻ (the [[alpha effect]]: the lone pairs on the neighbouring O help).",
+        "The O–O bond is weak, which is what drives the next steps."
+      ]
+    },
+    "hb_ox_attack": {
+      "text": "One arrow: a lone pair on the O⁻ of HOO⁻ goes to the empty p orbital on B.",
+      "why": []
+    },
+    "hb_borate": {
+      "text": "A borate: B now has four bonds and a negative charge, with the O–OH group attached. It is crowded and unstable, so the next step follows at once.",
+      "why": []
+    },
+    "hb_ox_shift": {
+      "text": "A 1,2-shift (shaded): the carbon moves from B to the neighbouring O, taking the electrons of its C–B bond, while the weak O–O bond breaks and HO⁻ leaves, all at once.",
+      "why": [
+        "The carbon never lets go of its three other bonds and slides across the face of the B–O bond, so its 3D arrangement is kept ([[retention]]). That is why OH ends up where B was, syn to the new H.",
+        "This is the second energy hill: the hill before the valley was the addition, this one is the oxidation."
+      ]
+    },
+    "hb_borinate": {
+      "text": "The carbon is now bonded to O, and O to B (a borinate ester). HO⁻ has left. The same thing happens to each of the remaining C–B bonds.",
+      "why": []
+    },
+    "hb_ox": {
+      "text": "Last, HO⁻ / water attacks B and cuts the B–O bond: B leaves as borate and the carbon keeps its OH.",
+      "why": [
+        "Net result of the oxidation: OH where B was, on the less substituted carbon (anti-Markovnikov), with H and OH syn."
       ]
     },
     "hyd_h2": {
@@ -873,7 +899,8 @@
     "entropy": "Entropy: disorder. Elimination makes more molecules than it uses, so higher temperature (heat) favours it.",
     "catalyst": "Catalyst: speeds up a reaction and is given back at the end (like H⁺ in acid-catalysed dehydration).",
     "tosylate": "Tosylate (OTs): a p-toluenesulfonate ester, R–O–SO₂–C₆H₄–CH₃. An excellent leaving group made from an alcohol and TsCl without touching the C–O bond.",
-    "retention": "Retention: the carbon keeps its original 3D arrangement (no bonds to it were broken)."
+    "retention": "Retention: the carbon keeps its original 3D arrangement (no bonds to it were broken).",
+    "alpha effect": "Alpha effect: a nucleophile with a lone-pair atom right next to the attacking atom (HOO⁻, NH₂NH₂) is more reactive than its basicity alone predicts."
   },
   "path": {
     "substrate": {
@@ -995,6 +1022,14 @@
     "boron_carbon": {
       "q": "Quiz: which C=C carbon does B bond to? Tap it.",
       "explain": "B goes to the less substituted carbon (less crowded), and H to the more substituted one."
+    },
+    "ox_retention": {
+      "q": "Quiz: when the carbon moves from B to O, does it keep its 3D configuration?",
+      "options": {
+        "keep": "Yes, it keeps it",
+        "invert": "No, it is inverted"
+      },
+      "explain": "It keeps it ([[retention]]): the carbon slides across to O without any of its own bonds breaking, so the product has OH exactly where B was."
     },
     "same_face": {
       "q": "Quiz: do B and H add to the same face of the C=C, or to opposite faces?",

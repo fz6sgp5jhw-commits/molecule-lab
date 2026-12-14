@@ -168,6 +168,14 @@
   .howto li{margin:3px 0}
   .howto li.warn{list-style:'! ';color:var(--warn)}
   .chairinfo .small{color:var(--muted);font-size:13px;margin-top:6px}
+  .chairinfo .verdict{margin-top:6px;font-size:15px}
+  .chairinfo h4{margin:10px 0 2px;font-size:15px}
+  .pairwrap{overflow-x:auto}
+  .chiral-det{margin-top:4px}.chiral-det summary{cursor:pointer;font-size:14px}
+  .chiral-tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}.chiral-tab th,.chiral-tab td{text-align:left;padding:2px 6px;border-bottom:1px solid #c0c0c0;vertical-align:top}.chiral-tab th{background:#d4d0c8}.chiral-tab .small{color:var(--muted);font-size:12px}
+  .cmprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .cmprow input{font:18px var(--crt);background:#fff;border:none;box-shadow:var(--field);padding:5px 6px;min-height:30px;flex:1 1 220px;min-width:0}
+  .cmpkind{font-weight:700}
   .placeholder{color:#707070;text-align:center;padding:24px;font-size:15px}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#00ff66;font:22px/1.2 var(--crt);pointer-events:none;text-align:center;padding:24px;text-shadow:0 0 6px rgba(0,255,102,.5)}
   .soon-view{padding:40px 24px;text-align:center;color:var(--muted);background:#fff;box-shadow:var(--sunken);min-height:200px}
@@ -356,6 +364,8 @@
   .rx-rank.major{background:#ffe0e0;color:#a00000;font-weight:600}
   .rx-draw{background:#fff;box-shadow:var(--sunken);margin-top:6px;padding:4px;text-align:center}
   .rx-draw svg{width:100%;max-width:260px;height:auto;max-height:120px}
+  .rx-draw.face svg{max-width:300px;max-height:170px}
+  .rx-facenote{margin-top:4px}
   .rx-nameline{margin-top:6px}
   .rx-name{font:22px/1.05 var(--crt);word-break:break-word}
   .rx-name.empty{color:#707070;font-size:18px}
@@ -388,6 +398,22 @@
   #mechClose:active{padding:1px 0 0 1px}
   /* mechanism viewer */
   #mechMount{container-type:inline-size}
+  /* ▶ 3D episode (episode-player.js) in the mechanism window: its own CSS variables follow the Win95 look; the picture itself stays dark */
+  #mechMount .ep{--ep-card:var(--face);--ep-ink:#000;--ep-soft:#303030;--ep-line:#808080;--ep-accent:#b03000;--ep-focus:#000080;--ep-bg:var(--face);margin:0;border:0;border-radius:0;font-family:var(--ui)}
+  #mechMount .ep button{border:0;border-radius:0;box-shadow:var(--raised);background:var(--face);color:#000;font:15px/1 var(--ui);min-height:32px;min-width:40px;padding:6px 12px}
+  #mechMount .ep button:active{box-shadow:var(--sunken)}
+  #mechMount .ep button.primary{background:var(--face);color:#000;font-weight:700}
+  #mechMount .ep .ep-cap{font:22px/1.15 var(--crt);font-weight:400;letter-spacing:0}
+  #mechMount .ep .ep-say{font:15px/1.4 var(--ui);color:#000}
+  #mechMount .ep .ep-chip{border-radius:0;box-shadow:none;border:2px solid #808080}
+  #mechMount .ep .ep-chip span{font:600 11px/1.2 var(--ui)}
+  #mechMount .ep .ep-count{font-size:14px}
+  .ep-loading{padding:8px}
+  .ep-bar{height:12px;background:#fff;box-shadow:var(--sunken);margin:8px 0;overflow:hidden}
+  .ep-bar i{display:block;height:100%;width:30%;background:#000080;animation:epbar 1.2s linear infinite}
+  @keyframes epbar{from{margin-left:-30%}to{margin-left:100%}}
+  @media (prefers-reduced-motion:reduce){.ep-bar i{animation:none;width:100%}}
+  .rx-ep:disabled{color:#808080;text-shadow:1px 1px #fff;cursor:not-allowed}
   .mv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   @container (min-width:600px){.mv-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
   .mv-stage{background:#000;box-shadow:var(--sunken);padding:4px;min-width:0}
@@ -563,8 +589,9 @@
     <nav class="apptabs" role="tablist" aria-label="Sections">
       <button type="button" class="apptab" role="tab" data-app="mol" aria-selected="true">Molecule</button>
       <button type="button" class="apptab" role="tab" data-app="rx" aria-selected="false">Reactions (SN1/SN2/E1/E2)</button>
-      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false">Study (Ch 7, Ch 8/10)</button>
-      <button type="button" class="studybtn" id="studyBtn" title="Quick cards for SN1/SN2/E1/E2 and Ch 7, plus a glossary">📖 Study sheet</button>
+      <!-- T8 (2026-12-12): the Study tab and the 📖 sheet are retired; chapter study lives in the Study hub. Code kept. -->
+      <button type="button" class="apptab" role="tab" data-app="ws" aria-selected="false" hidden style="display:none">Study (Ch 7, Ch 8/10)</button>
+      <button type="button" class="studybtn" id="studyBtn" hidden style="display:none" title="Quick cards for SN1/SN2/E1/E2 and Ch 7, plus a glossary">📖 Study sheet</button>
     </nav>
     <div id="net" role="status">You’re offline. Drawing, 3D and the calculated facts still work; naming needs a connection.</div>
   </div>
@@ -636,6 +663,7 @@
           <dt>Formula</dt><dd id="fFormula"></dd>
           <dt>Molar mass</dt><dd id="fMass"></dd>
           <dt>Stereo</dt><dd id="fStereo"></dd>
+          <dt>Chirality</dt><dd id="fChiral"></dd>
           <dt>SMILES</dt><dd class="mono" id="fSmiles"></dd>
         </dl>
         <div class="row">
@@ -694,6 +722,13 @@
           <label class="toggle"><input type="checkbox" id="chairSpin"> Spin</label>
         </div>
         <div class="chairinfo" id="chairInfo"></div>
+        <div class="chairinfo" id="pairInfo"></div>
+        <div class="chairinfo" id="chairCompare" style="display:block">
+          <h4 style="margin-top:0">Compare with another compound</h4>
+          <div class="small" style="margin-top:0">Is it the same compound, a ring flip, stereoisomers or constitutional isomers? The molecule above is the first; type the second as a SMILES with @ / @@ for each stereocentre.</div>
+          <div class="cmprow"><input id="cmpInput" type="text" spellcheck="false" autocomplete="off" aria-label="Second compound as SMILES" placeholder="e.g. C[C@H]1CCC[C@H](C)C1"><button id="cmpBtn" type="button">Compare</button></div>
+          <div id="cmpOut" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="view" id="vnewman">
@@ -817,6 +852,8 @@
 <script type="module">
 import * as OCL from './openchemlib.js';
 import { findChairRings, buildChairs, toXYZ, flipFrames } from './chair.js';
+import { numberRing, pairTable, stability, compareCompounds } from './chair-compare.js';
+import { chiralityReport } from './chirality.js';
 import { nameMolecule } from './namer.js';
 import { mountReactions } from './reactions-ui.js';
 import { mountWorksheet, toSteps } from './worksheet.js';
@@ -1070,7 +1107,16 @@ function renderFacts(m){
   const st = stereoInfo(m);
   const parts = st.centres.map(x => `${x.cip} at ${x.el}${x.atom}`).concat(st.dbl.map(d => `${d.cip} double bond`));
   $('fStereo').textContent = parts.length ? parts.join(', ') + ' (calculated)' : 'None specified';
+  renderChirality(m);
   $('facts').hidden = false; $('copyBtn').disabled = false; $('nameItBtn').disabled = false;
+}
+function renderChirality(m){
+  const box = $('fChiral');
+  let r;
+  try { r = chiralityReport(OCL, m); } catch (e) { console.warn(e); box.textContent = 'Couldn’t work out the chirality of this structure.'; return; }
+  const head = { none: 'Achiral', chiral: 'Chiral', meso: 'Achiral (meso)', undetermined: 'Can’t tell yet' }[r.verdict];
+  const rows = r.centres.map(c => `<tr><td class="mono">${c.el}${c.no}${c.bridgehead ? ' <span class="small">bridgehead</span>' : ''}</td><td>${c.label}</td><td class="mono">${c.groups.join(', ')}</td></tr>`).join('');
+  box.innerHTML = `<b>${head}.</b> ${r.text}` + (rows ? `<details class="chiral-det"><summary>${r.count} stereocentre${r.count === 1 ? '' : 's'}: the four groups on each</summary><div class="pairwrap"><table class="chiral-tab"><thead><tr><th>Atom</th><th>R/S</th><th>Groups</th></tr></thead><tbody>${rows}</tbody></table></div></details>` : '');
 }
 
 function resetName(text){
@@ -1143,7 +1189,12 @@ function refresh(){
     else if (state.nameFor !== idcode(m)) resetName('Press “Get IUPAC name” to name this structure.');
   }
 }
-editor.setOnChangeListener((e) => { if (!e || e.type === 'molecule') onMoleculeChanged(); });
+// Module contract (hub, Phase 4): when opened inside the hub, tell it which molecule is showing.
+function tellHub(){
+  if (window.parent === window) return;
+  try { window.parent.postMessage({ from: 'molecule-lab', smiles: editor.getMolecule().toSmiles() }, '*'); } catch (e) {}
+}
+editor.setOnChangeListener((e) => { if (!e || e.type === 'molecule') { onMoleculeChanged(); tellHub(); } });
 
 function loadMolecule(m){
   editor.setMolecule(m);
@@ -1343,7 +1394,7 @@ function chairMessage(text){
   const v = chairViewer();
   if (v){ v.removeAllModels(); v.removeAllLabels(); v.render(); }
   $('overlayChair').style.display = 'flex'; $('overlayChair').textContent = text;
-  $('chairTag').textContent = ''; $('chairKey').hidden = true; $('chairInfo').innerHTML = ''; $('flipBtn').disabled = true;
+  $('chairTag').textContent = ''; $('chairKey').hidden = true; $('chairInfo').innerHTML = ''; $('pairInfo').innerHTML = ''; $('flipBtn').disabled = true;
 }
 
 function updateChair(){
@@ -1374,17 +1425,7 @@ function updateChair(){
     // show the more stable chair first
     if (d.chairs.length === 2 && d.chairs[1].energy < d.chairs[0].energy - 0.05) d.chairs.reverse();
     // Number the ring like a textbook: an -OH/-NH2/-SH group gets 1, then lowest locants for the other groups.
-    const groups = d.chairs[0].subs.filter(s => !s.isH);
-    let bestMap = null, bestScore = null;
-    for (let start = 0; start < 6; start++) for (const dir of [1, -1]){
-      const map = Array.from({ length: 6 }, (_, k) => ((dir * (k - start) + 12) % 6) + 1);
-      const suffix = groups.some(g => /^(OH|NH2|SH)$/.test(g.group) && map[g.ringPos - 1] === 1) ? 0 : 1;
-      const hetero = d.ringLabels.some((e, k) => e !== 'C' && map[k] === 1) ? 0 : 1;
-      const locs = groups.map(g => map[g.ringPos - 1]).sort((a, b) => a - b);
-      const score = [hetero, suffix, ...locs];
-      if (!bestScore || lexLess(score, bestScore)){ bestScore = score; bestMap = map; }
-    }
-    d.numMap = bestMap;
+    d.numMap = numberRing(d);
     chair.data = d; chair.shown = 0;
     $('overlayChair').style.display = 'none';
     drawChair();
@@ -1394,7 +1435,6 @@ function updateChair(){
 $('ringSel').addEventListener('change', () => { chair.ringIdx = Number($('ringSel').value); updateChair(); });
 
 const ringNo = (d, pos) => d.numMap[pos - 1];
-function lexLess(a, b){ for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; }
 
 function drawChair(coords){
   const v = chairViewer(); if (!v || !chair.data) return;
@@ -1445,8 +1485,15 @@ function renderChairInfo(){
     return `<tr><td>${ringNo(d, s.ringPos)}</td><td class="g">${s.group === 'ring' ? 'ring bond' : s.group}</td><td>${pos(s)}${note}</td>${other ? `<td>${pos(o)}</td>` : ''}</tr>`;
   }).join('');
   const hAx = cur.subs.filter(s => s.isH && s.axial).length, hEq = cur.subs.filter(s => s.isH && !s.axial).length;
+  const stab = stability(d, d.numMap);
+  const pairs = pairTable(d, d.numMap);
+  const stateHTML = (st) => st ? st.split('').map(c => `<span class="${c === 'a' ? 'ax' : 'eq'}">${c === 'a' ? 'ax' : 'eq'}</span>`).join(' / ') : '–';
+  const pairHTML = pairs.length ? `<h4 style="margin-top:0">Pairs of groups</h4><div class="pairwrap"><table class="pairs"><thead><tr><th>Groups</th><th>Relation</th><th>What that allows</th>${B ? '<th>Chair A</th><th>Chair B</th>' : '<th>This chair</th>'}</tr></thead><tbody>${pairs.map(r =>
+    `<tr><td class="g">${r.a.group} (${r.a.no}), ${r.b.group} (${r.b.no})</td><td>${r.relation}${r.cis === null ? '' : r.cis ? ', cis' : ', trans'}</td><td>${r.allows}</td>${r.states.map(stateHTML).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const verdictHTML = stab ? `<div class="verdict"><b>${stab.winner < 0 ? 'Equal chairs' : `Chair ${'AB'[stab.winner]} wins`}.</b> ${stab.why}</div>` : '';
+  $('pairInfo').innerHTML = pairHTML;
   $('chairInfo').innerHTML =
-    (energy ? `<div class="energy">${energy}</div>` : '') +
+    (energy ? `<div class="energy">${energy}</div>` : '') + verdictHTML +
     (rows ? `<table><thead><tr><th>Ring atom</th><th>Group</th><th>Chair ${B ? (chair.shown ? 'B' : 'A') : ''} (shown)</th>${other ? `<th>After flip</th>` : ''}</tr></thead><tbody>${rows}</tbody></table>` : '<div>No groups other than hydrogen on this ring.</div>') +
     `<div class="small">Hydrogens on the ring: ${hAx} axial (<span class="ax">pink</span>), ${hEq} equatorial (<span class="eq">cyan</span>). Ring atoms are numbered like a textbook (an OH, NH<sub>2</sub> or SH group, or a ring heteroatom, gets 1, then lowest numbers), but check them against your IUPAC name. “Up” and “down” are the two faces of the ring; a flip swaps axial and equatorial but never changes a group’s face, which is why cis/trans stays the same.</div>` +
     (d.fused ? `<div class="small">This ring is fused to another ring, so the flip isn’t shown here. (trans-Fused rings such as trans-decalin can’t flip at all; cis-fused ones can.)</div>` : '') +
@@ -1469,6 +1516,18 @@ $('flipBtn').onclick = () => {
   step();
 };
 $('chairHLabels').addEventListener('change', () => drawChair());
+function runCompare(){
+  const out = $('cmpOut'), txt = $('cmpInput').value.trim();
+  if (!state.mol){ out.innerHTML = '<div class="small">Draw or load the first molecule above.</div>'; return; }
+  if (!txt){ out.innerHTML = '<div class="small">Type the second compound as a SMILES.</div>'; return; }
+  let r;
+  try { r = compareCompounds(OCL, state.mol, txt); } catch (e) { console.warn(e); r = { kind: 'error', reason: 'Couldn’t compare these two structures.', warnings: [] }; }
+  const label = { identical: 'Same compound', enantiomers: 'Enantiomers', diastereomers: 'Stereoisomers (diastereomers)', constitutional: 'Constitutional isomers', different: 'Different compounds', error: 'Can’t compare' }[r.kind];
+  const side = (x, n) => x && x.stab ? `<div class="small">${n}: ${x.stab.winner < 0 ? 'both chairs equal' : `more stable chair has ${x.stab.axial[x.stab.winner].length} axial group${x.stab.axial[x.stab.winner].length === 1 ? '' : 's'}`}${x.extraRings ? ' (first ring only)' : ''}.</div>` : '';
+  out.innerHTML = `<div class="verdict"><span class="cmpkind">${label}.</span> ${r.reason}</div>` + (r.warnings || []).map(w => `<div class="small">⚠ ${w}</div>`).join('') + (r.kind === 'error' ? '' : side(r.a, 'First') + side(r.b, 'Second'));
+}
+$('cmpBtn').addEventListener('click', runCompare);
+$('cmpInput').addEventListener('keydown', e => { if (e.key === 'Enter') runCompare(); });
 $('chairSpin').addEventListener('change', () => { const v = chairViewer(); if (v){ v.spin($('chairSpin').checked ? 'y' : false); v.render(); } });
 window.addEventListener('resize', () => { if (chair.viewer){ chair.viewer.resize(); chair.viewer.render(); } });
 
@@ -1658,8 +1717,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:'){
   navigator.serviceWorker.register('./sw.js').catch(e => console.warn('service worker', e));
 }
 
-// start with a friendly example
-loadMolecule(OCL.Molecule.fromSmiles('CC(C)CCO'));
+// start with the molecule the hub asked for (?smiles= or ?name=), else a friendly example
+const startQ = new URLSearchParams(location.search);
+const startMol = startQ.get('smiles') && trySmiles(startQ.get('smiles'));
+loadMolecule(startMol || OCL.Molecule.fromSmiles('CC(C)CCO'));
+if (!startMol && startQ.get('name')) { $('nameInput').value = startQ.get('name'); buildFromInput(); }
+tellHub();
 
 // Study sheet (study.js): cards + glossary, opened from the header
 const studyReady = mountStudy().catch((e) => console.error('study sheet', e));
@@ -1668,6 +1731,20 @@ const studyReady = mountStudy().catch((e) => console.error('study sheet', e));
 watchChemText(document.body);
 window.reactions = mountReactions({ OCL, editor, loadMolecule, set3DExtras, getMol: () => state.mol, naming: { pubchemProps, opsin, compareMols, nameMolecule } })
   .catch((e) => { console.error(e); const m = $('rxMsg'); m.hidden = false; m.className = 'msg bad'; m.textContent = 'The Reactions window couldn’t load: ' + e.message; });
+
+// Module contract (hub, M2): ?smiles=...&reagent=HBr opens Reactions and predicts; &view=mech also plays the main mechanism
+if (startQ.get('reagent')) window.reactions.then((rx) => {
+  if (!rx) return;
+  rx.setApp('rx');
+  $('rxReagentInput').value = startQ.get('reagent');
+  $('rxReagentForm').requestSubmit();
+  setTimeout(() => {
+    $('rxPredict').click();
+    if (startQ.get('view') !== 'mech') return;
+    const lamp = document.querySelector('#rxLamps .lamp.major') || document.querySelector('#rxLamps .lamp:not(.none)');
+    if (lamp) lamp.click();
+  }, 60);
+});
 
 // Ch 7 guided worksheet (worksheet.js): its buttons drive the Lab (viewer, Reactions, mechanism) through these hooks
 window.worksheet = (async () => {

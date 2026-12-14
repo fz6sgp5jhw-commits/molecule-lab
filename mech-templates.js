@@ -358,10 +358,14 @@ const RADICAL_SUB = {
   ],
 };
 
-// BH₃: four-centre TS (B to a, the less substituted C; H to b, same face), then H₂O₂/HO⁻ swaps B for OH (retention)
+// BH₃: four-centre TS (B to a, the less substituted C; H to b, same face) → organoborane (a real intermediate, the valley),
+// then H₂O₂/HO⁻: HOO⁻ adds to B, the C on B moves to O as HO⁻ leaves (1,2-shift, retention), HO⁻/H₂O frees the alcohol.
+// e = B (label BH₂), ex = the H that goes to b, e2 = the O that ends up on a, e3 = the OH that leaves with its bonding pair
+const OX_ATOMS = ['e', 'ex', 'e2', 'e3'];
+const HB_ORGANOBORANE = { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid' };
 const HYDROBORATION = {
-  kind: 'add', humps: 1,
-  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'b', 0, 1.1] },
+  kind: 'add', humps: 2,
+  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'b', 0, 1.1], e2: ['at', 'a', -0.95, 0.55], e3: ['at', 'e2', -0.9, 0.6] },
   frames: [
     { text: 'hb_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3,
       quiz: { kind: 'tap', role: 'a', q: 'boron_carbon', hide: ['e', 'ex'], if: '!tie' } },
@@ -370,9 +374,17 @@ const HYDROBORATION = {
     { text: 'hb_ts', show: ['e', 'ex'], bonds: { 'a-b': 'pdouble', 'a-e': 'partial', 'b-ex': 'partial', 'e-ex': 'partial' }, ts4: ['a', 'e', 'ex', 'b'], deltas: { b: 'δ+', e: 'δ−' },
       hill: 'ts1', meter: 0, ts: true,
       quiz: { kind: 'choice', q: 'same_face', answer: 'same' } },
-    { text: 'hb_borane', show: ['e', 'ex'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid' }, hill: 'end', meter: 3 },
-    { text: 'hb_ox', show: ['e', 'ex'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid' }, labels: { e: 'OH' }, hill: 'end', meter: 3 },
-    { text: 'add_result', show: ['e', 'ex'], bonds: { 'a-b': 'single', 'a-e': 'solid', 'b-ex': 'solid' }, labels: { e: 'OH' }, hill: 'end', meter: 3, result: true },
+    // the intermediate: a stable organoborane (it can be isolated); B still has an empty p orbital
+    { text: 'hb_borane', show: ['e', 'ex'], bonds: HB_ORGANOBORANE, pOrbital: 'e', hill: 'cation', meter: 3 },
+    { text: 'hb_ox_meet', show: OX_ATOMS, bonds: { ...HB_ORGANOBORANE, 'e2-e3': 'solid' }, charges: { e2: '−' }, lonePair: 'e2', deltas: { e: 'δ+' }, pOrbital: 'e', hill: 'up2', meter: 2 },
+    { text: 'hb_ox_attack', show: OX_ATOMS, bonds: { ...HB_ORGANOBORANE, 'e2-e3': 'solid' }, charges: { e2: '−' }, lonePair: 'e2', arrows: [['lp:e2', 'e']], hill: 'up2', meter: 2 },
+    { text: 'hb_borate', show: OX_ATOMS, bonds: { ...HB_ORGANOBORANE, 'e-e2': 'solid', 'e2-e3': 'solid' }, charges: { e: '−' }, hill: 'up2', meter: 1 },
+    { text: 'hb_ox_shift', show: OX_ATOMS, bonds: { ...HB_ORGANOBORANE, 'a-e': 'partial', 'a-e2': 'partial', 'e-e2': 'solid', 'e2-e3': 'partial' }, charges: { e: '−' }, deltas: { e3: 'δ−' },
+      arrows: [['a-e', 'e2'], ['e2-e3', 'e3']], hill: 'ts2', meter: 0, ts: true,
+      quiz: { kind: 'choice', q: 'ox_retention', answer: 'keep' } },
+    { text: 'hb_borinate', show: OX_ATOMS, bonds: { ...HB_ORGANOBORANE, 'a-e': 'none', 'a-e2': 'solid', 'e-e2': 'solid', 'e2-e3': 'none' }, charges: { e3: '−' }, hill: 'end', meter: 3 },
+    { text: 'hb_ox', show: ['e2', 'ex'], bonds: { 'a-b': 'single', 'a-e2': 'solid', 'b-ex': 'solid' }, labels: { e2: 'OH' }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e2', 'ex'], bonds: { 'a-b': 'single', 'a-e2': 'solid', 'b-ex': 'solid' }, labels: { e2: 'OH' }, hill: 'end', meter: 3, result: true },
   ],
 };
 
