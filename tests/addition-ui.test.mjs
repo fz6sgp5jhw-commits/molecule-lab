@@ -68,6 +68,15 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.fill('#nameInput', 'CCO'); await page.click('#nameBtn'); await page.waitForTimeout(500);
   ok((await page.evaluate(() => [...document.querySelectorAll('#rxReagentChips .chip-add')].every((b) => b.hidden || b.offsetParent === null))), 'ethanol (no C=C): the addition chips are hidden');
+  // steps added one by one: Hg(OAc)2 then NaBH4 is ONE oxymercuration step (it used to stop at step 1 with "not covered yet")
+  await page.fill('#nameInput', 'C=Cc1ccccc1'); await page.click('#nameBtn'); await page.waitForTimeout(500);
+  await page.fill('#rxReagentInput', 'Hg(OAc)2, H2O/THF'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxSteps button:has-text("Add step"), #rxSteps button:has-text("Step 2")');
+  await page.fill('#rxReagentInput', 'NaBH4'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxPredict');
+  await page.waitForTimeout(4000);
+  const hg = (await text('#rxOut')).replace(/\s+/g, ' ');
+  ok(!/not covered yet|stopped/.test(hg) && /1-phenylethanol/.test(hg), `Hg(OAc)2 then NaBH4 as two steps: one oxymercuration step with the Markovnikov alcohol (${hg.slice(0, 140)})`);
   // hydroboration: the product is drawn with wedges and hashes and says which groups share a face; the mechanism no longer hides the intermediate
   await page.fill('#nameInput', 'CC1=CCCCC1');
   await page.click('#nameBtn');

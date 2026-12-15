@@ -5,7 +5,7 @@
 // passed in from index.html so there is one implementation.
 
 import { analyse, cationPathways, buildProduct, LG_LABEL } from './reactivity.js';
-import { findReagent, matchMolecule, guessBox, notSNEReason, entryFromMolecule, findSolvent, parseSequence, parseStep } from './reagents.js';
+import { findReagent, matchMolecule, guessBox, notSNEReason, entryFromMolecule, findSolvent, parseSequence, parseStep, mergePair } from './reagents.js';
 import { plan as planRoutes } from './planner.js';
 import { classify } from './classify.js';
 import { faceDrawing } from './facedraw.js';
@@ -507,8 +507,22 @@ export async function mountReactions(app){
     st.picks = [];
     loadStep(0);
   }
+  // steps added one by one: a two-part reagent and its second part are one step (same rule as a typed "1) BH₃ 2) H₂O₂, HO⁻")
+  function mergePairs(){
+    let any = false;
+    for (let i = 0; i < st.steps.length - 1;){
+      const m = mergePair(cat, st.steps[i], st.steps[i + 1]);
+      if (m){ st.steps.splice(i, 2, m); any = true; } else i++;
+    }
+    return any;
+  }
   function predictChain(){
     saveStep();
+    if (mergePairs()){
+      st.picks = [];
+      loadStep(Math.min(st.cur, st.steps.length - 1));
+      if (st.steps.length === 1){ $('rxPredict').onclick(); return; }
+    }
     for (const [i, s] of st.steps.entries()){
       if (!s.reagent){ setMsg(fill(texts.sequence.needReagent, { n: i + 1 })); return; }
       if (!s.solvent && !addOnly(s.reagent)){ setMsg(fill(texts.sequence.needSolvent, { n: i + 1 })); return; }

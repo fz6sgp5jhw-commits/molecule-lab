@@ -172,6 +172,18 @@ export function parseStep(cat, text){
 // next numbered step ("1) BH₃ 2) H₂O₂, NaOH") is one step. No solvent → the reagent's usual one.
 // Returns null when the text isn't numbered (then it's an ordinary single reagent).
 export function parseSequence(cat, text){
+  return parseNumbered(cat, text);
+}
+// Two steps that are really one reagent in two parts (BH₃ then H₂O₂/HO⁻; Hg(OAc)₂ then NaBH₄; O₃ then DMS) become one step.
+// Returns the joined step, or null when `next` is not the second part of `prev`. Used for a typed line AND for steps added one by one,
+// so both routes give the same answer (a lone Hg(OAc)₂ step used to stop with "not covered yet").
+export function mergePair(cat, prev, next){
+  const id = prev && next && prev.reagent && next.reagent && prev.reagent.mergeNext && prev.reagent.pairs && prev.reagent.pairs[next.reagent.id];
+  if (!id) return null;
+  const reagent = reagentById(cat, id);
+  return { ...prev, text: `${prev.text}; ${next.text}`, reagent, solvent: reagent.solvent || null, heat: prev.heat || next.heat };
+}
+function parseNumbered(cat, text){
   const t = String(text).trim();
   const parts = t.split(/(?:^|[\s;,])\(?([1-9])\s*[).:]\s*/).slice(1);
   if (parts.length < 4) return null; // fewer than two numbered steps
@@ -184,12 +196,8 @@ export function parseSequence(cat, text){
     const step = parseStep(cat, body);
     if (step.error) return { error: `step ${n}: ${step.error}` };
     const prev = steps[steps.length - 1];
-    const merged = prev && prev.reagent.mergeNext && prev.reagent.pairs && prev.reagent.pairs[step.reagent.id];
-    if (merged){
-      const reagent = reagentById(cat, merged);
-      steps[steps.length - 1] = { ...prev, text: `${prev.text}; ${step.text}`, reagent, solvent: reagent.solvent || null, heat: prev.heat || step.heat };
-      continue;
-    }
+    const joined = prev && mergePair(cat, prev, step);
+    if (joined){ steps[steps.length - 1] = joined; continue; }
     steps.push(step);
   }
   if (steps.length > 3) return { error: 'at most 3 steps' };
