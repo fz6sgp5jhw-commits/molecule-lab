@@ -77,6 +77,28 @@ try {
   await page.waitForTimeout(4000);
   const hg = (await text('#rxOut')).replace(/\s+/g, ' ');
   ok(!/not covered yet|stopped/.test(hg) && /1-phenylethanol/.test(hg), `Hg(OAc)2 then NaBH4 as two steps: one oxymercuration step with the Markovnikov alcohol (${hg.slice(0, 140)})`);
+  // ozonolysis added one step at a time (the problem's right-hand branch: 1. O3  2. (CH3)2S on 2-methylpent-2-ene): one step, two carbonyls
+  await page.fill('#nameInput', 'CCC=C(C)C'); await page.click('#nameBtn'); await page.waitForTimeout(500);
+  await page.fill('#rxReagentInput', 'O3'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxSteps button:has-text("Add step"), #rxSteps button:has-text("Step 2")');
+  await page.fill('#rxReagentInput', '(CH3)2S'); await page.press('#rxReagentInput', 'Enter');
+  await page.click('#rxPredict');
+  await page.waitForTimeout(4000);
+  const oz = (await text('#rxOut')).replace(/\s+/g, ' ');
+  ok(!/not covered yet|stopped|not run/.test(oz) && /propanal/i.test(oz) && /propan-2-one|acetone/i.test(oz), `O3 then (CH3)2S as two steps: propanal and acetone (${oz.slice(0, 160)})`);
+  ok(await page.locator('#rxCards .rx-card').count() >= 1, 'ozonolysis: result card(s) shown');
+  const ozEp = await page.evaluate(() => [...document.querySelectorAll('#rxCards .rx-ep')].map((b) => b.disabled));
+  ok(ozEp.every((d) => d), `ozonolysis: ▶ 3D is shown disabled for now (${JSON.stringify(ozEp)})`);
+  // the three-step problem: cyclohexanol, 1) PBr3, DMF  2) NaH, heat  3) Br2, H2O  (NaH was not in the reagent list: the chain stopped at step 2)
+  await page.fill('#nameInput', 'OC1CCCCC1'); await page.click('#nameBtn'); await page.waitForTimeout(500);
+  await page.fill('#rxReagentInput', '1) PBr3, DMF 2) NaH, heat 3) Br2, H2O'); await page.press('#rxReagentInput', 'Enter');
+  await page.waitForTimeout(500);
+  ok(await page.locator('#rxSteps button[aria-pressed]').count() === 3, 'three-step line: three steps are set (NaH is a known reagent)');
+  await page.click('#rxPredict');
+  await page.waitForTimeout(5000);
+  const chain3 = (await text('#rxOut')).replace(/\s+/g, ' ');
+  ok(!/not covered yet|stopped|not run/.test(chain3) && /2-bromocyclohexan-1-ol/i.test(chain3), `cyclohexanol → bromocyclohexane → cyclohexene → 2-bromocyclohexan-1-ol runs to the end (${chain3.slice(0, 160)})`);
+  while (await page.locator('#rxSteps button:has-text("Remove step")').count()) await page.locator('#rxSteps button:has-text("Remove step")').first().click();  // back to one step for the checks below
   // hydroboration: the product is drawn with wedges and hashes and says which groups share a face; the mechanism no longer hides the intermediate
   await page.fill('#nameInput', 'CC1=CCCCC1');
   await page.click('#nameBtn');

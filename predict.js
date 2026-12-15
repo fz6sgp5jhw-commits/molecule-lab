@@ -12,7 +12,7 @@ import { antiConformers, cis2D } from './anti.js';
 export const PATHWAYS = ['SN1', 'SN2', 'E1', 'E2'];
 export const LAMPS = [...PATHWAYS, 'Addition'];
 export const STEREOSPECIFIC = { SN2: true, E2: true, SN1: false, E1: false };
-const BOX_TEXT = { nuc: 'strong nucleophile, weak base', nucbase: 'strong nucleophile and strong base', bulky: 'strong, bulky base (poor nucleophile)', weak: 'weak nucleophile, weak base', activator: 'turns OH into a leaving group' };
+const BOX_TEXT = { nuc: 'strong nucleophile, weak base', nucbase: 'strong nucleophile and strong base', bulky: 'strong, bulky base (poor nucleophile)', base: 'strong base, poor nucleophile (not crowded)', weak: 'weak nucleophile, weak base', activator: 'turns OH into a leaving group' };
 const CLS_TEXT = { methyl: 'methyl', 1: '1°', 2: '2°', 3: '3°', vinyl: 'vinyl', aryl: 'aryl' };
 
 const lgKind = (lg) => lg === 'OH' ? 'OH' : /^O/.test(lg) ? 'sulfonate' : 'halide';

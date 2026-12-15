@@ -915,6 +915,7 @@
       "nuc": "Strong nucleophile, weak base: it prefers to attack carbon (substitution) rather than pull off a proton.",
       "nucbase": "Strong nucleophile and strong base: substitution and elimination compete; the substrate class decides.",
       "bulky": "Strong but bulky base: too crowded to reach carbon, so it pulls off the most reachable β-H (elimination).",
+      "base": "Strong base, but not a nucleophile at carbon (like NaH): it pulls off a β-H (elimination) and does not substitute.",
       "weak": "Weak nucleophile, weak base (neutral): it waits for a carbocation to form first (SN1/E1).",
       "activator": "Turns the poor OH leaving group into a good one first."
     },

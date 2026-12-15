@@ -14,11 +14,13 @@
 
     { "when": { "cls": "methyl", "box": ["nuc", "nucbase", "bulky"] }, "lamps": { "SN2": "major" }, "reasons": ["methyl_sn2"] },
     { "when": { "cls": "methyl", "box": "weak" }, "lamps": {}, "reasons": ["methyl_weak"] },
+    { "when": { "cls": "methyl", "box": "base" }, "notCovered": "base_methyl" },
 
     { "when": { "cls": "1", "box": "nuc" }, "lamps": { "SN2": "major" }, "reasons": ["primary_sn2"] },
     { "when": { "cls": "1", "ab": true, "box": ["nucbase", "bulky"] }, "lamps": { "SN2": "major" }, "reasons": ["primary_sn2", "ab1_no_beta_h"] },
     { "when": { "cls": "1", "box": "nucbase" }, "lamps": { "SN2": "major", "E2": "minor" }, "reasons": ["primary_sn2", "strong_base_some_e2"], "tags": ["disagree"] },
     { "when": { "cls": "1", "box": "bulky" }, "lamps": { "E2": "major", "SN2": "minor" }, "reasons": ["bulky_base"] },
+    { "when": { "cls": "1", "box": "base" }, "notCovered": "base_primary" },
     { "when": { "cls": "1", "ab": true, "box": "weak", "solvent": "protic" }, "lamps": { "SN1": "major" }, "reasons": ["ab_cation", "weak_protic_sn1", "ab1_no_beta_h"] },
     { "when": { "cls": "1", "box": "weak" }, "lamps": {}, "reasons": ["primary_weak"] },
 
@@ -26,6 +28,7 @@
     { "when": { "cls": "2", "ab": true, "box": "nucbase", "solvent": "aprotic" }, "lamps": { "SN2": "major", "E2": "competing" }, "reasons": ["course_ab_aprotic_sn2"], "tags": ["course"] },
     { "when": { "cls": "2", "box": "nucbase" }, "lamps": { "E2": "major", "SN2": "minor" }, "reasons": ["secondary_strong_base", "books_disagree_2"], "tags": ["disagree"] },
     { "when": { "cls": "2", "box": "bulky" }, "lamps": { "E2": "major" }, "reasons": ["bulky_base", "hofmann_2_varies"], "tags": ["disagree"] },
+    { "when": { "cls": "2", "box": "base" }, "lamps": { "E2": "major" }, "reasons": ["strong_base_e2_secondary"] },
     { "when": { "cls": ["2", "3"], "box": "weak", "solvent": "protic", "heat": true }, "lamps": { "SN1": "major", "E1": "competing" }, "reasons": ["course_weak_protic_heat", "books_heat_e1"], "tags": ["course", "disagree"] },
     { "when": { "cls": ["2", "3"], "box": "weak", "solvent": "protic" }, "lamps": { "SN1": "major", "E1": "minor" }, "reasons": ["weak_protic_sn1"] },
     { "when": { "cls": ["2", "3"], "box": "weak" }, "notCovered": "weak_aprotic" },
@@ -33,7 +36,7 @@
     { "when": { "cls": "3", "box": "nuc", "solvent": "protic" }, "lamps": { "SN1": "major", "E1": "minor" }, "reasons": ["tertiary_no_sn2", "weak_protic_sn1"] },
     { "when": { "cls": "3", "ab": true, "box": "nuc", "solvent": "aprotic" }, "lamps": { "SN1": "major", "E1": "minor" }, "reasons": ["tertiary_no_sn2", "course_3_ab_aprotic_sn1"], "tags": ["course"] },
     { "when": { "cls": "3", "box": "nuc" }, "notCovered": "tertiary_nuc_aprotic", "tags": ["disagree"] },
-    { "when": { "cls": "3", "box": ["nucbase", "bulky"] }, "lamps": { "E2": "major" }, "reasons": ["tertiary_no_sn2", "tertiary_strong_base"] }
+    { "when": { "cls": "3", "box": ["nucbase", "bulky", "base"] }, "lamps": { "E2": "major" }, "reasons": ["tertiary_no_sn2", "tertiary_strong_base"] }
   ],
   "reasons": {
     "methyl_sn2": "A methyl carbon is completely open to backside attack and has no β-hydrogens, so SN2 is the only path.",
@@ -54,6 +57,9 @@
     "weak_protic_sn1": "The weak nucleophile can't push the leaving group out, so the leaving group leaves first (carbocation), helped by the polar protic solvent, and the solvent then attacks (SN1).",
     "weak_aprotic": "A weak nucleophile without a polar protic solvent to stabilise a carbocation isn't covered yet.",
     "tertiary_no_sn2": "A 3° carbon is too crowded for backside attack, so SN2 can't happen.",
+    "base_methyl": "NaH is a base, not a nucleophile, and a methyl carbon has no β-hydrogen to remove: nothing useful happens, so this is not covered.",
+    "base_primary": "On a 1° carbon NaH has no good path (it is not a nucleophile for SN2, and a plain strong base on a 1° halide is not a case this tool decides): not covered.",
+    "strong_base_e2_secondary": "NaH is a strong base but a poor nucleophile (H⁻ is not a nucleophile at carbon), so on a 2° carbon it removes a β-hydrogen: E2, giving the more substituted alkene (Zaitsev).",
     "tertiary_strong_base": "A strong base removes a β-hydrogen from the crowded 3° substrate: E2.",
     "course_3_ab_aprotic_sn1": "Your course (Ch 6 test, 2a): a 3° benzylic or allylic carbon is too crowded for SN2, but its cation is so stable that SN1 happens even in a polar aprotic solvent like DMSO. The product is racemic. The same cation can also lose a β-H (E1); that is shown as minor because the good nucleophile traps the cation first. A plain 3° halide with a good nucleophile in an aprotic solvent is still not covered: textbooks disagree.",
     "tertiary_nuc_aprotic": "A 3° substrate with a good nucleophile in a polar aprotic solvent isn't covered yet: textbooks don't agree on one answer.",

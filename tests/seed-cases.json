@@ -1,6 +1,117 @@
 {
  "_about": "Expected textbook answers for the SN1/SN2/E1/E2 engine (docs/mechanisms-plan.md, 'Seed test set' and the confirmed course worksheet answers). Each case: substrate SMILES (+ its name, checked by namer.js so a wrong SMILES fails loudly), steps [{reagent, solvent, heat, site}], expect for the last step: lamps (unlisted = none), products [{pathway, smiles, name, rank}], stereospecific, flags, notCovered, activation (first step). Seed 22 (menthyl/neomenthyl) is left out until checked against the course textbook; worksheet cases are only here once confirmed from Peter's answer key. Ch 8 additions (docs/ch8-10-app-gaps.md \"Seed cases\", ids A-…): expect.addition = {intermediate, regio, stereospecific} from data/additions.json; product stereo racemic | mixture | null; classify = Q6/Q7 regiochemistry per reagent; reagentMatching noGuess = drawn molecule that must get no estimated SN/E box.",
  "cases": [
+  {
+   "id": "nah-2",
+   "substrate": "BrC1CCCCC1",
+   "substrateName": "bromocyclohexane",
+   "steps": [
+    {
+     "reagent": "NaH",
+     "solvent": "THF",
+     "heat": true
+    }
+   ],
+   "expect": {
+    "lamps": {
+     "E2": "major"
+    },
+    "reasons": [
+     "strong_base_e2_secondary"
+    ],
+    "products": [
+     {
+      "pathway": "E2",
+      "smiles": "C1=CCCCC1",
+      "name": "cyclohexene",
+      "rank": "major"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nah-3",
+   "substrate": "CC(C)(C)Br",
+   "substrateName": "2-bromo-2-methylpropane",
+   "steps": [
+    {
+     "reagent": "NaH",
+     "solvent": "THF"
+    }
+   ],
+   "expect": {
+    "lamps": {
+     "E2": "major"
+    },
+    "products": [
+     {
+      "pathway": "E2",
+      "smiles": "C=C(C)C",
+      "name": "2-methylprop-1-ene",
+      "rank": "major"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nah-1",
+   "substrate": "CCCCBr",
+   "substrateName": "1-bromobutane",
+   "steps": [
+    {
+     "reagent": "NaH",
+     "solvent": "THF"
+    }
+   ],
+   "expect": {
+    "notCovered": "base_primary"
+   }
+  },
+  {
+   "id": "nah-me",
+   "substrate": "CBr",
+   "steps": [
+    {
+     "reagent": "NaH",
+     "solvent": "THF"
+    }
+   ],
+   "expect": {
+    "notCovered": "base_methyl"
+   }
+  },
+  {
+   "id": "nah-chain",
+   "substrate": "OC1CCCCC1",
+   "substrateName": "cyclohexanol",
+   "steps": [
+    {
+     "reagent": "PBr3",
+     "solvent": "DMF"
+    },
+    {
+     "reagent": "NaH",
+     "solvent": "THF",
+     "heat": true
+    },
+    {
+     "reagent": "Br2, H2O"
+    }
+   ],
+   "expect": {
+    "lamps": {
+     "Addition": "major"
+    },
+    "products": [
+     {
+      "pathway": "Addition",
+      "smiles": "O[C@H](CCCC1)[C@@H]1Br",
+      "name": "2-bromocyclohexan-1-ol",
+      "rank": "major"
+     }
+    ]
+   }
+  },
   {"id": "C8-OsO4-1", "about": "OsO4: syn dihydroxylation; cyclohexene → cis-cyclohexane-1,2-diol (meso)", "substrate": "C1=CCCCC1", "steps": [{"reagent": "OsO4"}], "expect": {"lamps": {"Addition": "major"}, "addition": {"intermediate": "osmate", "regio": "none", "stereo": "syn", "stereospecific": "Y"}, "productCount": {"Addition": 1}, "products": [{"pathway": "Addition", "smiles": "O[C@H]1CCCC[C@H]1O", "stereo": "meso", "rank": "major", "sides": [[[0, 1], [7, 6], "cis"]]}]}},
   {"id": "C8-OsO4-2", "about": "syn + cis-but-2-ene → meso-butane-2,3-diol (stereospecific)", "substrate": "C/C=C\\C", "steps": [{"reagent": "OsO4; NaHSO3, H2O"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C[C@@H](O)[C@H](C)O", "stereo": "meso", "name": "(2R,3S)-butane-2,3-diol"}]}},
   {"id": "C8-OsO4-3", "about": "syn + trans-but-2-ene → (±)-butane-2,3-diol", "substrate": "C/C=C/C", "steps": [{"reagent": "OsO4, NMO"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C[C@@H](O)[C@@H](C)O", "stereo": "racemic"}]}},
