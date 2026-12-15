@@ -878,9 +878,10 @@ export async function mountReactions(app){
         const key = episode.frames.findIndex((f) => f.key);
         mount.dataset.epKey = String(key + 1);
         mount.dataset.epReady = '1';
-      } catch (e){ console.error(e); mount.innerHTML = `<div class="msg bad">The 3D player failed: ${esc(e.message)}</div>`; }
+        win.scrollIntoView({ behavior: smooth(), block: 'start' }); // the window grew from a small "Building…" box to the player: on a phone it was left far below the screen
+      } catch (e){ console.error(e); mount.innerHTML = `<div class="msg bad">The 3D player failed: ${esc(e.message)}</div>`; win.scrollIntoView({ behavior: smooth(), block: 'start' }); }
     };
-    const fail = (m) => { if (job.dead) return; job.worker = null; mount.innerHTML = m.type === 'unsupported' ? `<div class="msg warn"><b>No 3D episode for this one.</b> ${esc(m.message)}</div>` : `<div class="msg bad">The 3D build failed: ${esc(m.message)}</div>`; };
+    const fail = (m) => { if (job.dead) return; job.worker = null; win.scrollIntoView({ behavior: smooth(), block: 'start' }); mount.innerHTML = m.type === 'unsupported' ? `<div class="msg warn"><b>No 3D episode for this one.</b> ${esc(m.message)}</div>` : `<div class="msg bad">The 3D build failed: ${esc(m.message)}</div>`; };
     const msgOf = (m) => (m.type === 'progress' ? progress(m.text) : m.type === 'done' ? done(m.episode) : fail(m));
     let worker = null;
     try { worker = new Worker(new URL('./episode-worker.js', import.meta.url), { type: 'module' }); } catch (e){ worker = null; }

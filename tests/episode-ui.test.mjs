@@ -180,6 +180,17 @@ for (const [w, h, tag] of [[1280, 900, 'desktop'], [390, 844, 'phone']]){
       await hbBtn.click();
       await page.waitForSelector('#mechMount[data-ep-ready="1"] .ep .ep-strip .ep-chip', { timeout: 180000 });
       ok(/step 1 of 11/.test(await page.textContent('#mechMount .ep .ep-count')), 'hydroboration 3D: 11 steps');
+      // stepping never moves the layout: the window keeps one height through all 11 steps (it used to change by up to 160 px)
+      const heights = await page.evaluate(async () => {
+        const ep = [...document.querySelectorAll('#mechMount *')].find((e) => e.__ep).__ep, out = [];
+        for (let i = 0; i < ep.frames.length; i++){ ep.go(i); await new Promise((r) => setTimeout(r, 150)); out.push(Math.round(document.querySelector('#mechWin').getBoundingClientRect().height)); }
+        ep.go(0); return out;
+      });
+      ok(Math.max(...heights) - Math.min(...heights) <= 2, `hydroboration 3D: the window height does not change from step to step (${Math.min(...heights)}–${Math.max(...heights)} px)`);
+      // once built, the window is on screen (it used to be left far below, so on a phone nothing seemed to happen)
+      await page.waitForTimeout(500);
+      const winTop = await page.evaluate(() => document.querySelector('#mechWin').getBoundingClientRect().top);
+      ok(winTop > -50 && winTop < 300, `hydroboration 3D: the window is scrolled into view when the player is ready (top ${Math.round(winTop)} px)`);
       const hbSum = await page.textContent('#mechMount .ep .ep-sum');
       ok(/1-methylcyclohexene/.test(hbSum) && /BH/.test(hbSum) && /2-methylcyclohexan-1-ol/.test(hbSum), `hydroboration 3D: step 1 summary names substrate, BH₃ and product (${hbSum})`);
       const hbWords = await allWords(page);

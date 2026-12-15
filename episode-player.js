@@ -616,6 +616,11 @@ export async function mountEpisode(host, episode, opts = {}){
     stripEl.appendChild(b);
     return b;
   });
+  // sections that come and go from step to step keep their space (hidden, not removed) once reserveWords has measured the tallest one
+  function hold(el, on){
+    if (el.dataset.reserve){ el.hidden = false; el.style.visibility = on ? '' : 'hidden'; el.style.minHeight = el.dataset.reserve + 'px'; }
+    else el.hidden = !on;
+  }
   function showText(n){
     const f = frames[n];
     $('.ep-cap').textContent = f.caption;
@@ -627,16 +632,17 @@ export async function mountEpisode(host, episode, opts = {}){
     $('.ep-elkey').innerHTML = els.map((el) => `<span><i style="background:${ELEMENT_COLOUR[el] || '#ccc'}"></i>${el}</span>`).join('');
     const sum = $('.ep-sum');
     sum.textContent = f.n === 1 && episode.summary ? episode.summary : '';
-    sum.hidden = !sum.textContent;
+    hold(sum, !!sum.textContent);
     const roles = [...new Set((f.tags || []).map((t) => t.role).filter(Boolean))];
     const rk = $('.ep-rolekey');
     rk.innerHTML = roles.length ? 'Label edges: ' + roles.map((r) => `<span><i style="border-color:${ARROW_COLOUR[r]}"></i>${ROLE_WORD[r]}</span>`).join('') : '';
-    rk.hidden = !roles.length;
+    hold(rk, roles.length > 0);
     const seen = new Set(), key = [];
     for (const ar of f.arrows){ const l = ar.label || ARROW_WORD[ar.meaning] || ''; if (l && !seen.has(l)){ seen.add(l); key.push(`<span><i style="background:${ARROW_COLOUR[ar.meaning] || ARROW_COLOUR.other}"></i>${l}</span>`); } }
-    const ak = $('.ep-arrowkey'); ak.innerHTML = key.join(''); ak.hidden = !key.length;
+    const ak = $('.ep-arrowkey'); ak.innerHTML = key.join(''); hold(ak, key.length > 0);
     chips.forEach((c, k) => { c.setAttribute('aria-current', String(k === n)); });
-    chips[n].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // bring the chip into view by scrolling the strip itself: scrollIntoView would also scroll the PAGE (the strip can be off screen), which is a jump
+    { const cr = chips[n].getBoundingClientRect(), sr = stripEl.getBoundingClientRect(); if (cr.left < sr.left || cr.right > sr.right) stripEl.scrollLeft += (cr.left - sr.left) - (sr.width - cr.width) / 2; }
     // the ball on the energy hill
     const path = host.querySelector('svg.hill path'), ball = host.querySelector('svg.hill circle');
     const x = episode.hill.stops[f.hill] ?? 8;
@@ -739,12 +745,28 @@ export async function mountEpisode(host, episode, opts = {}){
     tv.clear(); holder.remove();
   }
 
+  // The caption and the explanation differ in length from step to step. Left alone, the box grows and shrinks, so the picture, the
+  // step buttons and everything below jump on every step (on a phone the Next button slid out from under the finger). Reserve the
+  // height of the longest step once (and again when the width changes and the lines wrap differently).
+  function reserveWords(){
+    const cur = st.i || 0;
+    const cap = $('.ep-cap'), say = $('.ep-say'), parts = ['.ep-sum', '.ep-rolekey', '.ep-arrowkey'].map((q) => $(q));
+    for (const el of [cap, say, ...parts]){ el.style.minHeight = ''; el.style.visibility = ''; delete el.dataset.reserve; }
+    const most = new Map([cap, say, ...parts].map((el) => [el, 0]));
+    for (let n = 0; n < frames.length; n++){
+      showText(n);
+      for (const [el, h] of most) if (!el.hidden) most.set(el, Math.max(h, el.offsetHeight));
+    }
+    for (const [el, h] of most){ if (!h) continue; el.style.minHeight = h + 'px'; if (parts.includes(el)) el.dataset.reserve = String(h); }
+    showText(cur);
+  }
   // ---------------- go
+  reserveWords();
   showText(0);
   st.cam = cameraFor(0);
   await draw(momentAt(0, 0, 1), { from: st.cam, to: st.cam, k: 1 });
   viewer.resize();
-  const onResize = () => { viewer.resize(); viewer.render(); };
+  const onResize = () => { reserveWords(); viewer.resize(); viewer.render(); };
   window.addEventListener('resize', onResize);
   refreshThumbs().catch((e) => console.warn('thumbnails skipped', e));
   const api = { st, go, settle, viewer, frames, draw, momentAt, cameraFor, viewArray, resize: onResize, destroy(){ stop(); st.play = false; window.removeEventListener('resize', onResize); try { viewer.clear(); } catch (e){ /* already gone */ } host.innerHTML = ''; } };
