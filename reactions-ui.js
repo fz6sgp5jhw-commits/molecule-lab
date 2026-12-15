@@ -20,6 +20,8 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉';
 const subs = (s) => s.replace(/\d/g, (d) => SUB[d]);
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 const CLS_TEXT = { methyl: 'methyl', 1: '1°', 2: '2°', 3: '3°', vinyl: 'vinyl', aryl: 'aryl' };
+// shown only when the substrate has a C=C: without them an addition (and its card, drawing and ▶ 3D) could only be reached by typing the reagent's name
+const ADD_QUICK = ['HBr', 'Br2', 'hydroboration', 'OsO4'];
 const QUICK = ['NaI', 'NaCN', 'NaN3', 'CH3SNa', 'NaOEt', 'KOtBu', 'H2O', 'EtOH', 'TsCl'];
 const SOLVENT_CHIPS = ['H2O', 'MeOH', 'EtOH', 'DMSO', 'DMF', 'acetone', 'THF'];
 const ROLES = ['nuc', 'nucbase', 'bulky', 'weak'];
@@ -151,6 +153,7 @@ export async function mountReactions(app){
     if (key === st.key){ st.keepOut = false; return; }
     st.key = key;
     st.mol = m; st.site = 0; st.sites = []; st.an = null; st.frags = [];
+    showAddChips(m);
     // a product loaded from a result card keeps the results and mechanism on screen (marked as earlier)
     if (st.keepOut && st.res){ st.keepOut = false; $('rxStale').textContent = texts.ui.stale; $('rxStale').hidden = false; }
     else { st.keepOut = false; clearOut(); }
@@ -382,6 +385,16 @@ export async function mountReactions(app){
     b.onclick = () => { $('rxReagentInput').value = r.label; st.drawn = null; setReagent(r, 'chip'); setMsg(''); };
     $('rxReagentChips').appendChild(b);
   }
+  for (const q of ADD_QUICK){
+    const r = findReagent(cat, q); if (!r) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip chip-add'; b.dataset.q = q; b.textContent = r.label; b.hidden = true;
+    b.title = 'Adds across the C=C';
+    b.onclick = () => { $('rxReagentInput').value = r.label; st.drawn = null; setReagent(r, 'chip'); setMsg(''); };
+    $('rxReagentChips').appendChild(b);
+  }
+  const hasCC = (m) => { if (!m) return false; for (let b = 0; b < m.getAllBonds(); b++){ if (m.getBondOrder(b) === 2 && m.getAtomicNo(m.getBondAtom(0, b)) === 6 && m.getAtomicNo(m.getBondAtom(1, b)) === 6) return true; } return false; };
+  const showAddChips = (m) => { const on = hasCC(m); for (const b of $('rxReagentChips').querySelectorAll('.chip-add')) b.hidden = !on; };
+  showAddChips(null);
   $('rxReagentForm').onsubmit = (e) => {
     e.preventDefault();
     const t = $('rxReagentInput').value.trim(); if (!t) return;

@@ -66,11 +66,18 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), '390 px with the stereo card: no sideways scroll');
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.fill('#nameInput', 'CCO'); await page.click('#nameBtn'); await page.waitForTimeout(500);
+  ok((await page.evaluate(() => [...document.querySelectorAll('#rxReagentChips .chip-add')].every((b) => b.hidden || b.offsetParent === null))), 'ethanol (no C=C): the addition chips are hidden');
   // hydroboration: the product is drawn with wedges and hashes and says which groups share a face; the mechanism no longer hides the intermediate
   await page.fill('#nameInput', 'CC1=CCCCC1');
   await page.click('#nameBtn');
   await page.waitForTimeout(500);
-  await page.fill('#rxReagentInput', 'hydroboration'); await page.press('#rxReagentInput', 'Enter');
+  // the phone route: no typing, the addition chips appear because the molecule has a C=C, and tapping one sets the reagent
+  const addChips = () => page.evaluate(() => [...document.querySelectorAll('#rxReagentChips .chip-add')].map((b) => ({ t: b.textContent, shown: !b.hidden && b.offsetParent !== null })));
+  const ch = await addChips();
+  ok(ch.length >= 4 && ch.every((c) => c.shown) && ch.some((c) => /BH₃·THF; H₂O₂/.test(c.t)), `alkene loaded: addition chips are shown (${ch.map((c) => c.t).join(' | ')})`);
+  await page.click('#rxReagentChips .chip-add:has-text("BH₃·THF; H₂O₂")');
+  ok(/BH₃·THF; H₂O₂/.test(await page.inputValue('#rxReagentInput')), 'tapping the hydroboration chip fills the reagent');
   await page.click('#rxPredict');
   await page.waitForFunction(() => /same face/.test(document.querySelector('#rxCards').textContent), null, { timeout: 20000 });
   const hb = (await text('#rxCards .rx-card')).replace(/\s+/g, ' ');
