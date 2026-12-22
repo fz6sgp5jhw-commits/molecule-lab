@@ -81,9 +81,15 @@ export function placer({ segs = [], boxes = [] } = {}){
   return { place, clearance, reserve, reservePath, pickCurve, used };
 }
 
-// estimated size of a text label in the drawing's units (VT323 is about 0.5 em wide per glyph, sub/superscripts count less)
+// estimated size of a text label in the drawing's units. A glyph is `glyphRatio` em wide: 0.5 for the pixel font
+// (VT323, what the layout was first tuned on, and what the Node tests use), 0.6 for the Library's monospace font.
+// The viewer measures the font actually in use and calls setGlyphRatio, so labels are spaced for the real text
+// instead of the text being shrunk to fit the old estimate. Sub/superscripts count 0.6 of a glyph.
+let glyphRatio = 0.5;
+export function setGlyphRatio(r){ if (r > 0.3 && r < 0.9) glyphRatio = r; }
+export function getGlyphRatio(){ return glyphRatio; }
 export function textBox(t, size){
   let n = 0;
   for (const ch of String(t)) n += /[₀-₉⁰-⁹⁺⁻]/.test(ch) ? 0.6 : 1;
-  return { w: Math.max(1, n) * size * 0.5 + 2, h: size * 0.75 };
+  return { w: Math.max(1, n) * size * glyphRatio + 2, h: size * 0.75 };
 }

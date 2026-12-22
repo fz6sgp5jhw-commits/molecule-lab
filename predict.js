@@ -6,8 +6,9 @@
 import { analyse, cationPathways, alkenesFrom, alkeneProducts, buildProduct, LG_LABEL } from './reactivity.js';
 import { findReagent, findSolvent } from './reagents.js';
 import { findChairRings, buildChairs } from './chair.js';
-import { predictAddition, alkeneBonds, epoxideOf } from './addition.js';
+import { predictAddition, alkeneBonds, epoxideOf, hasBoron, oxidiseOrganoborane } from './addition.js';
 import { antiConformers, cis2D } from './anti.js';
+import { predictPi } from './pisystems.js';
 
 export const PATHWAYS = ['SN1', 'SN2', 'E1', 'E2'];
 export const LAMPS = [...PATHWAYS, 'Addition'];
@@ -41,6 +42,17 @@ function resolveReagent(cat, reagent){ return typeof reagent === 'string' ? find
 const ALSO_ADDS = ['HX', 'X2', 'H3O'];
 export function predict(OCL, mol, reagent, opts = {}, data){
   const r = resolveReagent(data.cat, reagent);
+  // A molecule with boron in it (an organoborane, e.g. from BH₃ alone): only the H₂O₂ / HO⁻ oxidation is covered.
+  // Checked first so no SN/E or alkene rule ever treats the B atom as an ordinary substituent.
+  if (hasBoron(mol)){
+    if (r && r.id === 'h2o2-naoh') return oxidiseOrganoborane(OCL, mol, r);
+    return { lamps: {}, reasons: [], pathways: {}, warnings: [], flags: [], path: [], notCovered: 'organoborane_substrate' };
+  }
+  // Ch 9/11 (pisystems.js): alkynes, NaNH₂ on a dihalide, acetylide + alkyl halide, HX on a conjugated diene, Diels–Alder
+  if (r && data.additions){
+    const pi = predictPi(OCL, mol, r, opts, data, predict);
+    if (pi) return pi;
+  }
   // HO⁻ (`open`) only goes to the addition engine for an epoxide (SN2 ring opening); elsewhere it is an SN/E reagent
   if (r && r.open && !r.add && data.additions && epoxideOf(OCL, mol.getCompactCopy())){
     const a = predictAddition(OCL, mol, r, opts, data);

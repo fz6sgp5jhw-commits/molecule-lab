@@ -30,7 +30,7 @@
 //   ['beyond', anchor, k, from] k·BL further along the line from → anchor
 
 import { density, elementOf } from './density.js';
-import { placer, textBox } from './mech-place.js';
+import { placer, textBox, setGlyphRatio } from './mech-place.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const BL = 42;
@@ -238,6 +238,23 @@ const merge = (a, b) => {
   }
   return out;
 };
+// How wide one glyph of the drawing font is, in em. The drawing text uses `font: Npx var(--mono)` (viewers.css),
+// so measure that font on a canvas. Monospace: every glyph is the same width, so one "0" tells all.
+// No document (Node) or no answer: 0.5, the pixel font's width, which is what the layout was written for.
+const ratioCache = new Map();
+function measureGlyphRatio(host){
+  try {
+    const family = getComputedStyle(host).getPropertyValue('--mono').trim();
+    if (!family) return 0.5;   // the Lab sets no --mono: it draws in VT323, the pixel font the layout was written for
+    if (!ratioCache.has(family)){
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = '100px ' + family;
+      ratioCache.set(family, c.measureText('0').width / 100);
+    }
+    return ratioCache.get(family);
+  } catch (e){ return 0.5; }
+}
+
 export function frameApplies(f, flags, skipProton){
   if (f.if && !flags[f.if]) return false;
   if (f.unless && flags[f.unless]) return false;
@@ -354,7 +371,7 @@ function drawForm(svg, ctx, f, { P, R, anyR, tok, show }){
   const labels = { ...(ctx.labels || {}), ...(f.labels || {}) };
   const roleOf = new Map(); // atom index → role name (for labels, data attributes)
   for (const [r, a] of Object.entries(roles)) if (a != null && !roleOf.has(a)) roleOf.set(a, r);
-  const near = new Set([ca, lg, roles.c, roles.cb, roles.n, roles.g, roles.ab, roles.y, roles.a, roles.b].filter((a) => a != null));
+  const near = new Set([ca, lg, ...Object.values(roles)].filter((a) => a != null && typeof a === 'number'));
   const L = {};
   for (const k of LAYERS) L[k] = el('g', { class: `mv-L mv-L-${k}` }, svg);
   const moved = f.move || f.moved;
@@ -404,20 +421,20 @@ function drawForm(svg, ctx, f, { P, R, anyR, tok, show }){
     nodeOf.set('v:' + r, nodes.length);
     nodes.push({ key: 'v:' + r, p: x.p, role: r, el: elementOf(vText(r)), charge: chargeAt.get('v:' + r) || 0, delta: deltaAt.get('v:' + r) || 0, radical: radicals.has(r) });
   }
-  const STATE = { solid: 'full', single: 'full', double: 'full', partial: 'partial', pdouble: 'pdouble' };
+  const STATE = { solid: 'full', single: 'full', double: 'full', triple: 'full', partial: 'partial', pdouble: 'pdouble', ptriple: 'pdouble' };
   const gBonds = [];
   for (let b = 0; b < m.getBonds(); b++){
     const a1 = m.getBondAtom(0, b), a2 = m.getBondAtom(1, b);
     const o = over.get(b), st = o ? o.st : 'solid';
     if (st === 'none') continue;
-    const order = st === 'single' ? 1 : st === 'double' ? 2 : st === 'solid' ? m.getBondOrder(b) : 1;
+    const order = st === 'single' ? 1 : st === 'double' ? 2 : st === 'triple' ? 3 : st === 'ptriple' ? 2 : st === 'solid' ? m.getBondOrder(b) : 1;
     const key = o ? o.key : null;
     gBonds.push({ a: nodeOf.get(a1), b: nodeOf.get(a2), order, state: isBreaking(key) && STATE[st] === 'full' ? 'breaking' : STATE[st] || 'full', key, b0: b });
   }
   for (const { A, B, st, key } of extra){
     const ka = A.a != null ? A.a : 'v:' + A.v, kb = B.a != null ? B.a : 'v:' + B.v;
     if (!nodeOf.has(ka) || !nodeOf.has(kb)) continue;
-    gBonds.push({ a: nodeOf.get(ka), b: nodeOf.get(kb), order: st === 'double' ? 2 : 1, state: isBreaking(key) && STATE[st] === 'full' ? 'breaking' : STATE[st] || 'full', key });
+    gBonds.push({ a: nodeOf.get(ka), b: nodeOf.get(kb), order: st === 'double' ? 2 : st === 'triple' ? 3 : 1, state: isBreaking(key) && STATE[st] === 'full' ? 'breaking' : STATE[st] || 'full', key });
   }
   // a bond that a lone-pair arrow is about to make: a faint, growing cloud
   for (const [from, to] of f.arrows || []){
@@ -463,7 +480,7 @@ function drawForm(svg, ctx, f, { P, R, anyR, tok, show }){
   };
   const OFFS = { 1: [[0]], 2: [[-2.5], [2.5]], 3: [[-4], [0], [4]] };
   const offsFor = (st, order) => st === 'single' ? OFFS[1] : st === 'double' ? OFFS[2] : st === 'partial' ? [[0, true]]
-    : st === 'pdouble' ? [[-2.5], [2.5, true]] : (OFFS[order] || OFFS[1]);
+    : st === 'pdouble' ? [[-2.5], [2.5, true]] : st === 'triple' ? OFFS[3] : st === 'ptriple' ? [[-4], [0], [4, true]] : (OFFS[order] || OFFS[1]);
   const shortBy = (a) => (labelOf(a) ? 9 : 0);
   // ts4: the four-centre transition state, shaded behind its four atoms
   if (f.ts4){
@@ -495,7 +512,10 @@ function drawForm(svg, ctx, f, { P, R, anyR, tok, show }){
     lineLine(P[a1], P[a2], shortBy(a1), shortBy(a2), cls, offsFor(st, m.getBondOrder(b)), o ? o.key : null);
   }
   for (const { A, B, st, key } of extra){
-    const s = (x) => (x.v ? 9 : shortBy(x.a));
+    // a bond to a drawn reagent atom (Os, OH, BH₂ ...) stops at the edge of that label's box: a wider label (more letters,
+    // a wider font) keeps the bond off its glyphs. 9 is the least, for a one-letter label.
+    const reagentTrim = (role) => Math.max(9, Math.hypot(textBox(vText(role), 20).w / 2 + 1, 7));
+    const s = (x) => (x.v ? reagentTrim(x.v) : shortBy(x.a));
     lineLine(A.p, B.p, s(A), s(B), 'mv-bond mv-centre mv-new', offsFor(st, 1), key);
   }
   const labelPts = [];
@@ -834,6 +854,7 @@ export function openMechanism(host, opts){
   const gloss = host.querySelector('.mv-gloss'), result = host.querySelector('.mv-result'), qbtns = host.querySelector('.mv-qbtns');
   buildSide(side, texts, ctx.humps);
   const tw = typewriter(dialog);
+  setGlyphRatio(measureGlyphRatio(host)); // space labels for the font in use (see mech-place.js)
   ctx.geo = layout(opts.OCL, opts.mol, opts.site, ctx.roles, flags, template.place);
   // symmetry ranks, so tapping any equivalent atom counts as right
   opts.mol.ensureHelperArrays(opts.OCL.Molecule.cHelperSymmetrySimple);

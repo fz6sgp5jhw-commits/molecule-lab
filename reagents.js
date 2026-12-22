@@ -123,17 +123,33 @@ const HEAT = /^(heat|Δ|delta|reflux|hot|warm|heated)$/i;
 const LIGHT = /^(hv|hν|light|uv|uv light|sunlight)$/i;
 const PEROXIDE = /^(roor|ro-or|peroxides?|benzoyl peroxide|\(phco2\)2)$/i;
 // "A then B", "A followed by B", "A; B": the two halves of one composite step (BH₃ then H₂O₂/HO⁻, O₃ then DMS)
-const HALVES = /\s*;\s*|\s+then\s+|\s+followed\s+by\s+/i;
+const HALVES = /\s*;\s*(?:then\s+)?|,?\s+then\s+|\s+followed\s+by\s+/i;
+const COLD = /^(cold|ice|ice bath|low temperature|0\s*°?\s*C)$/i;
+// "HBr (2 eq)", "2 eq HBr", "3 NaNH₂", "excess Br₂": the number of equivalents, and the text without it
+function equivalents(text){
+  let eq = null;
+  const t = String(text)
+    .replace(/\(\s*(\d+(?:\.\d+)?)\s*eq(?:uiv(?:alents?)?)?\.?\s*\)/i, (m0, n) => { eq = Number(n); return ''; })
+    .replace(/^\s*(\d+)\s*(?:eq(?:uiv(?:alents?)?)?\.?\s+(?:of\s+)?)?(?=[A-Za-z])/, (m0, n) => { eq = Number(n); return ''; })
+    .replace(/^\s*excess\s+(?:of\s+)?/i, () => { eq = eq || 2; return ''; })
+    .replace(/,?\s*\(?excess\)?\s*$/i, (m0) => { if (m0.trim()){ eq = eq || 2; return ''; } return m0; })
+    .trim();
+  return { eq, text: t };
+}
 
 // One step's text → { text, reagent, solvent, heat, light, peroxide } or { error }.
 // Pieces are split on , / ; and each must be a known reagent, a solvent, heat (Δ, reflux, ≥ 50 °C),
 // light (hν) or peroxides (ROOR). A reagent's `pairs` then picks its partner entry: HBr + ROOR → HBr/ROOR,
 // Br₂ + hν → Br₂/hν, Br₂ in H₂O → bromine water, BH₃ then H₂O₂/HO⁻ → hydroboration-oxidation.
 export function parseStep(cat, text){
-  const body = String(text).trim().replace(/[;,]+$/, '');
+  const raw0 = String(text).trim().replace(/[;,]+$/, '');
+  if (!raw0) return { error: 'empty step' };
+  const wholeRaw = findReagent(cat, raw0);
+  if (wholeRaw) return { text: raw0, reagent: wholeRaw, solvent: wholeRaw.solvent || null, heat: false, light: false, peroxide: false, cold: false, eq: null };
+  const { eq, text: body } = equivalents(raw0);
   if (!body) return { error: 'empty step' };
   const whole = findReagent(cat, body);
-  if (whole) return { text: body, reagent: whole, solvent: whole.solvent || null, heat: false, light: false, peroxide: false };
+  if (whole) return { text: raw0, reagent: whole, solvent: whole.solvent || null, heat: false, light: false, peroxide: false, cold: false, eq };
   const halves = body.split(HALVES).filter(Boolean);
   if (halves.length === 2){
     const a = parseStep(cat, halves[0]), b = parseStep(cat, halves[1]);
@@ -142,14 +158,17 @@ export function parseStep(cat, text){
     const id = a.reagent.pairs && a.reagent.pairs[b.reagent.id];
     if (!id) return { error: `“${halves[1]}” isn’t a second part for ${a.reagent.label}` };
     const reagent = reagentById(cat, id);
-    return { text: body, reagent, solvent: reagent.solvent || null, heat: a.heat || b.heat, light: a.light || b.light, peroxide: a.peroxide || b.peroxide };
+    return { text: raw0, reagent, solvent: reagent.solvent || null, heat: a.heat || b.heat, light: a.light || b.light, peroxide: a.peroxide || b.peroxide, cold: a.cold || b.cold, eq: eq ?? a.eq ?? b.eq ?? null };
   }
-  const step = { text: body, reagent: null, solvent: null, heat: false, light: false, peroxide: false };
-  for (const raw of body.split(/[,/;+]|\s+in\s+|\s+(?=\d+\s*°)/)){
-    const piece = raw.trim().replace(/^(and|with)\s+/i, '');
+  const step = { text: raw0, reagent: null, solvent: null, heat: false, light: false, peroxide: false, cold: false, eq };
+  // "NaNH₂ heat" / "Br₂ hν": a condition written after the reagent without a comma
+  const spaced = body.replace(/\s+(heat|Δ|reflux|hν|hv|light|cold|warm)$/i, ', $1');
+  for (const raw of spaced.split(/[,/;+]|\s+in\s+|\s+(?=-?\d+\s*°)/)){
+    const piece = raw.trim().replace(/^(and|with)\s+/i, '').replace(/−/g, '-');
     if (!piece) continue;
     const temp = piece.match(/^(-?\d+)\s*°?\s*C$/i);
     if (HEAT.test(piece) || (temp && Number(temp[1]) >= 50)){ step.heat = true; continue; }
+    if (COLD.test(piece) || (temp && Number(temp[1]) <= 0)){ step.cold = true; continue; }
     if (temp) continue;
     if (LIGHT.test(piece)){ step.light = true; continue; }
     if (PEROXIDE.test(piece)){ step.peroxide = true; continue; }

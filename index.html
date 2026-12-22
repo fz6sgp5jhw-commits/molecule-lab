@@ -1743,7 +1743,9 @@ if (startQ.get('reagent')) window.reactions.then((rx) => {
     $('rxPredict').click();
     if (startQ.get('view') !== 'mech') return;
     const lamp = document.querySelector('#rxLamps .lamp.major') || document.querySelector('#rxLamps .lamp:not(.none)');
-    if (lamp) lamp.click();
+    // an alcohol activation (TsCl) or a chain has no lit lamp: play the first result card's mechanism instead
+    const play = lamp || document.querySelector('#rxPlayChain') || document.querySelector('#rxCards .rx-watch');
+    if (play) play.click();
   }, 60);
 });
 

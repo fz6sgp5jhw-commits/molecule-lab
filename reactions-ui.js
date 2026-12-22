@@ -4,22 +4,21 @@
 // wires it to the page. Names use the app's naming flow (PubChem → namer.js, checked by OPSIN),
 // passed in from index.html so there is one implementation.
 
-import { analyse, cationPathways, buildProduct, LG_LABEL } from './reactivity.js';
+import { analyse, cationPathways, LG_LABEL } from './reactivity.js';
 import { findReagent, matchMolecule, guessBox, notSNEReason, entryFromMolecule, findSolvent, parseSequence, parseStep, mergePair } from './reagents.js';
 import { plan as planRoutes } from './planner.js';
 import { classify } from './classify.js';
 import { faceDrawing } from './facedraw.js';
 import { predict, runSequence, rankSN1, rankSN2, rankE1, rankAlkenes, rankRadicals, PATHWAYS, LAMPS } from './predict.js';
 import { mountGrid } from './pathway-grid-ui.js';
-import { TEMPLATES, PRELUDES, ACTIVATION, ADD_TEMPLATES } from './mech-templates.js';
+import { TEMPLATES } from './mech-templates.js';
+import { mechOptions, additionOptions, activationOptions, addTemplateOf, speciesText, subs, fill, CLS_TEXT, LG_ION } from './mech-options.js';
+import { alkeneBonds } from './addition.js';
+import { pairReaction } from './pisystems.js';
 import { openMechanism } from './mech-view.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SUB = '₀₁₂₃₄₅₆₇₈₉';
-const subs = (s) => s.replace(/\d/g, (d) => SUB[d]);
-const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
-const CLS_TEXT = { methyl: 'methyl', 1: '1°', 2: '2°', 3: '3°', vinyl: 'vinyl', aryl: 'aryl' };
 // shown only when the substrate has a C=C: without them an addition (and its card, drawing and ▶ 3D) could only be reached by typing the reagent's name
 const ADD_QUICK = ['HBr', 'Br2', 'hydroboration', 'OsO4'];
 const QUICK = ['NaI', 'NaCN', 'NaN3', 'CH3SNa', 'NaOEt', 'KOtBu', 'H2O', 'EtOH', 'TsCl'];
@@ -28,15 +27,8 @@ const ROLES = ['nuc', 'nucbase', 'bulky', 'weak'];
 const ROLE_TEXT = { nuc: 'Strong Nu, weak base', nucbase: 'Strong Nu + strong base', bulky: 'Bulky strong base', weak: 'Weak Nu / weak base' };
 const smooth = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 const LAMP_TEXT = { major: 'major', minor: 'minor', competing: 'competing', none: 'off' };
-// Alcohol activation before the main mechanism: which prelude, and how the activated leaving group is drawn
-const PRELUDE_OF = { HX: 'protonate', acid: 'protonate', PBr3: 'pbr3', SOCl2: 'socl2' };
-const ACTIVATED = {
-  protonate: { label: 'OH₂', LG: 'OH₂⁺', LGion: 'H₂O (neutral water)', bound: '+', free: '' },
-  pbr3: { label: 'O(H)PBr₂', LG: 'O(H)PBr₂⁺', LGion: 'HOPBr₂ (neutral)', bound: '+', free: '' },
-  socl2: { label: 'OS(O)Cl', LG: 'OS(O)Cl', LGion: '⁻OS(O)Cl (it falls apart into SO₂ + Cl⁻)', bound: '', free: '−' },
-};
-const ACT_ATOMS = { PBr3: [{ atom: 'P', rest: 'Br₂' }, { atom: 'Br' }], SOCl2: [{ atom: 'S', rest: '(O)Cl' }, { atom: 'Cl' }], TsCl: [{ atom: 'Ts' }, { atom: 'Cl' }], MsCl: [{ atom: 'Ms' }, { atom: 'Cl' }] };
-const LG_ION = { OTs: 'TsO⁻', OMs: 'MsO⁻', OSO2R: 'a sulfonate anion' };
+// conditions typed with the reagent that have no button of their own ("HBr, ROOR", "HBr, 0 °C", "HBr (2 eq)")
+const extrasOf = (x) => ({ light: x.light, peroxide: x.peroxide, cold: x.cold, eq: x.eq });
 const PARTNER = { SN1: 'E1', E1: 'SN1', SN2: 'E2', E2: 'SN2' };
 
 export async function mountReactions(app){
@@ -162,11 +154,13 @@ export async function mountReactions(app){
       if (st.frags.length === 1){ st.an = analyse(OCL, m); st.sites = st.an.sites; }
     }
     const ranking = st.frags.length > 1;
+    // two molecules that react with each other (diene + dienophile, alkyne + alkyl halide) keep the reagent box too
+    const pair = ranking ? pairReaction(OCL, m) : null;
     $('rxRank').hidden = !ranking;
-    $('rxMain').hidden = ranking;
-    if (ranking){ $('rxRankNote').textContent = fill(texts.ui.rankingMode, { n: st.frags.length }); $('rxRankList').replaceChildren(); }
+    $('rxMain').hidden = ranking && !pair;
+    if (ranking){ $('rxRankNote').textContent = fill(texts.ui.rankingMode, { n: st.frags.length }) + (pair ? ' ' + texts.ui.pairMode[pair] : ''); $('rxRankList').replaceChildren(); }
     renderSites(); renderFacts();
-    $('rxPredict').disabled = !m || ranking;
+    $('rxPredict').disabled = !m || (ranking && !pair);
   }
 
   // ---------- ranking mode ----------
@@ -260,17 +254,19 @@ export async function mountReactions(app){
   $('rxClassify').onclick = () => showClassify();
 
   // ---------- reagent ----------
-  function speciesText(r){
-    if (r.smiles && r.smiles[0]){
-      try {
-        const m = OCL.Molecule.fromSmiles(r.smiles[0]);
-        let q = 0; for (let a = 0; a < m.getAllAtoms(); a++) q += m.getAtomCharge(a);
-        if (q < 0) return subs(m.getMolecularFormula().formula) + '⁻';
-      } catch {}
-      return r.label;
-    }
-    return 'Nu';
+  // What the reagent does here. HBr is both an alcohol activator (SN/E) and an alkene addition reagent: when the substrate
+  // is an alkene with no leaving-group site, the addition role is the one that applies.
+  function addsToSubstrate(r){
+    if (!r || !r.add || !st.mol || (st.sites && st.sites.length)) return false;
+    try { return alkeneBonds(OCL, st.mol.getCompactCopy()).cc.length > 0; } catch { return false; }
   }
+  const ALKYNE_ACTS = new Set(['NaNH2', 'DA', 'HgH3O', 'H2lindlar', 'NaNH3', 'O3water']);  // these do one thing only, whatever is drawn
+  function reagentBlurb(r){
+    const role = texts.path.additionRole[r.add];
+    if (role && (ALKYNE_ACTS.has(r.add) || addsToSubstrate(r))) return role;
+    return texts.path.reagent[r.box] || (r.add ? texts.ui.additionReagent : '');
+  }
+  const reagentInfoHtml = (r) => `<b>${esc(r.label)}</b>: ${esc(reagentBlurb(r))}`;
   function setReagent(r, how){
     st.extra = {};
     st.reagent = r;
@@ -281,8 +277,8 @@ export async function mountReactions(app){
     else if (r.id === 'custom'){
       info.innerHTML = `<b>Drawn reagent</b>: ${esc(ROLE_TEXT[r.box])}${r.estimated ? ` <span class="rx-est">${esc(texts.ui.estimated)}</span>` : ''}`;
     } else {
-      info.innerHTML = `<b>${esc(r.label)}</b>: ${esc(texts.path.reagent[r.box] || (r.add ? texts.ui.additionReagent : ''))}`;
-      if (how !== 'drawn') showInEditor(r.smiles[0]);
+      info.innerHTML = reagentInfoHtml(r);
+      if (how !== 'drawn' && r.smiles[0]) showInEditor(r.smiles[0]);
     }
     for (const b of $('rxReagentChips').children) b.setAttribute('aria-pressed', String(!!r && findReagent(cat, b.dataset.q) === r));
     clearOut();
@@ -295,7 +291,7 @@ export async function mountReactions(app){
     if (r){ setReagent(r, 'typed'); setMsg(''); return; }
     // "HBr, ROOR", "Br2, hν", "O3 then DMS": one step with conditions or two parts
     const ps = parseStep(cat, text);
-    if (!ps.error){ setReagent(ps.reagent, 'typed'); st.extra = { light: ps.light, peroxide: ps.peroxide }; if (ps.heat && !st.heat) $('rxHeat').click(); setMsg(''); return; }
+    if (!ps.error){ setReagent(ps.reagent, 'typed'); st.extra = extrasOf(ps); if (ps.heat && !st.heat) $('rxHeat').click(); setMsg(''); return; }
     setReagent(null);
     setMsg('');
     // an organic name with a leaving group (bromo…, …yl tosylate) is the substrate typed in the wrong box.
@@ -445,19 +441,29 @@ export async function mountReactions(app){
     st.res = res;
     st.rx = { reagent: st.reagent, solvent: st.solvent, heat: st.heat, site: st.sites.length > 1 ? st.site : undefined };
     st.resAn = st.an; // the mechanism viewer keeps using this substrate even after a product is loaded
+    useEngineInput(res);
     st.scene = [];
     renderResult(res);
     renderScene();
   };
 
+  // Acetylide + alkyl halide: the engine makes the acetylide first, then runs SN2/E2 on the halide with it. The mechanism
+  // has to follow that second step, so the viewer gets the engine's own substrate and reagent.
+  function useEngineInput(res){
+    if (!res.input) return;
+    st.rx.reagent = res.reagent;
+    st.rx.solvent = res.reagent.solvent || st.rx.solvent;
+    st.resAn = analyse(OCL, res.input);
+  }
+
   // ---------- multistep sequences (1) TsCl, pyridine 2) NaCN, DMF) ----------
   // The reagent controls above edit the current step; each step keeps its own reagent, solvent and heat.
   const blankStep = () => ({ reagent: null, drawn: null, guess: null, solvent: null, heat: false, text: '' });
-  function saveStep(){ const x = st.extra || {}; st.steps[st.cur] = { reagent: st.reagent, drawn: st.drawn, guess: st.guess, solvent: st.solvent, heat: st.heat, light: x.light, peroxide: x.peroxide, text: $('rxReagentInput').value }; }
+  function saveStep(){ const x = st.extra || {}; st.steps[st.cur] = { reagent: st.reagent, drawn: st.drawn, guess: st.guess, solvent: st.solvent, heat: st.heat, ...extrasOf(x), text: $('rxReagentInput').value }; }
   function loadStep(i){
     st.cur = i; st.loading = true;
     const s = st.steps[i];
-    st.drawn = s.drawn; st.guess = s.guess; st.extra = { light: s.light, peroxide: s.peroxide };
+    st.drawn = s.drawn; st.guess = s.guess; st.extra = extrasOf(s);
     setReagent(s.reagent, s.drawn ? 'drawn' : 'chip');
     if (s.drawn){ showMolInEditor(s.drawn); renderRoles(); }
     else if (!s.reagent) showMolInEditor(null);
@@ -503,7 +509,7 @@ export async function mountReactions(app){
   // the tab labels show the current step's live choices
   function saveStepQuiet(){ const s = st.steps[st.cur]; Object.assign(s, { reagent: st.reagent, drawn: st.drawn, guess: st.guess, solvent: st.solvent, heat: st.heat }); }
   function setSequence(steps){
-    st.steps = steps.map((x) => ({ ...blankStep(), reagent: x.reagent, solvent: x.solvent, heat: x.heat, light: x.light, peroxide: x.peroxide, text: x.reagent.label }));
+    st.steps = steps.map((x) => ({ ...blankStep(), reagent: x.reagent, solvent: x.solvent, heat: x.heat, ...extrasOf(x), text: x.reagent.label }));
     st.picks = [];
     loadStep(0);
   }
@@ -527,7 +533,7 @@ export async function mountReactions(app){
       if (!s.reagent){ setMsg(fill(texts.sequence.needReagent, { n: i + 1 })); return; }
       if (!s.solvent && !addOnly(s.reagent)){ setMsg(fill(texts.sequence.needSolvent, { n: i + 1 })); return; }
     }
-    const steps = st.steps.map((s, k) => ({ reagent: s.reagent, solvent: s.solvent, heat: s.heat, light: s.light, peroxide: s.peroxide, site: k === 0 && st.sites.length > 1 ? st.site : undefined }));
+    const steps = st.steps.map((s, k) => ({ reagent: s.reagent, solvent: s.solvent, heat: s.heat, ...extrasOf(s), site: k === 0 && st.sites.length > 1 ? st.site : undefined }));
     let out;
     try { out = runSequence(OCL, st.mol, steps, data, st.picks); }
     catch (e) { console.error(e); setMsg('Something went wrong in the prediction: ' + e.message, 'bad'); return; }
@@ -552,6 +558,7 @@ export async function mountReactions(app){
     }
     if (!s.an) s.an = analyse(OCL, s.input);
     st.res = s.res; st.rx = { reagent: ch.steps[k].reagent, solvent: ch.steps[k].solvent, heat: ch.steps[k].heat, site: k === 0 && st.sites.length > 1 ? st.site : undefined }; st.resAn = s.an;
+    useEngineInput(s.res);
     renderResult(s.res);
     if (s.stop && !s.res.notCovered) $('rxNotes').insertAdjacentHTML('afterbegin', `<div class="badge bad"><span>${esc(texts.sequence.stopped + ' ' + reason(s.stop))}</span></div>`);
     else if (s.stop) $('rxNotes').insertAdjacentHTML('afterbegin', `<div class="badge bad"><span>${esc(texts.sequence.stopped)}</span></div>`);
@@ -652,6 +659,7 @@ export async function mountReactions(app){
       else if (n === 'e2_anti_checked') notes.push(['ok', `${pw}: ${fill(reason(n), { detail: res.pathways[pw].antiCheck.text })}`]);
       else notes.push(['warn', `${pw}: ${reason(n)}`]);
     }
+    if (res.addition && res.addition.closeCall) notes.push(['warn', 'Close call: ' + reason('close_call')]);
     if (st.rx.reagent && st.rx.reagent.estimated) notes.push(['warn', 'The reagent’s role is estimated by the rules, not looked up.']);
     $('rxNotes').innerHTML = notes.map(([k, t]) => `<div class="badge ${k}"><span>${esc(t)}</span></div>`).join('');
     // result cards
@@ -665,12 +673,13 @@ export async function mountReactions(app){
       for (const p of out.products) cards.appendChild(card(p, pw));
     }
   }
-  const INTERMEDIATE = { sn2: 'none: SN2 opening of the strained ring (back-side attack)', cation: 'carbocation (can rearrange)', halonium: 'bridged halonium ion (no rearrangement)', radical: 'carbon radical (no rearrangement)', concerted: 'none: concerted, one step', surface: 'none: H atoms from the metal surface', ozonide: 'ozonide (then cut by the workup)', osmate: 'cyclic osmate ester (no carbocation)', manganate: 'cyclic manganate ester (no carbocation)', mercurinium: 'bridged mercurinium ion (no rearrangement)', none: 'none' };
+  const INTERMEDIATE = { sn2: 'none: SN2 opening of the strained ring (back-side attack)', cation: 'carbocation (can rearrange)', halonium: 'bridged halonium ion (no rearrangement)', radical: 'carbon radical (no rearrangement)', concerted: 'none: concerted, one step', surface: 'none: H atoms from the metal surface', ozonide: 'ozonide (then cut by the workup)', osmate: 'cyclic osmate ester (no carbocation)', manganate: 'cyclic manganate ester (no carbocation)', mercurinium: 'bridged mercurinium ion (no rearrangement)', termolecular: 'none free: H⁺ and X⁻ add together (no bare vinyl cation)', none: 'none' };
   const REGIO = { 'weakest-ch': 'X on the carbon whose C–H is weakest (most stable radical)', 'every-ch': 'every kind of C–H (Cl• is unselective: a mixture)', 'more-substituted': 'Nu to the more substituted carbon', 'less-substituted': 'Nu to the less substituted carbon', markovnikov: 'Markovnikov', 'anti-markovnikov': 'anti-Markovnikov', allylic: 'allylic: Br on a carbon next to the C=C (either end of the allylic radical)', none: 'none (same group on both carbons, or the C=C is cut)' };
   // S2: per product, "Racemic?" (racemic / meso / one stereoisomer) and, when the two faces of the C=C differ, which tier decided the face
-  const RACEMIC = { racemic: 'Y: (±) racemic, the other enantiomer forms equally', meso: 'N: meso (achiral, it has a mirror plane)', achiral: 'N: achiral (only cis/trans on the ring)', single: 'N: one stereoisomer (the start is one enantiomer)', relative: 'relative configuration only (start drawn without wedges)', mixture: 'mixture of stereoisomers', ez: 'N: no stereocentre; the new C=C forms as both E and Z' };
+  const RACEMIC = { racemic: 'Y: (±) racemic, the other enantiomer forms equally', meso: 'N: meso (achiral, it has a mirror plane)', achiral: 'N: achiral (only cis/trans on the ring)', single: 'N: one stereoisomer (the start is one enantiomer)', relative: 'relative configuration only (start drawn without wedges)', mixture: 'mixture of stereoisomers', ez: 'N: no stereocentre; the new C=C forms as both E and Z', transX: 'N: no stereocentre; the C=C is trans (E)', cisAlkene: 'N: no stereocentre; the C=C is cis (Z)', transAlkene: 'N: no stereocentre; the C=C is trans (E)' };
+  const NO_REGIO = new Set(['dielsAlder', 'doubleElim', 'acetylide']);  // nothing is placed on one carbon rather than the other
   function additionLines(a, p, out){
-    let h = `<dt>Intermediate</dt><dd>${esc(INTERMEDIATE[a.intermediate] || a.intermediate)}</dd><dt>Regiochemistry</dt><dd>${esc(REGIO[a.regio] || a.regio)}</dd><dt>Stereospecific?</dt><dd>${a.stereospecific === 'Y' ? 'Y' : 'N'}${a.stereo !== 'none' ? ` (${esc(a.stereo)} addition)` : ''}</dd>`;
+    let h = `<dt>Intermediate</dt><dd>${esc(INTERMEDIATE[a.intermediate] || a.intermediate)}</dd><dt>Regiochemistry</dt><dd>${esc(NO_REGIO.has(a.template) ? 'does not apply to this reaction' : REGIO[a.regio] || a.regio)}</dd><dt>Stereospecific?</dt><dd>${a.stereospecific === 'Y' ? 'Y' : 'N'}${a.stereo !== 'none' ? ` (${esc(a.stereo)} addition)` : ''}</dd>`;
     if (p) h += `<dt>Racemic?</dt><dd>${esc(p.stereo ? RACEMIC[p.stereo] || p.stereo : 'N: no stereocentre')}</dd>`;
     const f = out && out.face;
     if (p && f && f.tier) h += `<dt>Face</dt><dd>${esc(f.tier === 1 ? `computed from the 3D shape: the other face is ${f.ratio.toFixed(1)}× more crowded` : f.tier === 2 ? 'course rule: anti to the group on the neighbouring stereocentre (3D difference small)' : 'not decided: both faces (mixture of diastereomers)')}</dd>`;
@@ -684,7 +693,7 @@ export async function mountReactions(app){
     const res = st.res, f = res.facts || {}, s = res.site;
     let t = [];
     if (step === 'substrate' && s){ t.push(texts.path.substrate[s.cls] || ''); if (s.ab) t.push(reason('ab_cation')); }
-    if (step === 'reagent' && st.rx.reagent) t.push(texts.path.reagent[st.rx.reagent.box] || (st.rx.reagent.add ? texts.ui.additionReagent : ''));
+    if (step === 'reagent' && st.rx.reagent) t.push(reagentBlurb(st.rx.reagent));
     if (step === 'conditions'){ if (f.solvent) t.push(texts.path.solvent[f.solvent]); if (f.heat) t.push(texts.path.solvent.heat); }
     if (step === 'rule'){ t = res.notCovered ? [reason(res.notCovered)] : res.reasons.map(reason); if (!t.length) t.push('No rule row matched.'); }
     info.dataset.step = step;
@@ -784,7 +793,7 @@ export async function mountReactions(app){
   function sceneItems(){
     const res = st.res, r = st.rx && st.rx.reagent, out = [];
     if (!res || res.notCovered) return out;
-    if (r && r.smiles && r.smiles[0]){ try { out.push({ key: 'reagent', label: speciesText(r), mol: OCL.Molecule.fromSmiles(r.smiles[0]) }); } catch {} }
+    if (r && r.smiles && r.smiles[0]){ try { out.push({ key: 'reagent', label: speciesText(OCL, r), mol: OCL.Molecule.fromSmiles(r.smiles[0]) }); } catch {} }
     if (res.site && /^(Cl|Br|I|F)$/.test(res.site.lg)) out.push({ key: 'lg', label: res.site.lg + '⁻', mol: OCL.Molecule.fromSmiles(`[${res.site.lg}-]`) });
     if (res.activation) out.push({ key: 'activation:' + res.activation.product.idcode, label: 'step 1 product', mol: res.activation.product.mol, p: res.activation.product });
     for (const pw of LAMPS){
@@ -934,218 +943,25 @@ export async function mountReactions(app){
       win.scrollIntoView({ behavior: smooth(), block: 'start' }); return;
     }
     const p = chosen || out.products[0];
-    const o = pw === 'Addition' ? additionOptions(p, out) : mechOptions(pw, p, out);
-    if (seq){ o.intro = seq.intro; o.offer = [seq.offer, o.offer].filter(Boolean); }
+    const run = runOf(pw, p, out);
+    const o = pw === 'Addition' ? additionOptions(run, texts, screenOf(pw, p)) : mechOptions(run, texts, cat, screenOf(pw, p, offerFor(pw)));
+    if (st.res.intro) o.intro = st.res.intro;   // the acetylide step that comes before this one
+    if (seq){ o.intro = [...seq.intro, ...(st.res.intro || [])]; o.offer = [seq.offer, o.offer].filter(Boolean); }
     st.mech = openMechanism(mount, o);
     win.scrollIntoView({ behavior: smooth(), block: 'start' });
   }
 
-  // The prepared substrate (same atom indices as the analysis), as a fresh copy: the viewer lays it out
-  // and sets helper arrays on it, so the stored analysis isn't touched.
-  function subMol(){ const c = (st.resAn || st.an || analyse(OCL, st.mol)).mol.getCompactCopy(); c.ensureHelperArrays(OCL.Molecule.cHelperRings); return c; }
-  // Everything the viewer needs to follow this product: roles (atom indices), flags (which optional
-  // frames apply), tokens (charges/labels that depend on the reagent) and the text variables.
-  function mechOptions(pw, p, out){
-    const res = st.res, site = res.site, r = st.rx.reagent;
-    const m = subMol();
-    const S = texts.stereo;
-    const prelude = site.lg === 'OH' ? PRELUDE_OF[r.act] : null;
-    const act = prelude && ACTIVATED[prelude];
-    // nucleophile: the reagent's attaching atom; an activator's halide comes as X⁻
-    const nuMol = r.nu ? (r.nu.mol || OCL.Molecule.fromSmiles(r.nu.smiles)) : null;
-    const nuAtom = nuMol ? nuMol.getAtomLabel(r.nu.atom) : '';
-    // a drawn, uncatalogued reagent is named by its formula; its R group is just "R"
-    const rLabel = r.id === 'custom' ? subs(r.formula || '?') : r.label;
-    const sp = speciesText(r);
-    const Nu = r.box === 'activator' ? (nuAtom ? nuAtom + '⁻' : '') : r.id === 'custom' && !sp.endsWith('⁻') ? rLabel : sp;
-    const nuCharged = Nu.endsWith('⁻');
-    const R0 = r.id === 'water' ? 'H' : r.id === 'custom' ? 'R' : (r.label.replace(/OH$/, '') || r.label);
-    // base: E2 → the reagent; E1 → the solvent (a weak base; water for acid dehydration). An aprotic
-    // solvent (DMSO…) isn't a base, so there the reagent's anion takes the β-H (course rule for 3° benzylic + CN⁻)
-    const solv = findSolvent(cat, st.rx.solvent) || { label: 'solvent' };
-    const reagentBase = pw === 'E2' || (pw === 'E1' && solv.type === 'aprotic' && r.nu && r.box !== 'activator');
-    const Base = reagentBase ? speciesText(r) : r.act === 'acid' ? 'H₂O' : solv.label;
-    const baseCharged = reagentBase && Base.endsWith('⁻');
-    const baseAtom = reagentBase ? (nuAtom || 'N') : 'O';
-    // roles and flags
-    const roles = { ca: site.ca, lg: site.lgAtom, c: site.ca, cb: null, n: null, g: null, ab: null, y: null };
-    const flags = { major: p.rank === 'major', activated: !!act, nuNeutral: !nuCharged, e1: pw === 'E1', hofmann: pw === 'E2' && /Hofmann/.test(p.via || '') };
-    const cations = (out && out.cations) || [];
-    if (pw === 'SN1' || pw === 'E1'){
-      roles.c = p.centre ?? site.ca;
-      if (['H', 'alkyl', 'ring'].includes(p.shift)){
-        flags.shift = true; flags['shift' + { H: 'H', alkyl: 'Alkyl', ring: 'Ring' }[p.shift]] = true;
-        roles.n = p.centre; roles.g = p.group ?? null;
-      }
-      flags.canShift = cations.some((c) => ['H', 'alkyl', 'ring'].includes(c.shift));
-      const al = cations.find((c) => c.shift === 'allylic');
-      if (site.allylic && al){
-        flags.allylic = true; roles.y = al.centre;
-        for (let i = 0; i < m.getConnAtoms(site.ca); i++){ const b = m.getConnAtom(site.ca, i); for (let j = 0; j < m.getConnAtoms(al.centre); j++) if (m.getConnAtom(al.centre, j) === b) roles.ab = b; }
-        flags.allylicFar = p.shift === 'allylic';
-      }
-    }
-    if (pw === 'E1' || pw === 'E2') roles.cb = p.beta ?? null;
-    // cation classes and the stability meter (from the rule-based cation score, not a calculation)
-    const cation = CLS_TEXT[site.cls] + (site.allylic ? ' allylic' : site.benzylic ? ' benzylic' : '');
-    const cation2 = flags.shift ? CLS_TEXT[p.cationCarbons] || `${p.cationCarbons}°` : cation;
-    const meterOf = (sc) => Math.max(1, Math.min(4, (sc ?? 2) - 1));
-    // leaving group as drawn, and what leaves
-    const LG = act ? act.LG : site.lg;
-    const LGion = act ? act.LGion : LG_ION[site.lg] || `${site.lg}⁻`;
-    const tokens = {
-      nu: nuCharged ? '−' : '', nuAfter: nuCharged ? '' : '+', nuDelta: nuCharged ? 'δ−' : 'δ+',
-      nuRestOx: R0 === 'H' ? 'H₂' : `(H)(${R0})`, nuRestR: R0 === 'H' ? 'H' : `(${R0})`,
-      base: baseCharged ? '−' : '', baseH: baseCharged ? '' : '+',
-      baseRestH: baseCharged ? `(${Base.replace('⁻', '')}H)` : Base === 'H₂O' ? '(H₃O⁺)' : /OH$/.test(Base) ? `(${Base}₂⁺)` : `(${Base}–H⁺)`,
-      lgBound: act ? act.bound : '', lgFree: act ? act.free : '−',
-      c0: meterOf(site.cationScore), c1: meterOf(p.cationScore ?? site.cationScore),
-    };
-    const virt = {
-      nu: { atom: nuAtom || '?', rest: nuCharged ? (nuMol && nuMol.getAtoms() > 1 ? `(${Nu})` : '') : `(${rLabel})` },
-      base: { atom: baseAtom, rest: `(${Base})` },
-      hx: { atom: r.act === 'acid' ? (r.id === 'h3po4' ? 'OPO₃H₂' : 'OSO₃H') : nuAtom },
-    };
-    if (ACT_ATOMS[r.act]){ virt.act = ACT_ATOMS[r.act][0]; virt.ax = ACT_ATOMS[r.act][1]; }
-    // stereo sentence
-    let stereo = '';
-    if (pw === 'SN2') stereo = sn2Stereo(site, r, p);
-    else if (pw === 'SN1') stereo = p.stereo === 'racemic' ? S.racemic : S.sn1_none;
-    else stereo = p.ez ? fill(S.ez, { ez: p.ez }) : p.ezNotCovered ? S.ez_unknown : S.ez_none;
-    const template = prelude ? { ...TEMPLATES[pw], frames: [...PRELUDES[prelude], ...TEMPLATES[pw].frames] } : TEMPLATES[pw];
-    return {
-      OCL, mol: m, site, roles, flags, tokens, virt, template, texts,
-      labels: act ? { lg: act.label } : {},
-      vars: { Nu, NuAtom: nuAtom, Base, LG, LGion, X: virt.hx.atom, Acid: rLabel, class: CLS_TEXT[site.cls], cation, cation2, via: p.via || '', stereo, rank: p.rank || '' },
-      productName: nameOf(p.mol).then((n) => String(n.name || n.why || '').replace(/\.$/, '')),
-      ...finalHooks(finalView(p, pw)),
-      offer: offerFor(pw),
-    };
+  // The result on screen, in the shape mech-options.js reads (the lessons build the same one in embed.js)
+  function runOf(pw, p, out){
+    return { OCL, mol: st.mol, an: st.resAn || st.an, r: st.rx.reagent, solvent: st.rx.solvent, res: st.res, pw, p, out };
   }
-  // ---------- Ch 8/10 additions: which template, and the roles/flags/words for one product ----------
+  // what only this screen knows: the name (PubChem → namer → OPSIN), the last step's card, and the offer to see another pathway
+  function screenOf(pw, p, offer = null){
+    const productName = nameOf(p.mol).then((n) => String(n.name || n.why || '').replace(/\.$/, ''));
+    return { productName, ...finalHooks(finalView(p, pw)), offer };
+  }
   // the viewer template for the current result's addition row (null when the row names none)
-  function addTemplate(){ const a = st.res && st.res.addition; return a && ADD_TEMPLATES[a.template] || null; }
-  const RAD_CLS = ['methyl', '1°', '2°', '3°', '3°'];
-  const X2 = { Br: 'Br₂', Cl: 'Cl₂', I: 'I₂', F: 'F₂' };
-  function additionOptions(p, out){
-    const res = st.res, a = res.addition, r = st.rx.reagent, entry = addTemplate();
-    const m = res.subMol.getCompactCopy(); m.ensureHelperArrays(OCL.Molecule.cHelperRings);
-    const carbons = (x) => { let n = 0; for (let i = 0; i < m.getConnAtoms(x); i++) if (m.getAtomicNo(m.getConnAtom(x, i)) === 6) n++; return n; };
-    const [x, y] = out.alkene || [];
-    const other = (q) => (q === x ? y : x);
-    const flags = { ...(entry.flags || {}), major: p.rank === 'major', multi: out.alkenes > 1 };
-    const notes = res.reasons || [];
-    flags.tie = ['markovnikov_tie', 'boron_tie', 'epoxide_tie', 'epoxide_acid_mixed'].some((k) => notes.includes(k));
-    const roles = {};
-    const X = r.x || (r.nu && r.nu.smiles) || 'Br';
-    const tokens = {}, virt = {};
-    const vars = { Reagent: r.label, X, Xm: X + '⁻', X2: X2[X] || X + '₂', rank: p.rank || '', via: p.via || '', cat: 'metal' };
-    const cls = (q) => CLS_TEXT[Math.min(3, carbons(q))] || `${carbons(q)}°`;
-    const meter = (q) => Math.max(1, Math.min(4, carbons(q) + 1)); // 1° → 2 … 3° → 4 (schematic)
-    const t = entry.t, tpl = a.template;
-    if (tpl === 'addHX' || tpl === 'hydration'){
-      roles.a = p.protonated; roles.b = other(p.protonated); roles.ca = roles.b; roles.c = p.centre ?? roles.b;
-      if (['H', 'alkyl', 'ring'].includes(p.shift)){ flags.shift = true; flags['shift' + { H: 'H', alkyl: 'Alkyl', ring: 'Ring' }[p.shift]] = true; roles.n = p.centre; roles.g = p.group ?? null; }
-      flags.canShift = (out.cations || []).some((c) => ['H', 'alkyl', 'ring'].includes(c.shift));
-      const water = !!flags.water;
-      virt.e = { atom: 'H' };
-      virt.ex = water ? { atom: 'O', rest: 'H₂' } : { atom: X };
-      virt.nu = water ? { atom: 'O', rest: 'H₂' } : { atom: X };
-      Object.assign(tokens, { exDelta: water ? '' : 'δ−', exBound: water ? '+' : '', exFree: water ? '' : '−', nu: water ? '' : '−', nuAfter: water ? '+' : '', nuRestOx: 'H₂', nuRestR: 'H', c0: meter(roles.b), c1: p.cationCarbons ? Math.max(1, Math.min(4, p.cationCarbons + 1)) : meter(roles.c) });
-      Object.assign(vars, { Nu: water ? 'H₂O' : X + '⁻', exGone: water ? 'H₂O' : X + '⁻', cation: cls(roles.b), cation2: p.cationCarbons ? CLS_TEXT[p.cationCarbons] || `${p.cationCarbons}°` : cls(roles.c) });
-    } else if (tpl === 'halonium' || tpl === 'halohydrin'){
-      roles.b = p.attack ?? y; roles.a = other(roles.b); roles.ca = roles.b;
-      const water = !!flags.water;
-      virt.e = { atom: X }; virt.ex = { atom: X };
-      virt.nu = water ? { atom: 'O', rest: 'H₂' } : { atom: X };
-      Object.assign(tokens, { nu: water ? '' : '−', nuAfter: water ? '+' : '', nuDelta: water ? 'δ+' : 'δ−', nuRestOx: 'H₂', nuRestR: 'H' });
-      vars.Nu = water ? 'H₂O' : X + '⁻';
-    } else if (tpl === 'hbrRadical'){
-      roles.a = p.brOn; roles.b = p.centre; roles.ca = roles.b;
-      virt.i1 = { atom: 'RO' }; virt.i2 = { atom: 'OR' }; virt.e = { atom: 'H' }; virt.ex = { atom: 'Br' }; virt.w1 = { atom: 'H' }; virt.w2 = { atom: 'Br' };
-      tokens.c0 = meter(roles.b); vars.radical = cls(roles.b);
-    } else if (tpl === 'radicalHalogenation'){
-      roles.a = p.centre; roles.ca = p.centre;
-      virt.e = { atom: 'H' }; for (const k of ['i1', 'i2', 'w1', 'w2']) virt[k] = { atom: X };
-      flags.quizH = a.regio === 'weakest-ch' && p.rank === 'major';
-      tokens.c0 = Math.max(1, Math.min(4, (p.radicalClass ?? 1) + 1)); vars.radical = RAD_CLS[p.radicalClass ?? 1];
-    } else if (tpl === 'hydroboration'){
-      roles.a = p.regio ?? x; roles.b = other(roles.a); roles.ca = roles.a;
-      virt.e = { atom: 'BH₂' }; virt.ex = { atom: 'H' }; virt.e2 = { atom: 'O' }; virt.e3 = { atom: 'OH' };
-    } else if (tpl === 'hydrogenation' || tpl === 'epoxidation' || tpl === 'ozonolysis'){
-      roles.a = x; roles.b = y; roles.ca = x;
-      if (tpl === 'hydrogenation'){ virt.e = { atom: 'H' }; virt.ex = { atom: 'H' }; tokens.cat = 'metal surface'; }
-      if (tpl === 'epoxidation'){ virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; virt.e2 = { atom: 'C', rest: '(R)' }; virt.e3 = { atom: 'O' }; virt.e4 = { atom: 'H' }; }
-      if (tpl === 'ozonolysis'){ virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; }
-    } else if (tpl === 'dihydroxylation' || tpl === 'dihydroxylationMn'){
-      roles.a = x; roles.b = y; roles.ca = x;
-      const mn = !!flags.mn;
-      virt.e = { atom: 'O' }; virt.ex = { atom: 'O' }; virt.e2 = { atom: mn ? 'Mn' : 'Os', rest: 'O₂' };
-      tokens.metalCharge = mn ? '−' : '';
-      vars.Metal = mn ? 'Mn' : 'Os';
-    } else if (tpl === 'oxymercuration'){
-      roles.b = p.centre; roles.a = p.protonated; roles.ca = roles.b;
-      virt.e = { atom: 'Hg', rest: 'OAc' }; virt.ex = { atom: 'OAc' }; virt.nu = { atom: 'O', rest: 'H₂' };
-      Object.assign(vars, { X: 'HgOAc', Nu: 'H₂O' });
-    } else if (tpl === 'allylic'){
-      roles.a = p.centre; roles.ca = p.centre; roles.d = p.brOn;
-      roles.b = m.getBond(x, roles.a) >= 0 ? x : y; roles.c = other(roles.b);
-      flags.far = p.brOn !== p.centre;
-      // more than one allylic H position in the top group → the tap quiz has no single answer
-      flags.tie = new Set((out.products || []).filter((q) => q.rank !== 'minor').map((q) => q.centre)).size > 1;
-      virt.e = { atom: 'H' }; for (const k of ['i1', 'i2', 'w1', 'w2']) virt[k] = { atom: 'Br' };
-      tokens.c0 = meter(roles.a); vars.radical = cls(roles.a); vars.X = 'Br';
-    } else if (tpl === 'oxidativeCleavage' || tpl === 'oxidativeCleavageMn'){
-      roles.a = x; roles.b = y; roles.ca = x;
-      const mn = !!flags.mn, h = (q) => m.getAllHydrogens(q);
-      flags.co2A = mn && h(x) === 2; flags.co2B = mn && h(y) === 2;
-      flags.anyH = !!(h(x) || h(y));
-      virt.e = { atom: 'O' }; virt.ex = { atom: 'O' };
-      if (h(x)) virt.e2 = { atom: 'O', rest: flags.co2A ? '' : 'H' };
-      if (h(y)) virt.e3 = { atom: 'O', rest: flags.co2B ? '' : 'H' };
-      vars.Reagent = mn ? 'hot KMnO₄' : 'O₃, then H₂O₂';
-    } else if (tpl === 'epoxideOpening'){
-      const ep = out.epoxide;
-      roles.ca = p.attack; roles.lg = ep.o; roles.b = ep.c.find((q) => q !== p.attack); roles.c = p.attack;
-      const acid = a.row === 'epoxide_acid';
-      flags.acid = acid;
-      virt.nu = acid ? { atom: 'O', rest: 'H₂' } : { atom: 'O', rest: 'H' };
-      virt.hx = { atom: 'OH₂' };
-      Object.assign(tokens, { nu: acid ? '' : '−', nuAfter: acid ? '+' : '', nuDelta: acid ? 'δ+' : 'δ−', lgLabel: acid ? 'OH' : 'O', lgOn: acid ? '+' : '', lgAfter: acid ? '' : '−', nuRestOpen: acid ? 'H₂' : 'H' });
-      vars.Nu = acid ? 'H₂O' : 'HO⁻';
-    }
-    // faces (stereo additions): tier 0 = the faces are alike; 3 = not decided
-    const tier = out.face ? out.face.tier : null;
-    flags.faceSame = tier === 0; flags.faceMix = tier === 3;
-    vars.stereo = addStereo(p, a, out);
-    const site = { ca: roles.ca, lgAtom: roles.lg ?? null };
-    return {
-      OCL, mol: m, site, roles, flags, tokens, virt, template: trimShow(t, virt), texts, labels: {},
-      vars, productName: nameOf(p.mol).then((n) => String(n.name || n.why || '').replace(/\.$/, '')),
-      ...finalHooks(finalView(p, 'Addition')),
-      offer: null,
-    };
-  }
-  // reagent atoms this case doesn't have (no virt entry, e.g. no OH on a cut carbon with no H) are left out of `show`
-  function trimShow(t, virt){
-    const opt = ['e2', 'e3'];
-    if (opt.every((r) => virt[r] || !t.frames.some((f) => (f.show || []).includes(r)))) return t;
-    return { ...t, frames: t.frames.map((f) => (f.show ? { ...f, show: f.show.filter((r) => !opt.includes(r) || virt[r]) } : f)) };
-  }
-  // one sentence about this product's stereo, from the engine's labels (never worked out here)
-  function addStereo(p, a, out){
-    const flat = /cation|radical/.test(a.intermediate);
-    const S = { racemic: flat ? 'Racemic (±): the flat intermediate is attacked from both faces equally.' : 'Racemic (±): the mirror-image product forms in equal amounts (the reagent can start on either face).',
-      meso: 'Meso: the product has a mirror plane, so it is achiral.', achiral: 'No stereocentre, only cis/trans on the ring.',
-      single: 'One stereoisomer: the starting material was one enantiomer.', relative: 'Only the relative configuration is known (the start was drawn without wedges).',
-      mixture: 'A mixture of stereoisomers forms.', ez: 'No stereocentre, but the new C=C forms as both E and Z (drawn without E/Z).' };
-    let t = p.stereo ? S[p.stereo] || '' : 'No new stereocentre.';
-    const f = out.face;
-    if (f && f.tier === 1) t += ` Face: computed from the 3D shape (the other face is ${f.ratio.toFixed(1)}× more crowded).`;
-    else if (f && f.tier === 2) t += ' Face: course rule, anti to the group on the neighbouring stereocentre.';
-    else if (f && f.tier === 3) t += ' Face: not decided, so both faces are shown (diastereomers).';
-    return t;
-  }
+  const addTemplate = () => addTemplateOf(st.res);
   // "E1 also competes here. See it?": another lit pathway (its partner first), with why it's major/minor
   function offerFor(pw){
     const res = st.res;
@@ -1154,7 +970,7 @@ export async function mountReactions(app){
     if (!other) return null;
     const otherMajor = res.lamps[other] === 'major';
     const [maj, min] = otherMajor ? [other, pw] : [pw, other];
-    const v = { other, Nu: speciesText(st.rx.reagent), class: CLS_TEXT[res.site.cls] };
+    const v = { other, Nu: speciesText(OCL, st.rx.reagent), class: CLS_TEXT[res.site.cls] };
     const why = texts.compete[`${maj}>${min}`] || texts.compete.generic;
     return {
       text: fill(otherMajor ? texts.ui.offerMajor : texts.ui.offerMinor, v) + ' ' + fill(why, v),
@@ -1164,39 +980,14 @@ export async function mountReactions(app){
   }
   // Step 1 of a two-step sequence (TsCl/MsCl): the activation on its own; the C–O bond is kept
   function openActivation(p, seq){
-    const res = st.res, site = res.site, r = st.rx.reagent;
     closeMech();
     $('mechTitle').textContent = seq ? seq.title : 'Activation (step 1)';
     $('mechWin').hidden = false;
-    const [actA, axA] = ACT_ATOMS[r.act] || ACT_ATOMS.TsCl;
-    st.mech = openMechanism($('mechMount'), {
-      OCL, mol: subMol(), site, roles: { ca: site.ca, lg: site.lgAtom }, flags: {}, tokens: {},
-      virt: { act: actA, ax: axA }, template: ACTIVATION, texts,
-      vars: { Nu: '', LG: 'OH', class: CLS_TEXT[site.cls], stereo: '', rank: '' },
-      productName: nameOf(p.mol).then((n) => String(n.name || n.why || '').replace(/\.$/, '')),
-      ...finalHooks(finalView(p, 'activation')),
-      intro: seq ? seq.intro : undefined, offer: seq && seq.offer ? [seq.offer] : undefined,
-    });
+    const o = activationOptions(runOf('activation', p, null), texts, screenOf('activation', p, seq && seq.offer ? [seq.offer] : null));
+    if (seq) o.intro = seq.intro;
+    st.mech = openMechanism($('mechMount'), o);
     $('mechWin').scrollIntoView({ behavior: smooth(), block: 'start' });
   }
-  // the stereo sentence for SN2, with R/S from OpenChemLib on the product (never swapped by hand)
-  function sn2Stereo(site, r, p){
-    const S = texts.stereo;
-    if (site.stereo === 'undefined') return S.undefined;
-    if (site.stereo === 'none') return S.none;
-    if (site.stereo === 'cis/trans') return S.inversion_cistrans;
-    try {
-      const m = subMol();
-      const b = buildProduct(OCL, m, { replace: [{ atom: site.lgAtom, frag: r.nu }], del: site.lgAtoms.filter((a) => a !== site.lgAtom), invert: [site.ca] });
-      if (b.mol.getIDCode() !== p.idcode) return '';
-      const q = b.mol; q.ensureHelperArrays(OCL.Molecule.cHelperCIP);
-      const c = q.getAtomCIPParity(b.map[site.ca]);
-      const to = c === 1 ? 'R' : c === 2 ? 'S' : '';
-      if (!to) return '';
-      return fill(to === site.stereo ? S.inversion_same : S.inversion, { from: site.stereo, to });
-    } catch { return ''; }
-  }
-
   // ---------- Molecule | Reactions sections (remembered per viewer; #reactions links straight here) ----------
   // The Viewer window lives in the right column on the Molecule tab; on Reactions it moves under the
   // Draw window (left column), so it stays visible beside the reaction. Moving it keeps the 3D canvas.
@@ -1255,7 +1046,7 @@ export async function mountReactions(app){
       setReagent(s.reagent, 'chip');
       $('rxReagentInput').value = s.reagent.label;
       setSolvent(s.solvent);
-      st.extra = { light: s.light, peroxide: s.peroxide };
+      st.extra = extrasOf(s);
       st.heat = !!s.heat; $('rxHeat').setAttribute('aria-pressed', String(st.heat));
       renderSteps();
     }

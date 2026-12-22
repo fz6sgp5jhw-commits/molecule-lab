@@ -199,7 +199,10 @@ function recipes(OCL, m, x, y, t, r, out){
     const cx = carbonCount(m, x), cy = carbonCount(m, y);
     const pairs = cx === cy ? [[x, y], [y, x]] : cx < cy ? [[x, y]] : [[y, x]];
     if (pairs.length > 1) out.notes.push('boron_tie');
-    return pairs.map(([b, h]) => ({ ops: (f) => [{ on: b, el: O, face: f }, { on: h, el: H, face: f }], regio: b }));
+    // BH₃ alone (t.product 'borane') stops at the organoborane: the atom put on the carbon is B (atomic number 5),
+    // which OpenChemLib fills with two implicit H (R–BH₂). The full BH₃ then H₂O₂/HO⁻ puts O in the same place.
+    const group = t.product === 'borane' ? 5 : O;
+    return pairs.map(([b, h]) => ({ ops: (f) => [{ on: b, el: group, face: f }, { on: h, el: H, face: f }], regio: b }));
   }
   // halonium: X⁺ bridges face f; the nucleophile (X⁻, or water for a halohydrin) opens it from −f
   const X = HALOGEN[r.x] || 35, nu = t.adds && t.adds.more === 'OH' ? O : X;
@@ -212,7 +215,7 @@ function recipes(OCL, m, x, y, t, r, out){
   return attack.map((a) => { const o = a === x ? y : x; return { ops: (f) => [{ on: o, el: X, face: f }, { on: a, el: nu, face: -f }], attack: a, regio: a }; });
 }
 
-const VIA = { halonium: 'bridged halonium ion on one face, opened from the back (anti)', hydroboration: 'B and H add to one face (syn); B → OH with retention', hydrogenation: 'two H from the metal surface to one face (syn)', epoxidation: 'the peroxy acid delivers O to one face (syn)', dihydroxylation: 'cyclic osmate/manganate ester on one face, both OH from that face (syn)' };
+const VIA = { halonium: 'bridged halonium ion on one face, opened from the back (anti)', hydroboration: 'B and H add to one face (syn); B → OH with retention', borane: 'B and H add to one face (syn): an organoborane', hydrogenation: 'two H from the metal surface to one face (syn)', epoxidation: 'the peroxy acid delivers O to one face (syn)', dihydroxylation: 'cyclic osmate/manganate ester on one face, both OH from that face (syn)' };
 
 // Builds every face × variant in the lowest-energy conformer, then decides which face (faces.js tiers).
 function buildStereo(OCL, m, x, y, t, r, K, out){
@@ -268,7 +271,7 @@ function buildStereo(OCL, m, x, y, t, r, K, out){
     seen.add(p.ids.id);
     let mol = p.mol, stereo = p.stereo;
     if (st.geometryUnknown && stereo){ mol = mol.getCompactCopy(); mol.stripStereoInformation(); mol.ensureHelperArrays(OCL.Molecule.cHelperCIP); stereo = 'mixture'; }
-    list.push(product(mol, { key: [rank === 'minor' ? 0 : 1], via: VIA[t.build] || t.build, face: p.f, stereo, attack: p.v.attack, regio: p.v.regio, p3: p.p3, fresh: p.fresh }));
+    list.push(product(mol, { key: [rank === 'minor' ? 0 : 1], via: VIA[t.product === 'borane' ? 'borane' : t.build] || t.build, face: p.f, stereo, attack: p.v.attack, regio: p.v.regio, p3: p.p3, fresh: p.fresh }));
   };
   for (const p of major) push(p, 'major');
   for (const p of minor) push(p, 'minor');
@@ -389,6 +392,45 @@ function bridgedAlkene(OCL, m, x, y){
   return false;
 }
 
+// ---------- organoboranes: any molecule with boron in it ----------
+// The only step covered for a molecule that already has a C–B bond is H₂O₂ / HO⁻, which swaps B for OH with
+// retention. Everything else (a base, an acid, a halogen, another alkene reagent) could do something the engine
+// has no rule for, so predict() stops with 'organoborane_substrate' instead of treating B as an ordinary atom.
+export const hasBoron = (m) => { for (let a = 0; a < m.getAllAtoms(); a++) if (m.getAtomicNo(a) === 5) return true; return false; };
+
+export function oxidiseOrganoborane(OCL, mol, r){
+  const M = OCL.Molecule;
+  const res = { kind: 'addition', lamps: {}, reasons: [], pathways: {}, warnings: [], flags: [], path: [] };
+  const m = mol.getCompactCopy();
+  m.removeExplicitHydrogens();
+  m.ensureHelperArrays(M.cHelperRings);
+  const borons = [];
+  for (let a = 0; a < m.getAtoms(); a++) if (m.getAtomicNo(a) === 5) borons.push(a);
+  // only R–BH₂: one boron, bonded to exactly one carbon, no charge
+  const b = borons[0];
+  const simple = borons.length === 1 && m.getConnAtoms(b) === 1 && m.getAtomicNo(m.getConnAtom(b, 0)) === 6 && m.getAtomCharge(b) === 0;
+  res.facts = { sub: 'organoborane', act: r.add, heat: false, light: false, peroxide: false, water: false };
+  if (!simple) return { ...res, notCovered: 'organoborane_not_simple' };
+  // swap the B for O in the SMILES text: same neighbour order, so the tetrahedral @ / @@ marks keep their meaning (retention)
+  const smi = m.toIsomericSmiles();
+  const tokens = smi.match(/\[BH\d?\]|B(?![a-z])/g) || [];
+  if (tokens.length !== 1) return { ...res, notCovered: 'organoborane_not_simple' };
+  const out = M.fromSmiles(smi.replace(/\[BH\d?\]|B(?![a-z])/, 'O'));
+  out.ensureHelperArrays(M.cHelperCIP);
+  const prod = product(out, { key: [1], via: 'B is replaced by OH in the same place (retention)', stereo: null, rank: 'major', order: 1 });
+  res.addition = { borane: false, oxidation: true, row: 'borane_oxidation', intermediate: 'none', regio: 'none', stereo: 'syn', shifts: false, stereospecific: 'Y', adds: { more: 'OH' }, template: null, tags: [] };
+  res.path = [
+    { step: 'substrate', text: 'organoborane (C–BH₂)' },
+    { step: 'reagent', text: `${r.label}: swaps B for OH` },
+    { step: 'conditions', text: 'no heat or light' },
+  ];
+  res.reasons.push('borane_oxidation_retention');
+  res.subMol = m;
+  res.pathways.Addition = { lamp: 'major', stereospecific: true, products: [prod], notes: [], alkene: null, epoxide: null, alkenes: 0 };
+  res.lamps.Addition = 'major';
+  return res;
+}
+
 const SUBST = ['unsubstituted', 'monosubstituted', 'disubstituted', 'trisubstituted', 'tetrasubstituted'];
 
 // predictAddition(OCL, mol, reagent, opts, data) → a predict()-shaped result, or null when this isn't an
@@ -410,7 +452,7 @@ export function predictAddition(OCL, mol, r, opts = {}, data){
   if (!row) return { ...res, notCovered: 'no_rule' };
   if (row.notCovered) return { ...res, notCovered: row.notCovered };
   const t = row.then;
-  res.addition = { row: row.id, intermediate: t.intermediate, regio: t.regio, stereo: t.stereo, shifts: t.shifts, stereospecific: t.stereospecific, adds: t.adds, template: t.template, tags: [...(row.tags || t.tags || [])] };
+  res.addition = { borane: t.product === 'borane', row: row.id, intermediate: t.intermediate, regio: t.regio, stereo: t.stereo, shifts: t.shifts, stereospecific: t.stereospecific, adds: t.adds, template: t.template, tags: [...(row.tags || t.tags || [])] };
   const carbonsOn = (a) => { let n = 0; for (let i = 0; i < m.getConnAtoms(a); i++) if (m.getAtomicNo(m.getConnAtom(a, i)) === 6) n++; return n; };
   res.path = [
     { step: 'substrate', text: !cc.length && !ep ? 'alkane (C–H bonds only)' : ep ? 'epoxide (three-membered C–O–C ring)' : cc.length === 1 ? `alkene (${SUBST[carbonsOn(cc[0][0]) + carbonsOn(cc[0][1]) - 2] || ''} C=C)` : `${cc.length} C=C` },
@@ -441,6 +483,11 @@ export function predictAddition(OCL, mol, r, opts = {}, data){
   if (!out.products.length) return { ...res, notCovered: 'no_rule' };
   for (const k of ['cl_unselective', 'markovnikov_tie', 'boron_tie', 'epoxide_tie', 'epoxide_acid_mixed', 'opening_undecided', 'alkene_geometry_unknown', 'substrate_stereo_undefined', 'formic_or_co2', 'nbs_ez']) if (out.notes.includes(k)) res.reasons.push(k);
   if (out.face){
+    // closeCall: the 3D shape showed only a small difference between the faces, so the course rule decided
+    // (the face_tier2 wording). A structured flag so screens never have to match the wording.
+    res.addition.closeCall = out.face.tier === 2;
+    res.addition.faceTier = out.face.tier;
+    if (typeof out.face.ratio === 'number') res.addition.faceRatio = out.face.ratio;
     if (out.face.tier) res.reasons.push('face_tier' + out.face.tier);
     if (out.face.tier === 2 && !res.addition.tags.includes('course')) res.addition.tags.push('course');
   }

@@ -2048,16 +2048,14 @@
   },
   {
    "id": "A-bh3-alone",
-   "about": "BH3 with no oxidation step stops: never name an organoborane",
+   "about": "BH3 with no oxidation step stops at the organoborane: B where the full sequence puts OH, H on the same face (from the lessons, T8)",
    "substrate": "CC1=CCCCC1",
    "steps": [
     {
      "reagent": "BH3"
     }
    ],
-   "expect": {
-    "notCovered": "needs_workup"
-   }
+   "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "B[C@@H]1[C@@H](C)CCCC1", "rank": "major", "stereo": "racemic"}], "addition": {"template": "hydroborationBorane"}}
   },
   {
    "id": "A-o3-alone",
@@ -2086,18 +2084,26 @@
     "notCovered": "hydration_vs_dehydration"
    }
   },
+  {"id": "P-hbr", "about": "terminal alkyne + 1 HBr: Markovnikov vinyl bromide (T8)", "substrate": "CCC#C", "steps": [{"reagent": "HBr"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CCC(Br)=C", "rank": "major"}]}},
+  {"id": "P-hbr2", "about": "terminal alkyne + 2 HBr: geminal dibromide (T8)", "substrate": "CCC#C", "steps": [{"reagent": "HBr (2 eq)"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CCC(C)(Br)Br", "rank": "major"}]}},
+  {"id": "P-br2", "about": "internal alkyne + 1 Br2: anti, trans dibromide (T8)", "substrate": "CC#CC", "steps": [{"reagent": "Br2"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C/C(\\Br)=C(/C)\\Br", "rank": "major"}]}},
+  {"id": "P-lindlar", "about": "H2, Lindlar: cis alkene (T8)", "substrate": "CC#CC", "steps": [{"reagent": "H2, Lindlar"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C/C=C\\C", "rank": "major"}]}},
+  {"id": "P-na-nh3", "about": "Na in NH3: trans alkene (T8)", "substrate": "CC#CC", "steps": [{"reagent": "Na, NH3"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "C/C=C/C", "rank": "major"}]}},
+  {"id": "P-hydration", "about": "HgSO4, H3O+: methyl ketone (Markovnikov, then keto) (T8)", "substrate": "CCC#C", "steps": [{"reagent": "HgSO4, H3O+"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CCC(C)=O", "rank": "major"}]}},
+  {"id": "P-hydroboration", "about": "R2BH then H2O2: aldehyde (anti-Markovnikov, then keto) (T8)", "substrate": "CCC#C", "steps": [{"reagent": "R2BH; H2O2, NaOH"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CCCC=O", "rank": "major"}]}},
+  {"id": "P-double-elim", "about": "vicinal dibromide + NaNH2, then water: terminal alkyne (T8)", "substrate": "CCC(Br)CBr", "steps": [{"reagent": "NaNH2; H2O"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CCC#C", "rank": "major"}]}},
+  {"id": "P-diels-alder", "about": "butadiene + propenal, heat: cyclohexene ring (T8)", "substrate": "C=CC=C.C=CC=O", "steps": [{"reagent": "heat"}], "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "O=CC1CC=CCC1", "rank": "major", "constitution": true}]}},
+  {"id": "P-alkylation", "about": "acetylide + bromoethane: SN2 makes the longer alkyne (T8)", "substrate": "C#C.CCBr", "steps": [{"reagent": "NaNH2"}], "expect": {"products": [{"pathway": "SN2", "smiles": "CCC#C", "rank": "major"}]}},
   {
    "id": "A-diene",
-   "about": "conjugated diene + HBr: 1,2 vs 1,4 is not covered, never guessed",
+   "about": "conjugated diene + HBr with no temperature given: 1,2 and 1,4 products compete, neither is called major (from the lessons, T8)",
    "substrate": "C=CC=C",
    "steps": [
     {
      "reagent": "HBr"
     }
    ],
-   "expect": {
-    "notCovered": "conjugated_diene"
-   }
+   "expect": {"lamps": {"Addition": "major"}, "products": [{"pathway": "Addition", "smiles": "CC(C=C)Br", "rank": "competing", "stereo": "racemic"}, {"pathway": "Addition", "smiles": "CC=CCBr", "rank": "competing", "constitution": true}]}
   },
   {
    "id": "A-enone",

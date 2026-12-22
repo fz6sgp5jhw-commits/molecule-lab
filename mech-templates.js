@@ -542,14 +542,220 @@ const OXIDATIVE = {
   ],
 };
 
+// ---------- Ch 9 alkynes, Ch 11 dienes and Diels–Alder (pisystems.js) ----------
+// a / b = the two C≡C carbons (the a–b bond starts as a triple bond). 'ptriple' = a triple bond losing one π bond.
+// NaNH₂ on a terminal alkyne: NH₂⁻ (nu) takes the terminal H (e) off a: the acetylide (pKa 25 vs 35)
+const ACETYLIDE = {
+  kind: 'add', humps: 1, pull: ['nu', 'e'],
+  place: { e: ['free', 'a', 0.8], nu: ['beyond', 'e', 1.25, 'a'] },
+  frames: [
+    { text: 'acet_meet', show: ['e', 'nu'], bonds: { 'a-e': 'solid' }, charges: { nu: '−' }, deltas: { e: 'δ+' }, lonePair: 'nu', hill: 'start', meter: 3,
+      quiz: { kind: 'choice', q: 'acet_pka', answer: 'nh3' } },
+    { text: 'acet_arrows', show: ['e', 'nu'], bonds: { 'a-e': 'solid' }, charges: { nu: '−' }, lonePair: 'nu', arrows: [['nu', 'e'], ['a-e', 'a']], pull: 0.5, hill: 'up1', meter: 2 },
+    { text: 'acet_ts', show: ['e', 'nu'], bonds: { 'a-e': 'partial', 'nu-e': 'partial' }, deltas: { a: 'δ−', nu: 'δ−' }, pull: 0.8, hill: 'ts1', meter: 1, ts: true },
+    { text: 'acet_done', show: ['e', 'nu'], bonds: { 'a-e': 'none', 'nu-e': 'solid' }, charges: { a: '−' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu'], bonds: { 'a-e': 'none', 'nu-e': 'solid' }, charges: { a: '−' }, pull: 1, hill: 'end', meter: 3, result: true },
+  ],
+};
+// HX on an alkyne, the course's way: one step, three molecules (H–X gives H⁺ to a, X⁻ from a second HX bonds to b),
+// no vinyl cation. Flag two: the second equivalent does it again on the C=C left (i2 = the H on a, i1 = the X on b).
+const YNE_HX_DONE = { 'a-b': 'double', 'a-e': 'solid', 'e-ex': 'none', 'nu-b': 'solid' };
+const YNE_HX_TWO = { ...YNE_HX_DONE, 'a-b': 'single', 'a-i2': 'solid', 'b-i1': 'solid' };
+const ALKYNE_HX = {
+  kind: 'add', humps: 1, pull: ['nu', 'b'],
+  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'a', 0, 2.25], nu: ['free', 'b', 1.4, 'down'], i2: ['free', 'a', 1.0, 'down'], i1: ['free', 'b', 1.0] },
+  frames: [
+    { text: 'yhx_meet', show: ['e', 'ex', 'nu'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, charges: { nu: '−' }, lonePair: 'nu', orbitals: PI, pull: 0.2, hill: 'start', meter: 3,
+      quiz: { kind: 'tap', role: 'a', q: 'add_h', hide: ['e', 'ex', 'nu'], if: '!tie' } },
+    { text: 'yhx_arrows', show: ['e', 'ex', 'nu'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, charges: { nu: '−' }, lonePair: 'nu',
+      arrows: [['a-b', 'e'], ['e-ex', 'ex'], ['nu', 'b']], pull: 0.5, hill: 'up1', meter: 2 },
+    { text: 'yhx_ts', show: ['e', 'ex', 'nu'], bonds: { 'a-b': 'ptriple', 'a-e': 'partial', 'e-ex': 'partial', 'nu-b': 'partial' }, deltas: { ex: 'δ−', nu: 'δ−' },
+      pull: 0.85, hill: 'ts1', meter: 1, ts: true },
+    { text: 'yhx_vinyl', show: ['e', 'ex', 'nu'], bonds: YNE_HX_DONE, charges: { ex: '−' }, pull: 1, hill: 'end', meter: 3 },
+    { if: 'two', text: 'yhx_second', show: ['e', 'nu', 'i1', 'i2'], bonds: YNE_HX_TWO, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu'], bonds: YNE_HX_DONE, when: { two: { show: ['i1', 'i2'], bonds: YNE_HX_TWO } }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// X₂ on an alkyne: bridged ion on the C≡C, X⁻ opens it from the back: trans. Flag two: a second X₂ gives the tetrahalide.
+const YNE_X2_DONE = { 'a-b': 'double', 'a-e': 'solid', 'nu-b': 'solid' };
+const YNE_X2_TWO = { ...YNE_X2_DONE, 'a-b': 'single', 'a-i1': 'solid', 'b-i2': 'solid' };
+const ALKYNE_X2 = {
+  kind: 'add', humps: 2, pull: ['nu', 'b'],
+  place: { e: ['at', 'mid', 0, 1.0], ex: ['at', 'mid', 0, 2.15], nu: ['free', 'b', 1.35, 'down'], i1: ['free', 'a', 1.0, 'down'], i2: ['free', 'b', 1.0] },
+  frames: [
+    { text: 'yx2_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'hal_attack', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, lonePair: 'e',
+      arrows: [['a-b', 'e'], ['lp:e', 'b'], ['e-ex', 'ex']], hill: 'up1', meter: 2 },
+    { text: 'yx2_ion', show: ['e', 'ex'], bridge: 'e', bonds: { 'a-b': 'double' }, charges: { ex: '−' }, hill: 'cation', meter: 2 },
+    { text: 'hal_meet_x', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'double', 'nu-b': 'none' }, deltas: { b: 'δ+' }, charges: { nu: '−' }, lonePair: 'nu', pull: 0.3, hill: 'cation', meter: 2,
+      quiz: { kind: 'choice', q: 'hal_face', answer: 'back', hide: ['nu'] } },
+    { text: 'hal_open', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'double', 'nu-b': 'none' }, deltas: { b: 'δ+' }, charges: { nu: '−' }, lonePair: 'nu',
+      arrows: [['nu', 'b'], ['b-e', 'e']], pull: 0.6, hill: 'up2', meter: 2 },
+    { text: 'yx2_trans', show: ['e', 'nu'], bonds: YNE_X2_DONE, pull: 1, hill: 'end', meter: 3 },
+    { if: 'two', text: 'yx2_second', show: ['e', 'nu', 'i1', 'i2'], bonds: YNE_X2_TWO, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu'], bonds: YNE_X2_DONE, when: { two: { show: ['i1', 'i2'], bonds: YNE_X2_TWO } }, pull: 1, hill: 'end', meter: 3, result: true },
+  ],
+};
+// H₂O, H₂SO₄, HgSO₄: Hg²⁺ bridges (e), water (nu) opens it at b (Markovnikov), −H⁺, Hg → H: the enol.
+// Then the keto–enol flip in acid: the C=C takes H⁺ (i1, from H₃O⁺ = i2) on a, the O lets go of its H.
+const ENOL = { 'a-b': 'double', 'a-e': 'solid', 'nu-b': 'solid' };
+const KETO = { 'a-b': 'single', 'a-e': 'solid', 'nu-b': 'double', 'a-i1': 'solid', 'i1-i2': 'none' };
+const ALKYNE_HYDRATION = {
+  kind: 'add', humps: 2, pull: ['nu', 'b'],
+  place: { e: ['at', 'mid', 0, 1.0], ex: ['at', 'mid', 0, 2.15], nu: ['free', 'b', 1.35, 'down'], i1: ['free', 'a', 1.0, 'down'], i2: ['beyond', 'i1', 1.15, 'a'] },
+  frames: [
+    { text: 'yhg_meet', show: ['e'], deltas: { e: 'δ+' }, charges: { e: '2+' }, orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'yhg_bridge', show: ['e'], bridge: 'e', bonds: { 'a-b': 'double' }, hill: 'cation', meter: 2 },
+    { text: 'om_water', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'double', 'nu-b': 'none' }, deltas: { b: 'δ+' }, lonePair: 'nu', pull: 0.3, hill: 'cation', meter: 2,
+      quiz: { kind: 'tap', role: 'b', q: 'water_carbon', hide: ['nu'], if: '!tie' } },
+    { text: 'om_open', show: ['e', 'nu'], bridge: 'e', bonds: { 'a-b': 'double', 'nu-b': 'none' }, deltas: { b: 'δ+' }, lonePair: 'nu',
+      arrows: [['nu', 'b'], ['b-e', 'e']], pull: 0.6, hill: 'up2', meter: 2 },
+    { text: 'om_oxonium', show: ['e', 'nu'], bonds: ENOL, charges: { nu: '+' }, labels: { nuRest: 'H₂' }, pull: 1, hill: 'end', meter: 3 },
+    { proton: true, text: 'yhg_enol', show: ['e', 'nu'], bonds: ENOL, labels: { e: 'H', nuRest: 'H' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'ke_acid1', show: ['e', 'nu', 'i1', 'i2'], bonds: { ...ENOL, 'i1-i2': 'solid' }, charges: { i2: '+' }, labels: { e: 'H', nuRest: 'H' }, lonePair: 'nu',
+      arrows: [['lp:nu', 'nu-b'], ['a-b', 'i1'], ['i1-i2', 'i2']], pull: 1, hill: 'end', meter: 3 },
+    { text: 'ke_acid2', show: ['e', 'nu', 'i1', 'i2'], bonds: KETO, charges: { nu: '+' }, labels: { e: 'H', nuRest: 'H' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'ke_acid3', show: ['e', 'nu', 'i1'], bonds: KETO, labels: { e: 'H', nuRest: '' }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu', 'i1'], bonds: KETO, labels: { e: 'H', nuRest: '' }, pull: 1, hill: 'end', meter: 3, result: true },
+  ],
+};
+// Borane, then H₂O₂/HO⁻: B (e) to a (the less substituted C), H (ex) to b, one step (four-centre TS); B → OH: the enol;
+// in base the enol's O–H goes first, then C takes H⁺ (i1) from water: the aldehyde (or ketone).
+const YNE_BORANE = { 'a-b': 'double', 'a-e': 'solid', 'b-ex': 'solid' };
+const YNE_CO = { 'a-b': 'single', 'a-e': 'double', 'b-ex': 'solid', 'b-i1': 'solid' };
+const ALKYNE_HYDROBORATION = {
+  kind: 'add', humps: 1,
+  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'b', 0, 1.1], i1: ['free', 'b', 1.0, 'down'] },
+  frames: [
+    { text: 'yhb_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3,
+      quiz: { kind: 'tap', role: 'a', q: 'boron_carbon', hide: ['e', 'ex'], if: '!tie' } },
+    { text: 'hb_arrows', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, arrows: [['a-b', 'e'], ['e-ex', 'b']], hill: 'up1', meter: 2 },
+    { text: 'hb_ts', show: ['e', 'ex'], bonds: { 'a-b': 'ptriple', 'a-e': 'partial', 'b-ex': 'partial', 'e-ex': 'partial' }, ts4: ['a', 'e', 'ex', 'b'], hill: 'ts1', meter: 0, ts: true },
+    { text: 'yhb_borane', show: ['e', 'ex'], bonds: YNE_BORANE, hill: 'end', meter: 3 },
+    { text: 'yhb_enol', show: ['e', 'ex'], bonds: YNE_BORANE, labels: { e: 'OH' }, hill: 'end', meter: 3 },
+    { text: 'ke_base', show: ['e', 'ex', 'i1'], bonds: YNE_CO, labels: { e: 'O' }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'ex', 'i1'], bonds: YNE_CO, labels: { e: 'O' }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// H₂ on a metal: Lindlar stops at the cis alkene; Pd/C (flag full) adds a second H₂ (i1, i2): the alkane
+const YNE_H2 = { 'a-b': 'double', 'a-e': 'solid', 'b-ex': 'solid' };
+const YNE_H4 = { ...YNE_H2, 'a-b': 'single', 'a-i1': 'solid', 'b-i2': 'solid' };
+const ALKYNE_H2 = {
+  kind: 'add', humps: 1,
+  place: { e: ['at', 'a', 0, 1.0], ex: ['at', 'b', 0, 1.0], i1: ['at', 'a', 0, -1.0], i2: ['at', 'b', 0, -1.0] },
+  frames: [
+    { text: 'yh2_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, surface: '@cat', orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'yh2_deliver', show: ['e', 'ex'], bonds: { 'a-b': 'ptriple', 'a-e': 'partial', 'b-ex': 'partial' }, surface: '@cat', hill: 'ts1', meter: 1 },
+    { text: { full: 'yh2_alkene_full', else: 'yh2_cis' }, show: ['e', 'ex'], bonds: YNE_H2, hill: 'end', meter: 3,
+      quiz: { kind: 'choice', q: 'lindlar_stop', answer: 'poison', if: '!full' } },
+    { if: 'full', text: 'yh2_second', show: ['e', 'ex', 'i1', 'i2'], bonds: YNE_H4, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'ex'], bonds: YNE_H2, when: { full: { show: ['i1', 'i2'], bonds: YNE_H4 } }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// Na (or Li) in NH₃(l): one electron (i1 = Na) → radical anion (− on b, • on a); NH₃ (w1) gives H⁺ (ex) to b;
+// a second electron (i2) → vinyl anion on a, which settles trans; NH₃ (w2) gives H⁺ (e) to a. Fishhooks for single electrons.
+const ALKYNE_NA = {
+  kind: 'add', humps: 2,
+  place: { ex: ['at', 'b', 0, -1.0], w1: ['at', 'b', 0, -2.1], e: ['at', 'a', 0, 1.0], w2: ['at', 'a', 0, 2.1], i1: ['at', 'b', 0.9, 1.3], i2: ['at', 'a', -0.9, -1.3] },
+  frames: [
+    { text: 'na_meet', show: ['i1'], radical: ['i1'], orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'na_e1', show: ['i1'], radical: ['i1'], arrows: [['rad:i1', 'b', 'f']], hill: 'up1', meter: 2 },
+    { text: 'na_radanion', show: ['i1'], bonds: { 'a-b': 'double' }, radical: ['a'], charges: { b: '−', i1: '+' }, hill: 'cation', meter: 2 },
+    { text: 'na_h1', show: ['ex', 'w1'], bonds: { 'a-b': 'double', 'ex-w1': 'solid' }, radical: ['a'], charges: { b: '−' }, lonePair: 'b',
+      arrows: [['lp:b', 'ex'], ['ex-w1', 'w1']], hill: 'up2', meter: 2 },
+    { text: 'na_vinylrad', show: ['ex', 'w1', 'i2'], bonds: { 'a-b': 'double', 'b-ex': 'solid' }, radical: ['a', 'i2'], charges: { w1: '−' },
+      arrows: [['rad:i2', 'a', 'f']], hill: 'cation', meter: 2 },
+    { text: 'na_anion', show: ['ex', 'i2'], bonds: { 'a-b': 'double', 'b-ex': 'solid' }, charges: { a: '−', i2: '+' }, hill: 'cation', meter: 2,
+      quiz: { kind: 'choice', q: 'na_trans', answer: 'apart' } },
+    { text: 'na_h2', show: ['ex', 'e', 'w2'], bonds: { 'a-b': 'double', 'b-ex': 'solid', 'e-w2': 'solid' }, charges: { a: '−' }, lonePair: 'a',
+      arrows: [['lp:a', 'e'], ['e-w2', 'w2']], hill: 'up2', meter: 2 },
+    { text: 'na_done', show: ['ex', 'e'], bonds: { 'a-b': 'double', 'b-ex': 'solid', 'a-e': 'solid' }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['ex', 'e'], bonds: { 'a-b': 'double', 'b-ex': 'solid', 'a-e': 'solid' }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// O₃ on an internal alkyne: the C≡C is cut and each carbon becomes COOH (e/ex = C=O oxygens, e2/e3 = the OH's)
+const YNE_CUT = { 'a-b': 'none', 'a-e': 'double', 'b-ex': 'double', 'a-e2': 'single', 'b-e3': 'single' };
+const ALKYNE_O3 = {
+  kind: 'add', humps: 1,
+  place: { e: ['at', 'a', 0, 1.05], ex: ['at', 'b', 0, 1.05], e2: ['free', 'a', 1.0, 'down'], e3: ['free', 'b', 1.0, 'down'] },
+  frames: [
+    { text: 'yoz_meet', orbitals: PI, hill: 'start', meter: 3 },
+    { text: 'yoz_cut', show: ['e', 'ex', 'e2', 'e3'], bonds: YNE_CUT, fragments: { move: ['ex', 'e3'] }, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'ex', 'e2', 'e3'], bonds: YNE_CUT, fragments: { move: ['ex', 'e3'] }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// 2–3 NaNH₂ on a dihalide: E2 #1 (base nu takes H e from a; X x1 leaves b), E2 #2 (base w1 takes H ex from h2; X x2
+// leaves c2), then (flag term) a third NH₂⁻ (i2) takes the terminal H (i1) off t, and (flag workup) water puts it back.
+const E2ONE = { 'a-b': 'double', 'a-e': 'none', 'nu-e': 'solid', 'b-x1': 'none' };
+const E2TWO = { ...E2ONE, 'a-b': 'triple', 'h2-ex': 'none', 'w1-ex': 'solid', 'c2-x2': 'none' };
+const DOUBLE_ELIM = {
+  kind: 'add', humps: 2, pull: ['nu', 'e'],
+  place: { e: ['free', 'a', 0.8], nu: ['beyond', 'e', 1.2, 'a'], ex: ['free', 'h2', 0.8, 'down'], w1: ['beyond', 'ex', 1.2, 'h2'], i1: ['free', 't', 0.8], i2: ['beyond', 'i1', 1.2, 't'] },
+  frames: [
+    { text: 'de_meet', show: ['e', 'nu'], bonds: { 'a-e': 'solid' }, charges: { nu: '−' }, deltas: { b: 'δ+', x1: 'δ−' }, lonePair: 'nu', pull: 0.2, hill: 'start', meter: 3 },
+    { text: 'de_e2a', show: ['e', 'nu'], bonds: { 'a-e': 'solid' }, charges: { nu: '−' }, lonePair: 'nu', arrows: [['nu', 'e'], ['a-e', 'a-b'], ['b-x1', 'x1']], pull: 0.6, hill: 'up1', meter: 2 },
+    { text: 'de_vinyl', show: ['e', 'nu'], bonds: E2ONE, charges: { x1: '−' }, pull: 1, hill: 'cation', meter: 3 },
+    { text: 'de_e2b', show: ['ex', 'w1'], bonds: { ...E2ONE, 'h2-ex': 'solid' }, charges: { w1: '−', x1: '−' }, lonePair: 'w1',
+      arrows: [['lp:w1', 'ex'], ['h2-ex', 'a-b'], ['c2-x2', 'x2']], hill: 'up2', meter: 2 },
+    { text: 'de_alkyne', show: ['ex', 'w1'], bonds: E2TWO, charges: { x1: '−', x2: '−' }, hill: 'end', meter: 3 },
+    { if: 'term', text: 'de_third', show: ['i1', 'i2'], bonds: { ...E2TWO, 't-i1': 'solid' }, charges: { i2: '−' }, lonePair: 'i2',
+      arrows: [['lp:i2', 'i1'], ['t-i1', 't']], hill: 'end', meter: 3 },
+    { if: 'term', text: 'de_acetylide', show: ['i1', 'i2'], bonds: { ...E2TWO, 'i1-i2': 'solid' }, charges: { t: '−' }, hill: 'end', meter: 3 },
+    { if: 'workup', text: 'de_water', show: ['i1'], bonds: { ...E2TWO, 't-i1': 'solid' }, hill: 'end', meter: 3 },
+    { text: 'add_result', bonds: E2TWO, when: { workup: { show: ['i1'], bonds: { ...E2TWO, 't-i1': 'solid' } }, acetylide: { charges: { t: '−' } } }, hill: 'end', meter: 3, result: true },
+  ],
+};
+// HX on a conjugated diene: H⁺ (e) to the end carbon a → allylic cation (+ on b, shared with y across m3);
+// X⁻ (nu) bonds at d: b (1,2-addition) or y (flag far: 1,4, the C=C moves to b=m3)
+const DI_CAT = { 'a-b': 'single', 'a-e': 'solid', 'e-ex': 'none' };
+const DI_FAR = { 'b-m3': 'double', 'm3-y': 'single' };
+const DIENE_HX = {
+  kind: 'add', humps: 2, pull: ['nu', 'd'],
+  place: { e: ['at', 'a', 0, 1.1], ex: ['at', 'a', 0, 2.25], nu: ['free', 'd', 1.4] },
+  frames: [
+    { text: 'dhx_meet', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, orbitals: PI, hill: 'start', meter: 3,
+      quiz: { kind: 'tap', role: 'a', q: 'add_h', hide: ['e', 'ex'], if: '!tie' } },
+    { text: 'dhx_arrows', show: ['e', 'ex'], bonds: { 'e-ex': 'solid' }, deltas: { e: 'δ+', ex: 'δ−' }, arrows: [['a-b', 'e'], ['e-ex', 'ex']], hill: 'up1', meter: 2 },
+    { text: 'dhx_allyl', show: ['e', 'ex'], bonds: DI_CAT, charges: { b: '+', ex: '−' }, hill: 'cation', meter: 3,
+      resonance: { bonds: { ...DI_CAT, ...DI_FAR }, charges: { b: '', y: '+', ex: '−' } } },
+    { text: { far: 'dhx_far', else: 'dhx_near' }, show: ['e', 'nu'], bonds: DI_CAT, charges: { b: '+', nu: '−' }, lonePair: 'nu', arrows: [['nu', 'd']], pull: 0.5, hill: 'up2', meter: 2,
+      when: { far: { bonds: { ...DI_CAT, ...DI_FAR }, charges: { b: '', y: '+', nu: '−' } } },
+      quiz: { kind: 'choice', q: 'diene_temp', answer: 'depends' } },
+    { text: { far: 'dhx_done_far', else: 'dhx_done_near' }, show: ['e', 'nu'], bonds: { ...DI_CAT, 'd-nu': 'solid' }, when: { far: { bonds: { ...DI_CAT, ...DI_FAR, 'd-nu': 'solid' } } }, pull: 1, hill: 'end', meter: 3 },
+    { text: 'add_result', show: ['e', 'nu'], bonds: { ...DI_CAT, 'd-nu': 'solid' }, when: { far: { bonds: { ...DI_CAT, ...DI_FAR, 'd-nu': 'solid' } } }, pull: 1, hill: 'end', meter: 3, result: true },
+  ],
+};
+// Diels–Alder: d1=d2–d3=d4 (s-cis) + f1=f2 (or f1≡f2, flag yne); one step, three arrows, a ring of six
+const DA_TS = { 'd1-d2': 'pdouble', 'd2-d3': 'pdouble', 'd3-d4': 'pdouble', 'f1-f2': '@philePartial', 'd1-f1': 'partial', 'd4-f2': 'partial' };
+const DA_DONE = { 'd1-d2': 'single', 'd2-d3': 'double', 'd3-d4': 'single', 'f1-f2': '@phileAfter', 'd1-f1': 'solid', 'd4-f2': 'solid' };
+const DIELS_ALDER = {
+  kind: 'add', humps: 1,
+  place: {},
+  frames: [
+    { text: 'da_meet', orbitals: [{ k: 'pi', a: 'f1', b: 'f2' }], hill: 'start', meter: 3,
+      quiz: { kind: 'choice', q: 'da_scis', answer: 'u' } },
+    { text: 'da_arrows', arrows: [['d1-d2', 'd1-f1'], ['f1-f2', 'f2-d4'], ['d3-d4', 'd2-d3']], hill: 'up1', meter: 2 },
+    { text: 'da_ts', bonds: DA_TS, hill: 'ts1', meter: 1, ts: true },
+    { text: 'da_ring', bonds: DA_DONE, hill: 'end', meter: 3 },
+    { if: 'endo', text: 'da_endo', bonds: DA_DONE, hill: 'end', meter: 3,
+      quiz: { kind: 'choice', q: 'da_endo', answer: 'under' } },
+    { text: 'add_result', bonds: DA_DONE, hill: 'end', meter: 3, result: true },
+  ],
+};
+
 // template name in data/additions.json → viewer template (+ flags it sets)
 export const ADD_TEMPLATES = {
   addHX: { t: ADD_HX }, hydration: { t: ADD_HX, flags: { water: true } },
   halonium: { t: HALONIUM }, halohydrin: { t: HALONIUM, flags: { water: true } },
   hbrRadical: { t: HBR_RADICAL }, radicalHalogenation: { t: RADICAL_SUB },
-  hydroboration: { t: HYDROBORATION }, hydrogenation: { t: HYDROGENATION },
+  hydroboration: { t: HYDROBORATION }, hydroborationBorane: { t: HYDROBORATION, flags: { boraneOnly: true } }, hydrogenation: { t: HYDROGENATION },
   epoxidation: { t: EPOXIDATION }, ozonolysis: { t: OZONOLYSIS }, epoxideOpening: { t: EPOXIDE_OPENING },
   dihydroxylation: { t: DIHYDROXYLATION }, dihydroxylationMn: { t: DIHYDROXYLATION, flags: { mn: true } },
   oxymercuration: { t: OXYMERCURATION }, allylic: { t: ALLYLIC },
   oxidativeCleavage: { t: OXIDATIVE }, oxidativeCleavageMn: { t: OXIDATIVE, flags: { mn: true } },
+  acetylide: { t: ACETYLIDE }, alkyneHX: { t: ALKYNE_HX }, alkyneHX2: { t: ALKYNE_HX, flags: { two: true } },
+  alkyneX2: { t: ALKYNE_X2 }, alkyneX2two: { t: ALKYNE_X2, flags: { two: true } },
+  alkyneHydration: { t: ALKYNE_HYDRATION }, alkyneHydroboration: { t: ALKYNE_HYDROBORATION },
+  lindlar: { t: ALKYNE_H2 }, alkyneHydrogenation: { t: ALKYNE_H2, flags: { full: true } }, dissolvingMetal: { t: ALKYNE_NA },
+  alkyneOzonolysis: { t: ALKYNE_O3 }, doubleElim: { t: DOUBLE_ELIM }, dieneHX: { t: DIENE_HX }, dielsAlder: { t: DIELS_ALDER },
 };

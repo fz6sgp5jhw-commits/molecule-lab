@@ -835,6 +835,271 @@
         "Because the cation is so reactive, SN1 doesn't need a strong nucleophile: the slow step was the leaving group going.",
         "Orbital view: the empty p orbital has two lobes, one on each face of the flat cation. {Nu} can bond through either lobe, so both mirror-image products form ([[racemic]]) when C⁺ is a stereocentre."
       ]
+    },
+    "acet_meet": {
+      "text": "NH₂⁻ (from NaNH₂) meets a terminal alkyne. The H on the C≡C carbon is slightly acidic (pKa about 25).",
+      "why": [
+        "An sp carbon holds its electrons close (50% s character), so it can carry the − that is left behind better than an sp² or sp³ carbon can."
+      ]
+    },
+    "acet_arrows": {
+      "text": "Arrow 1: the N lone pair takes the H. Arrow 2: the C–H electrons stay on the carbon.",
+      "why": []
+    },
+    "acet_ts": {
+      "text": "Halfway: the H is shared between C and N.",
+      "why": []
+    },
+    "acet_done": {
+      "text": "The acetylide ion (R–C≡C⁻) and NH₃. The reaction runs all the way: NH₃ (pKa 35) is a far weaker acid than the alkyne (pKa 25), so the H doesn't go back.",
+      "why": [
+        "The rule: an acid–base reaction goes toward the weaker acid. A pKa gap of 10 means about 10¹⁰ to 1.",
+        "HO⁻ or EtO⁻ can't do this: water and ethanol (pKa about 16) are stronger acids than the alkyne, so they would give the H straight back."
+      ]
+    },
+    "yhx_meet": {
+      "text": "H–{X} and a second {X}⁻ meet the C≡C. Your slides draw it as one step with three molecules, so no vinyl cation forms.",
+      "why": [
+        "A + on a C=C carbon (a vinyl cation) is very unstable, so the H and the X arrive together instead."
+      ]
+    },
+    "yhx_arrows": {
+      "text": "Arrow 1: one π bond takes the H. Arrow 2: the H–{X} bond breaks. Arrow 3: the other {X}⁻ bonds to the other carbon, at the same time.",
+      "why": []
+    },
+    "yhx_ts": {
+      "text": "All three changes are part-way: one π bond going, C–H and C–{X} forming.",
+      "why": []
+    },
+    "yhx_vinyl": {
+      "text": "An alkenyl (vinyl) halide: H on the carbon with more H's, {X} on the other (Markovnikov). One C=C is left.",
+      "why": [
+        "The new C=C could be E or Z; your course doesn't set it for HX, so the drawing leaves it open."
+      ]
+    },
+    "yhx_second": {
+      "text": "A second H{X} adds to the C=C that is left, the same way round: both {X}'s end up on the same carbon (geminal).",
+      "why": [
+        "The first {X}'s lone pair steadies a + on its own carbon, so the second {X} goes there too."
+      ]
+    },
+    "yx2_meet": {
+      "text": "{X2} meets the C≡C. Near the electron-rich π bond the {X}–{X} bond polarises: δ+ on the near {X}.",
+      "why": []
+    },
+    "yx2_ion": {
+      "text": "A bridged halonium ion on the alkyne: the + is on {X}, bonded to both carbons. One C=C is left.",
+      "why": [
+        "Your slides question whether this bridged ion really forms on an alkyne; the product (trans) is the same either way."
+      ]
+    },
+    "yx2_trans": {
+      "text": "The two {X}'s are on opposite sides of the new C=C: the trans (E) dihaloalkene.",
+      "why": []
+    },
+    "yx2_second": {
+      "text": "A second {X2} adds across the C=C that is left: two {X}'s on each carbon (a tetrahalide).",
+      "why": []
+    },
+    "yhg_meet": {
+      "text": "Hg²⁺ (from HgSO₄) meets the C≡C in water and acid. Hg²⁺ is the catalyst: without it, water adds to an alkyne only very slowly.",
+      "why": []
+    },
+    "yhg_bridge": {
+      "text": "The π electrons bond to Hg: a bridged mercurinium ion, as with an alkene. No free cation, so no shift.",
+      "why": []
+    },
+    "yhg_enol": {
+      "text": "Water loses H⁺, and Hg is replaced by H: an enol (OH on a C=C carbon).",
+      "why": [
+        "The enol is never what you isolate: it flips at once to the C=O form (next steps)."
+      ]
+    },
+    "ke_acid1": {
+      "text": "The enol flips (tautomerization) in acid. Arrow 1: an O lone pair pushes toward the C–O bond. Arrow 2: the C=C takes H⁺ from H₃O⁺ on the carbon without OH.",
+      "why": []
+    },
+    "ke_acid2": {
+      "text": "Now C=O⁺–H: the + sits on O, which has a full octet.",
+      "why": []
+    },
+    "ke_acid3": {
+      "text": "Water takes the H⁺ off the O: the C=O (keto) form, a ketone. Two steps, and the H on O is not the one that ends on C.",
+      "why": [
+        "Keto and enol are tautomers: they differ only in where one H and one π bond sit. The C=O form is far more stable."
+      ]
+    },
+    "yhb_meet": {
+      "text": "A bulky borane (R₂BH; drawn BH₂) meets the C≡C. Your slides use disiamylborane so that it adds only once.",
+      "why": []
+    },
+    "yhb_borane": {
+      "text": "A vinylborane: B on the less substituted carbon, H on the other, on the same face. One C=C is left.",
+      "why": []
+    },
+    "yhb_enol": {
+      "text": "H₂O₂/HO⁻ swaps B for OH: an enol, with OH on the end carbon (anti-Markovnikov).",
+      "why": []
+    },
+    "ke_base": {
+      "text": "The enol flips in base: HO⁻ takes the H off the O (an enolate), then the carbon takes H⁺ from water. The C=O form: an aldehyde from a terminal alkyne.",
+      "why": [
+        "In base the order is the reverse of acid: the O–H goes first, then the C–H forms."
+      ]
+    },
+    "yh2_meet": {
+      "text": "H₂ on a metal surface ({cat}). The H–H bond splits on the metal and the alkyne lies flat on it.",
+      "why": []
+    },
+    "yh2_deliver": {
+      "text": "Both H's come from the metal, on the same face (syn). One π bond goes.",
+      "why": []
+    },
+    "yh2_cis": {
+      "text": "Lindlar's catalyst is poisoned: too slow to hydrogenate the alkene, so H₂ stops here. Both H's on the same side: the cis alkene.",
+      "why": []
+    },
+    "yh2_alkene_full": {
+      "text": "An ordinary metal (Pd/C, Pt, Ni) is too active to stop at the alkene…",
+      "why": []
+    },
+    "yh2_second": {
+      "text": "…so a second H₂ adds to the C=C on the same surface: the alkane. The alkene is lost.",
+      "why": []
+    },
+    "na_meet": {
+      "text": "Sodium metal in liquid NH₃. Na gives its one outer electron away easily: drawn Na•.",
+      "why": []
+    },
+    "na_e1": {
+      "text": "Fishhook: one electron moves from Na into the C≡C (into its empty π* orbital).",
+      "why": []
+    },
+    "na_radanion": {
+      "text": "A radical anion: one carbon has a lone electron (•), the other a lone pair (−). Na⁺ is left.",
+      "why": []
+    },
+    "na_h1": {
+      "text": "The carbanion takes H⁺ from NH₃ (a weak acid, but the carbanion is a very strong base). NH₂⁻ is left.",
+      "why": []
+    },
+    "na_vinylrad": {
+      "text": "A vinyl radical. Fishhook: a second Na gives a second electron to it.",
+      "why": []
+    },
+    "na_anion": {
+      "text": "A vinyl anion. It isn't held on a surface, so it settles in the less crowded shape: the two R groups far apart (trans).",
+      "why": [
+        "Lindlar has no such freedom: both H's arrive from the same face of the metal, so it gives cis."
+      ]
+    },
+    "na_h2": {
+      "text": "The vinyl anion takes the second H⁺ from NH₃, on the side away from the R group.",
+      "why": []
+    },
+    "na_done": {
+      "text": "The trans (E) alkene: the two H's on opposite sides.",
+      "why": []
+    },
+    "yoz_meet": {
+      "text": "O₃ meets the C≡C of an internal alkyne.",
+      "why": []
+    },
+    "yoz_cut": {
+      "text": "The C≡C is cut and each carbon becomes COOH: two carboxylic acids.",
+      "why": [
+        "A terminal alkyne isn't drawn here: your slides give CO₂ for the end carbon, your worksheet key gives formic acid."
+      ]
+    },
+    "de_meet": {
+      "text": "NaNH₂ (NH₂⁻) meets a dihalide: an H and a halogen sit on neighbouring carbons, ready for E2.",
+      "why": []
+    },
+    "de_e2a": {
+      "text": "E2 #1, one step. Arrow 1: NH₂⁻ takes the H. Arrow 2: the C–H electrons form a π bond. Arrow 3: the C–{X} bond breaks.",
+      "why": []
+    },
+    "de_vinyl": {
+      "text": "A vinyl halide: one C=C, with a halogen still on it.",
+      "why": []
+    },
+    "de_e2b": {
+      "text": "E2 #2: a second NH₂⁻ takes the next H, and the second halogen leaves. A strong base is needed: this H is on a C=C carbon.",
+      "why": []
+    },
+    "de_alkyne": {
+      "text": "The C≡C: two eliminations, two π bonds.",
+      "why": []
+    },
+    "de_third": {
+      "text": "This is a terminal alkyne, and its H (pKa 25) is taken at once by a third NH₂⁻ (that is why 3 equivalents are used).",
+      "why": []
+    },
+    "de_acetylide": {
+      "text": "The acetylide ion. It stays like this until the workup.",
+      "why": []
+    },
+    "de_water": {
+      "text": "Water (the workup) gives H⁺ back to the acetylide: the terminal alkyne.",
+      "why": []
+    },
+    "dhx_meet": {
+      "text": "H–{X} meets a conjugated diene (C=C–C=C). H⁺ will go to an end carbon.",
+      "why": []
+    },
+    "dhx_arrows": {
+      "text": "Arrow 1: the end C=C takes H⁺. Arrow 2: the H–{X} bond breaks.",
+      "why": []
+    },
+    "dhx_allyl": {
+      "text": "An allylic cation: the + is shared by two carbons through the other C=C (the two drawings are resonance forms of one ion).",
+      "why": [
+        "That is why H⁺ goes to an end carbon: the + lands next to the other C=C, where it can spread."
+      ]
+    },
+    "dhx_near": {
+      "text": "{X}⁻ bonds to the carbon next to the new H: 1,2-addition. This is the faster path (the kinetic product), so it wins cold.",
+      "why": [
+        "Cold, the products can't go back to the cation, so whichever forms faster stays."
+      ]
+    },
+    "dhx_far": {
+      "text": "{X}⁻ bonds at the far end of the allylic cation, and the C=C moves to the middle: 1,4-addition. Its C=C has more groups on it, so it is more stable: it wins warm (the thermodynamic product).",
+      "why": [
+        "Warm, the products can go back to the cation, so the more stable one collects."
+      ]
+    },
+    "dhx_done_near": {
+      "text": "The 1,2-product.",
+      "why": []
+    },
+    "dhx_done_far": {
+      "text": "The 1,4-product: the C=C now sits between the two middle carbons.",
+      "why": []
+    },
+    "da_meet": {
+      "text": "The diene in its s-cis U shape and the dienophile beside it. Only the s-cis shape can reach.",
+      "why": [
+        "A diene held s-trans (stretched out) can't react; one locked s-cis (cyclopentadiene) reacts very fast."
+      ]
+    },
+    "da_arrows": {
+      "text": "Three arrows at once, round a ring of six atoms: no ions, no intermediate (a pericyclic reaction).",
+      "why": []
+    },
+    "da_ts": {
+      "text": "One transition state: two new σ bonds forming, three π bonds shifting.",
+      "why": []
+    },
+    "da_ring": {
+      "text": "A cyclohexene: two new C–C bonds, and the new C=C between the diene's two middle carbons. Groups keep their places (cis stays cis).",
+      "why": [
+        "Out + out (or in + in) diene groups end cis; out + in end trans."
+      ]
+    },
+    "da_endo": {
+      "text": "Endo rule: the dienophile's C=O (or C≡N) group tucked under the diene, so it ends cis to the diene's “out” groups.",
+      "why": []
     }
   },
   "stereo": {
@@ -919,6 +1184,33 @@
       "weak": "Weak nucleophile, weak base (neutral): it waits for a carbocation to form first (SN1/E1).",
       "activator": "Turns the poor OH leaving group into a good one first."
     },
+    "additionRole": {
+      "HX": "Adds across the C=C: H goes to the carbon that already has more H's, and X goes to the other carbon (Markovnikov). The cation can shift.",
+      "acid": "Acid catalyst: H adds to the C=C, then water (assumed present) adds to the cation (hydration).",
+      "H3O": "Adds water across the C=C: H goes to the carbon with more H's, OH to the other carbon (Markovnikov). The cation can shift.",
+      "X2": "Adds across the C=C through a bridged halonium ion: the two halogens end up on opposite faces (anti).",
+      "BH3": "Borane adds across the C=C in one step: B to the less substituted carbon, H to the other, both on the same face (syn). Stops at the organoborane.",
+      "BH3ox": "Hydroboration then oxidation: OH ends up on the less substituted carbon (anti-Markovnikov), on the same face as the new H (syn).",
+      "workup": "A second half of a two-part step: it follows BH3, O3 or Hg(OAc)2 and is not a reaction by itself.",
+      "H2": "H2 alone does not add to a C=C: it needs a metal catalyst.",
+      "H2cat": "Adds two H to the same face of the C=C (syn), from the metal surface.",
+      "peracid": "Delivers one O to the C=C in one step (syn): an epoxide.",
+      "O3": "Ozone cuts the C=C; it needs its second part (DMS or H2O2) to give a final product.",
+      "O3red": "Cuts the C=C into two C=O (aldehydes or ketones).",
+      "O3ox": "Cuts the C=C; an H on a cut carbon ends up as C-OH (carboxylic acid).",
+      "OsO4": "Adds two OH to the same face of the C=C (syn).",
+      "KMnO4": "Cold, basic KMnO4: two OH on the same face (syn). Hot: it cuts the C=C.",
+      "KMnO4hot": "Hot KMnO4 cuts the C=C and oxidises each carbon.",
+      "Hg": "Mercury adds across the C=C and needs NaBH4 as its second part.",
+      "Hgred": "Oxymercuration then demercuration: OH to the more substituted carbon (Markovnikov), no shifts.",
+      "NBS": "A low level of Br2 and light: Br goes on the allylic carbon (next to the C=C) by a radical chain.",
+      "NaNH2": "A very strong base: it takes the H of a terminal alkyne, or removes two H–X from a dihalide to make an alkyne.",
+      "DA": "Heat only: a diene and a dienophile join in one step to make a six-membered ring (Diels–Alder).",
+      "HgH3O": "Adds water across a C≡C (Markovnikov); the enol it makes turns into a ketone.",
+      "H2lindlar": "Adds two H to the same face of a C≡C and stops at the cis alkene.",
+      "NaNH3": "Sodium in ammonia turns an internal C≡C into the trans alkene.",
+      "O3water": "Cuts a C≡C; each carbon becomes a carboxylic acid."
+    },
     "solvent": {
       "protic": "Polar protic solvent (has O–H): stabilises ions and the carbocation, and 'cages' the nucleophile with hydrogen bonds. Favours SN1/E1.",
       "aprotic": "Polar aprotic solvent (no O–H): dissolves salts but leaves the anion 'naked' and reactive. Favours SN2/E2.",
@@ -927,10 +1219,14 @@
   },
   "ui": {
     "introTag": "Between steps",
-    "additionReagent": "addition reagent: adds across a C=C (Ch 8)",
+    "additionReagent": "addition reagent: adds across a C=C or a C≡C",
     "noProductYet": "no product yet",
     "comingSoon": "The {pw} animation for this case isn't available yet. The prediction and products above are already from the rules.",
     "estimated": "estimated",
+    "pairMode": {
+      "dapair": "These two can also react with each other: a diene and a dienophile (Diels–Alder). Type “heat” as the reagent and press Predict.",
+      "alkynehalide": "These two can also react with each other: type “NaNH₂” as the reagent and press Predict (the acetylide attacks the alkyl halide)."
+    },
     "rankingMode": "{n} molecules in the editor: ranking mode. Draw one molecule to predict a reaction.",
     "nameOffline": "name unavailable offline",
     "noName": "No name: PubChem has no record and the built-in namer can't name it.",
@@ -1081,6 +1377,55 @@
     "attack_allyl": {
       "q": "Quiz: which carbon can {Nu} bond to? Tap one.",
       "explain": "Either end: the + is shared by both ends of the allylic cation (resonance), so {Nu} can bond at either one. That is why two products form."
+    },
+    "acet_pka": {
+      "q": "Quiz: which is the weaker acid, the alkyne C–H or NH₃?",
+      "options": {
+        "alkyne": "The alkyne (pKa 25)",
+        "nh3": "NH₃ (pKa 35)"
+      },
+      "explain": "NH₃: higher pKa means weaker acid. The reaction goes toward the weaker acid, so NH₂⁻ takes the alkyne's H completely."
+    },
+    "lindlar_stop": {
+      "q": "Quiz: why does H₂ stop at the alkene with Lindlar's catalyst?",
+      "options": {
+        "poison": "The catalyst is poisoned: too weak for a C=C",
+        "fast": "The alkene can't reach the metal"
+      },
+      "explain": "Lindlar's catalyst is deliberately poisoned (lead, quinoline), so it reduces only the more reactive C≡C."
+    },
+    "na_trans": {
+      "q": "Quiz: how does the vinyl anion settle?",
+      "options": {
+        "apart": "R groups far apart (trans)",
+        "same": "R groups on the same side (cis)"
+      },
+      "explain": "Far apart: nothing holds it to one face, so it takes the less crowded shape, and the product is trans."
+    },
+    "diene_temp": {
+      "q": "Quiz: which product wins, 1,2 or 1,4?",
+      "options": {
+        "12": "Always 1,2",
+        "14": "Always 1,4",
+        "depends": "It depends on the temperature"
+      },
+      "explain": "It depends: cold gives mostly 1,2 (forms faster: kinetic); warm gives mostly 1,4 (more stable: thermodynamic)."
+    },
+    "da_scis": {
+      "q": "Quiz: which diene shape reacts?",
+      "options": {
+        "u": "s-cis (a U)",
+        "z": "s-trans (stretched out)"
+      },
+      "explain": "s-cis: both ends must reach the dienophile's two carbons at once."
+    },
+    "da_endo": {
+      "q": "Quiz: where does the dienophile's C=O sit in the transition state?",
+      "options": {
+        "under": "Tucked under the diene (endo)",
+        "away": "Pointing away (exo)"
+      },
+      "explain": "Under the diene (endo): its π system overlaps with the diene's. So it ends up cis to the diene's out groups."
     }
   },
   "compete": {
@@ -1132,7 +1477,6 @@
     "piForm": "π forming",
     "pi": "π bond"
   },
-
   "sequence": {
     "addStep": "+ Add step 2 (multistep sequence)",
     "editing": "Editing step {n} of {total}. Each step has its own reagent, solvent and heat. Step 2 runs on the major product of step 1 (or the one you pick).",
